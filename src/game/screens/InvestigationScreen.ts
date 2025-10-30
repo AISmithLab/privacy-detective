@@ -414,12 +414,18 @@ export class InvestigationScreen extends BaseScreen {
             <div class="report-step">
                 <p>Select evidence that supports: <strong>${pickedTitle}</strong></p>
                 <div class="report-evidence-list" id="report-evidence-list">
-                    ${this.evidence.map(e => `
-                        <button type="button" class="evidence-btn ${this.selectedEvidenceIds.has(e.id) ? 'selected' : ''}" data-evidence-id="${e.id}">
-                            <div class="violation-btn-title">${e.title}</div>
-                            <div class="violation-btn-desc">${e.description}</div>
-                        </button>
-                    `).join('')}
+                    ${this.evidence.map(e => {
+            const badge = (e.category || 'EVIDENCE').toString()
+            return `
+                            <button type=\"button\" class=\"evidence-btn ${this.selectedEvidenceIds.has(e.id) ? 'selected' : ''}\" data-evidence-id=\"${e.id}\">\
+                                <div class=\"evidence-item-header\">\
+                                    <div class=\"violation-btn-title\">${e.title}</div>\
+                                    <div class=\"evidence-item-badge\">${badge}</div>\
+                                </div>\
+                                <div class=\"violation-btn-desc\">${e.description}</div>\
+                            </button>
+                        `
+        }).join('')}
                 </div>
             </div>
         `

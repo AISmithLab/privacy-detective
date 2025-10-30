@@ -227,6 +227,12 @@
                             "NO_NOTIFICATION_OF_DISCLOSURE"
                         ]
                     ]
+                },
+                {
+                    "id": "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT",
+                    "title": "Failure to Obtain Verifiable Parental Consent",
+                    "description": "Failure to obtain verifiable parental consent for the collection, use, or disclosure of personal information from children under the age of 13.",
+                    "acceptableEvidenceSets": []
                 }
             ]
         }
