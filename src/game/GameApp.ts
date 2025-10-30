@@ -1,0 +1,96 @@
+import { LandingPage } from './screens/LandingPage'
+import { InvestigationScreen } from './screens/InvestigationScreen'
+import { ScreenManager } from './core/ScreenManager'
+import { EventBus } from './core/EventBus'
+import { InvestigationDataLoader } from './services/InvestigationDataLoader'
+
+export class GameApp {
+    private screenManager: ScreenManager
+    private eventBus: EventBus
+    private container: HTMLElement
+
+    constructor() {
+        this.eventBus = new EventBus()
+        this.screenManager = new ScreenManager(this.eventBus)
+        this.container = document.getElementById('app')!
+    }
+
+    init(): void {
+        console.log('Initializing Ace Privacy Detective...')
+
+        // Register screens
+        this.screenManager.registerScreen('landing', new LandingPage(this.eventBus))
+        this.screenManager.registerScreen('investigation', new InvestigationScreen(this.eventBus))
+
+        // Set up event listeners
+        this.setupEventListeners()
+
+        // Mount to DOM
+        this.container.appendChild(this.screenManager.getContainer())
+
+        // Initial routing
+        this.handleRoute()
+
+        // Listen for browser navigation
+        window.addEventListener('popstate', () => this.handleRoute())
+
+        console.log('Game initialized successfully')
+    }
+
+    private setupEventListeners(): void {
+        // Handle level start events
+        this.eventBus.on('game:start-level', (levelId: string) => {
+            console.log(`Starting level: ${levelId}`)
+            this.navigateTo(`/${levelId}`)
+        })
+
+        // Handle back to cases
+        this.eventBus.on('game:back-to-cases', () => {
+            console.log('Returning to cases...')
+            this.navigateTo('/')
+        })
+    }
+
+    private handleRoute(): void {
+        const path = window.location.pathname || '/'
+        const trimmed = path.replace(/\/+$/, '') || '/'
+
+        if (trimmed === '/' || trimmed === '') {
+            this.screenManager.showScreen('landing')
+            return
+        }
+
+        // Path format: /:caseId
+        const caseId = trimmed.slice(1)
+        const dataLoader = InvestigationDataLoader.getInstance()
+        const caseExists = !!dataLoader.getCase(caseId)
+
+        if (caseExists) {
+            const investigationScreen = this.screenManager.getScreen('investigation') as any
+            if (investigationScreen && investigationScreen.loadCase) {
+                investigationScreen.loadCase(caseId)
+            }
+            this.screenManager.showScreen('investigation')
+            return
+        }
+
+        // Fallback
+        this.screenManager.showScreen('landing')
+    }
+
+    private navigateTo(path: string): void {
+        if (window.location.pathname !== path) {
+            window.history.pushState({}, '', path)
+        }
+        this.handleRoute()
+    }
+
+    // Development helpers
+    getScreenManager(): ScreenManager {
+        return this.screenManager
+    }
+
+    getEventBus(): EventBus {
+        return this.eventBus
+    }
+}

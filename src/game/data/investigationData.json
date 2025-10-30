@@ -1,0 +1,213 @@
+{
+    "cases": {
+        "easyhealthcare": {
+            "id": "easyhealthcare",
+            "title": "Case 1 - EasyHealthcare",
+            "description": "Investigation of privacy practices in the Premom app by Easy Healthcare Corporation",
+            "startNode": "start",
+            "nodes": {
+                "start": {
+                    "id": "start",
+                    "description": "You are investigating Premom, a mobile app developed by Easy Healthcare Corporation. Premom is an ovulation tracker and fertility app. It helps people who are trying to conceive track their menstrual cycles, predict ovulation, and monitor pregnancy-related information. Hundreds of thousands of users have downloaded the app from the Apple App Store and Google Play Store.",
+                    "options": [
+                        {
+                            "id": "q-policy",
+                            "text": "Did Easy Healthcare provide a privacy policy for Premom?",
+                            "leadsTo": "B1"
+                        },
+                        {
+                            "id": "q-collection",
+                            "text": "How does Premom collect health information?",
+                            "leadsTo": "C1",
+                            "evidence": "HEALTH_INFO_COLLECTION_MULTISOURCE"
+                        },
+                        {
+                            "id": "q-permissions",
+                            "text": "Are there any permissions requested at runtime?",
+                            "leadsTo": "D1",
+                            "evidence": "PERMISSIONS_LOCATION_FOR_BLUETOOTH"
+                        },
+                        {
+                            "id": "q-sdks",
+                            "text": "Are there any third-party SDKs integrated?",
+                            "leadsTo": "E1",
+                            "evidence": "SDKS_INTEGRATED_LIST"
+                        },
+                        {
+                            "id": "q-notifications",
+                            "text": "Did Easy Healthcare provide notifications about disclosure of health information to third parties?",
+                            "leadsTo": "F1",
+                            "evidence": "NO_NOTIFICATION_OF_DISCLOSURE"
+                        }
+                    ]
+                },
+                "B1": {
+                    "id": "B1",
+                    "description": "Both the website of Premom and the app itself included a privacy policy.",
+                    "options": [
+                        {
+                            "id": "q-B2",
+                            "text": "What did the privacy policies say about data sharing?",
+                            "leadsTo": "B2a",
+                            "evidence": "POLICY_DATA_SHARING_PROMISES"
+                        },
+                        {
+                            "id": "q-B3",
+                            "text": "What did the privacy policies say about third-party SDKs?",
+                            "leadsTo": "B3a",
+                            "evidence": "POLICY_SDK_ANALYTICS_IP_ONLY"
+                        },
+                        {
+                            "id": "q-B4",
+                            "text": "What did the privacy policies say about using user data?",
+                            "leadsTo": "B4a",
+                            "evidence": "POLICY_DATA_USAGE_ADS"
+                        }
+                    ]
+                },
+                "B2a": {
+                    "id": "B2a",
+                    "type": "policy",
+                    "description": "WE PROMISE WE WILL NEVER SHARE YOUR EXACT AGE OR ANY DATA RELATED TO YOUR HEALTH WITH ANY THIRD PARTIES WITHOUT YOUR CONSENT OR KNOWLEDGE.\nPremom uses AppsFlyer, a mobile marketing platform based in the United States, to handle non-health Personal Data and third-party services do not have access to your health information through the Service unless shared directly.",
+                    "options": []
+                },
+                "B3a": {
+                    "id": "B3a",
+                    "type": "policy",
+                    "description": "[We collect] non-identifiable information for purposes of tracking analytics of the usage of [the] application.\nThird-party analytics [and SDKs] identify a user solely by IP address.”",
+                    "options": []
+                },
+                "B4a": {
+                    "id": "B4a",
+                    "type": "policy",
+                    "description": "Data was used to [customize, measure and analyze] our services, content and advertising.\nWe may evaluate your use, preferences and interests for our own internal statistical and analytical purposes which we may use for general marketing purposes.\nWe do not use your personal information for purposes other than those outlined in [the privacy policy or terms of service].",
+                    "options": []
+                },
+                "C1": {
+                    "id": "C1",
+                    "description": "The app collected health information from multiple sources including user-inputted data (menstrual cycles, temperatures, pregnancy status, weight, hormone results), uploaded ovulation test strip pictures that the app analyzed, and imported body temperature data from Apple Health and Bluetooth thermometers.",
+                    "options": []
+                },
+                "D1": {
+                    "id": "D1",
+                    "description": "When users connected a Bluetooth thermometer, the app displayed: \"Please allow Premom to access your location and turn on the GPS for Bluetooth so it can find your thermometer\" and \"Allow Premom to access this device’s location?\"",
+                    "options": [
+                        {
+                            "id": "q-D2",
+                            "text": "How are the interactions logged?",
+                            "leadsTo": "D2a",
+                            "evidence": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER"
+                        }
+                    ]
+                },
+                "D2a": {
+                    "id": "D2a",
+                    "description": "The app recorded user interactions as Custom App Events with titles such as \"Calendar/Report/LogFertility\", \"Log period-save\", which were transmitted to Google and AppsFlyer in plain text.",
+                    "options": []
+                },
+                "E1": {
+                    "id": "E1",
+                    "description": "Premom integrated SDKs, including Google Analytics, AppsFlyers, JPush, and U-Share, to track and analyze the users’ interaction with the app.",
+                    "options": [
+                        {
+                            "id": "q-E2",
+                            "text": "How do these SDK analytics track users?",
+                            "leadsTo": "E2a",
+                            "evidence": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS"
+                        },
+                        {
+                            "id": "q-E3",
+                            "text": "What did the third parties say in their privacy policies?",
+                            "leadsTo": "E3a",
+                            "evidence": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
+                        }
+                    ]
+                },
+                "E2a": {
+                    "id": "E2a",
+                    "description": "Through U-Share and JPush SDKs, the app transmitted users’ social media account information, precise GPS coordinates, and various device identifiers (e.g., Android ID, IMEI, and MAC addresses).",
+                    "options": []
+                },
+                "E3a": {
+                    "id": "E3a",
+                    "description": "Umeng’s privacy policies stated that Umeng has the right to use data collected through U-Share for advertising purposes and transfer the data to its advertising and media partners. Jiguang’s privacy policies stated that Jiguang may share data collected through JPush SDK with third parties. Easy Healthcare reviewed and agreed to both companies’ terms of services and privacy policies.",
+                    "options": []
+                },
+                "F1": {
+                    "id": "F1",
+                    "description": "Easy Healthcare did not provide notification to users, the Federal Trade Commission, or media outlets about disclosure of health information to Google and AppsFlyer.",
+                    "options": []
+                },
+                "evidence-presentation": {
+                    "id": "evidence-presentation",
+                    "description": "You have collected evidence of privacy violations. The investigation reveals multiple serious privacy harms in the Premom app.",
+                    "options": [],
+                    "isEndNode": true,
+                    "isHarmNode": true
+                }
+            },
+            "evidence": {
+                "POLICY_DATA_SHARING_PROMISES": {
+                    "id": "POLICY_DATA_SHARING_PROMISES",
+                    "title": "Policy: Promise not to share health data",
+                    "description": "Privacy policy promises not to share health data without consent or knowledge",
+                    "category": "PRIVACY POLICY"
+                },
+                "POLICY_SDK_ANALYTICS_IP_ONLY": {
+                    "id": "POLICY_SDK_ANALYTICS_IP_ONLY",
+                    "title": "Policy: SDKs identify by IP only",
+                    "description": "Policy states third-party analytics identify users solely by IP address",
+                    "category": "PRIVACY POLICY"
+                },
+                "POLICY_DATA_USAGE_ADS": {
+                    "id": "POLICY_DATA_USAGE_ADS",
+                    "title": "Policy: Data used for ads/analytics",
+                    "description": "Policy allows data to customize, measure, analyze services and advertising",
+                    "category": "PRIVACY POLICY"
+                },
+                "HEALTH_INFO_COLLECTION_MULTISOURCE": {
+                    "id": "HEALTH_INFO_COLLECTION_MULTISOURCE",
+                    "title": "Multi-source health data collection",
+                    "description": "Data from user input, photo analysis, Apple Health and Bluetooth thermometers",
+                    "category": "DATA COLLECTION"
+                },
+                "PERMISSIONS_LOCATION_FOR_BLUETOOTH": {
+                    "id": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
+                    "title": "Runtime location permission",
+                    "description": "App requests location permission to enable Bluetooth thermometer pairing",
+                    "category": "PERMISSIONS"
+                },
+                "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER": {
+                    "id": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
+                    "title": "Plaintext event logging",
+                    "description": "Sensitive events (e.g., fertility logs) sent to Google and AppsFlyer in plaintext",
+                    "category": "LOGGING"
+                },
+                "SDKS_INTEGRATED_LIST": {
+                    "id": "SDKS_INTEGRATED_LIST",
+                    "title": "SDKs integrated",
+                    "description": "Google Analytics, AppsFlyer, JPush, and U-Share present in the app",
+                    "category": "SDK / THIRD-PARTY"
+                },
+                "SDKS_TRACKING_SENSITIVE_IDENTIFIERS": {
+                    "id": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
+                    "title": "SDKs transmit identifiers and GPS",
+                    "description": "U-Share and JPush transmit social accounts, precise GPS, and device IDs",
+                    "category": "SDK / THIRD-PARTY"
+                },
+                "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS": {
+                    "id": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
+                    "title": "3rd-party policies allow sharing/ads",
+                    "description": "Umeng and Jiguang policies allow advertising use and sharing with partners",
+                    "category": "PRIVACY POLICY"
+                },
+                "NO_NOTIFICATION_OF_DISCLOSURE": {
+                    "id": "NO_NOTIFICATION_OF_DISCLOSURE",
+                    "title": "No disclosure notifications",
+                    "description": "No notice to users/FTC/media about sharing health data with Google/AppsFlyer",
+                    "category": "NOTIFICATION"
+                }
+            }
+        }
+    }
+}
