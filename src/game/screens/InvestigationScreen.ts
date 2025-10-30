@@ -147,11 +147,25 @@ export class InvestigationScreen extends BaseScreen {
                     <div class="evidence-modal-body" id="report-result-body"></div>
                 </div>
             </div>
+            <!-- Congratulations Modal -->
+            <div class="evidence-modal" id="congrats-modal">
+                <div class="evidence-modal-content">
+                    <div class="evidence-modal-header">
+                        <h2 class="congrats-title">Congratulations</h2>
+                        <button class="evidence-modal-close" id="congrats-close">&times;</button>
+                    </div>
+                    <div class="evidence-modal-body" id="congrats-body"></div>
+                    <div class="report-modal-actions" style="display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;">
+                        <button id="congrats-back-btn" class="btn-primary">Let's crack another!</button>
+                    </div>
+                </div>
+            </div>
         `
 
         this.attachEventListeners()
         this.attachReportModalListeners()
         this.attachReportResultListeners()
+        this.attachCongratsListeners()
     }
 
     private getCurrentNode(): InvestigationNode | null {
@@ -494,6 +508,7 @@ export class InvestigationScreen extends BaseScreen {
                 close()
                 this.updateViolationCounter()
                 this.showReportResult(true)
+                this.maybeShowCongratulations()
             } else {
                 this.updateViolationCounter()
                 this.showReportResult(false)
@@ -565,6 +580,48 @@ export class InvestigationScreen extends BaseScreen {
             ? '🎉 Your report is correct.'
             : '❌ Your report is incorrect. Try again.'
         resultModal.classList.add('active')
+    }
+
+    private attachCongratsListeners(): void {
+        const modal = this.element.querySelector('#congrats-modal') as HTMLElement | null
+        if (!modal) return
+        const close = () => modal.classList.remove('active')
+        this.element.querySelector('#congrats-close')?.addEventListener('click', close)
+        this.element.querySelector('#congrats-back-btn')?.addEventListener('click', () => {
+            this.eventBus.emit('game:back-to-cases')
+            // After landing renders, scroll to levels
+            setTimeout(() => {
+                const levels = document.querySelector('.levels-section') as HTMLElement | null
+                if (levels && 'scrollIntoView' in levels) {
+                    levels.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+            }, 250)
+        })
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) close()
+        })
+    }
+
+    private maybeShowCongratulations(): void {
+        const total = (this.caseData?.violations || []).reduce((sum, v) => {
+            const sets = v.acceptableEvidenceSets && v.acceptableEvidenceSets.length > 0 ? v.acceptableEvidenceSets.length : (v.requiredEvidenceIds ? 1 : 0)
+            return sum + sets
+        }, 0)
+        const foundCount = this.foundViolationInstances.size
+        if (total > 0 && foundCount >= total) {
+            const modal = this.element.querySelector('#congrats-modal') as HTMLElement | null
+            const body = this.element.querySelector('#congrats-body') as HTMLElement | null
+            if (modal && body) {
+                body.innerHTML = `
+                    <div style="text-align:center;">
+                        <div style=\"font-size:64px; line-height:1; margin-bottom:10px;\">🎉</div>
+                        <div style=\"font-size:1.2rem; font-weight:700; margin-bottom:6px;\">Outstanding work, Detective!</div>
+                        <div style=\"color:#6c757d;\">You found all <strong>${total}</strong> hidden violations in <strong>${this.reportAttempts}</strong> attempts.</div>
+                    </div>
+                `
+                modal.classList.add('active')
+            }
+        }
     }
 
     private updateViolationCounter(): void {
