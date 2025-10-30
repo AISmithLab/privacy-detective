@@ -292,6 +292,12 @@ body {
     margin: 0;
 }
 
+.violation-counter {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
 .current-facts {
     background: rgba(0, 0, 0, 0.1);
     border-radius: 12px;
@@ -441,6 +447,13 @@ body {
     align-items: flex-start;
 }
 
+.nav-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
 .back-btn {
     border: none;
     background: none;
@@ -458,6 +471,32 @@ body {
 }
 
 .back-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.home-btn {
+    border: 1px solid #dfe3e6;
+    background: #ffffff;
+    color: #495057;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.05s ease;
+}
+
+.home-btn:hover {
+    border-color: #c9cfd4;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+
+.home-btn:active {
+    transform: translateY(1px);
+}
+
+.home-btn:disabled {
     cursor: not-allowed;
     opacity: 0.45;
 }
@@ -564,6 +603,109 @@ body {
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
+}
+
+/* Report modal custom buttons */
+.violation-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 8px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #dfe3e6;
+    background: #ffffff;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, transform 0.05s ease, border-color 0.2s ease;
+}
+
+.violation-btn:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: #c9cfd4;
+}
+
+.violation-btn:active {
+    transform: translateY(1px);
+}
+
+.violation-btn.selected {
+    border-color: #D32F2F;
+    background: #fdecea;
+    box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.25);
+}
+
+.violation-btn-title {
+    font-weight: 700;
+    color: #111827;
+}
+
+.violation-btn-desc {
+    margin-top: 4px;
+    color: #6b7280;
+    font-size: 0.95rem;
+}
+
+.report-hint {
+    margin-top: 10px;
+    color: #D32F2F;
+    font-size: 0.9rem;
+}
+
+/* Report modal submit button – red emphasis */
+#report-submit-btn {
+    background: #D32F2F;
+    border: 1px solid #D32F2F;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(211, 47, 47, 0.25);
+}
+
+#report-submit-btn:hover {
+    background: #C62828;
+    border-color: #C62828;
+    box-shadow: 0 6px 16px rgba(211, 47, 47, 0.35);
+}
+
+/* Report modal next button – red emphasis */
+#report-next-btn {
+    background: #D32F2F;
+    border: 1px solid #D32F2F;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(211, 47, 47, 0.25);
+}
+
+#report-next-btn:hover {
+    background: #C62828;
+    border-color: #C62828;
+    box-shadow: 0 6px 16px rgba(211, 47, 47, 0.35);
+}
+
+/* Evidence selection buttons */
+.evidence-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 8px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #dfe3e6;
+    background: #ffffff;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, transform 0.05s ease, border-color 0.2s ease;
+}
+
+.evidence-btn:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: #c9cfd4;
+}
+
+.evidence-btn:active {
+    transform: translateY(1px);
+}
+
+.evidence-btn.selected {
+    border-color: #D32F2F;
+    background: #fdecea;
+    box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.25);
 }
 
 .evidence-modal.active {

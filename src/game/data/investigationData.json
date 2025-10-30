@@ -2,7 +2,7 @@
     "cases": {
         "easyhealthcare": {
             "id": "easyhealthcare",
-            "title": "Case 1 - EasyHealthcare",
+            "title": "Case 1 - Easy Healthcare",
             "description": "Investigation of privacy practices in the Premom app by Easy Healthcare Corporation",
             "startNode": "start",
             "nodes": {
@@ -30,8 +30,7 @@
                         {
                             "id": "q-sdks",
                             "text": "Are there any third-party SDKs integrated?",
-                            "leadsTo": "E1",
-                            "evidence": "SDKS_INTEGRATED_LIST"
+                            "leadsTo": "E1"
                         },
                         {
                             "id": "q-notifications",
@@ -176,12 +175,6 @@
                     "description": "Sensitive events (e.g., fertility logs) sent to Google and AppsFlyer in plaintext",
                     "category": "LOGGING"
                 },
-                "SDKS_INTEGRATED_LIST": {
-                    "id": "SDKS_INTEGRATED_LIST",
-                    "title": "SDKs integrated",
-                    "description": "Google Analytics, AppsFlyer, JPush, and U-Share present in the app",
-                    "category": "SDK / THIRD-PARTY"
-                },
                 "SDKS_TRACKING_SENSITIVE_IDENTIFIERS": {
                     "id": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
                     "title": "SDKs transmit identifiers and GPS",
@@ -190,7 +183,7 @@
                 },
                 "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS": {
                     "id": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
-                    "title": "3rd-party policies allow sharing/ads",
+                    "title": "Third-party policies allow sharing/ads",
                     "description": "Umeng and Jiguang policies allow advertising use and sharing with partners",
                     "category": "PRIVACY POLICY"
                 },
@@ -200,7 +193,42 @@
                     "description": "Easy Healthcare did not provide notification to users, the Federal Trade Commission, or media outlets about disclosure of health information to Google and AppsFlyer.",
                     "category": "NOTIFICATION"
                 }
-            }
+            },
+            "violations": [
+                {
+                    "id": "VIOLATION_UNFAIR_OR_DECEPTIVE",
+                    "title": "Unfair or Deceptive Practices",
+                    "description": "A practice is unfair or deceptive when it misleads consumers or causes significant harm they cannot reasonably avoid and that offers no compensating benefit.",
+                    "acceptableEvidenceSets": [
+                        [
+                            "POLICY_DATA_SHARING_PROMISES",
+                            "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER"
+                        ],
+                        [
+                            "POLICY_SDK_ANALYTICS_IP_ONLY",
+                            "SDKS_TRACKING_SENSITIVE_IDENTIFIERS"
+                        ],
+                        [
+                            "POLICY_DATA_USAGE_ADS",
+                            "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
+                        ],
+                        [
+                            "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
+                            "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
+                        ]
+                    ]
+                },
+                {
+                    "id": "VIOLATION_HBNR",
+                    "title": "Health Breach Notification Rule",
+                    "description": "Failure to provide notifications when health information is disclosed to third parties.",
+                    "acceptableEvidenceSets": [
+                        [
+                            "NO_NOTIFICATION_OF_DISCLOSURE"
+                        ]
+                    ]
+                }
+            ]
         }
     }
 }

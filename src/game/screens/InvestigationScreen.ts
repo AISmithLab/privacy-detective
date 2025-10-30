@@ -10,6 +10,13 @@ export class InvestigationScreen extends BaseScreen {
     private caseData: CaseData | null = null
     private navigationHistory: string[] = [] // Track navigation path
     private nodeTitleById: Record<string, string> = {}
+    private foundViolations: Set<string> = new Set()
+    private foundViolationInstances: Set<string> = new Set()
+    private reportAttempts: number = 0
+    // Reporting state
+    private reportingStep: 1 | 2 = 1
+    private selectedViolationId: string | null = null
+    private selectedEvidenceIds: Set<string> = new Set()
 
     constructor(eventBus: EventBus, caseId: string = 'easyhealthcare') {
         super(eventBus)
@@ -29,6 +36,9 @@ export class InvestigationScreen extends BaseScreen {
         this.currentNodeId = this.caseData?.startNode || 'start'
         this.evidence = [] // Reset evidence for new case
         this.navigationHistory = [] // Reset navigation history
+        this.reportAttempts = 0
+        this.foundViolations.clear()
+        this.foundViolationInstances.clear()
         this.nodeTitleById = {}
         this.render()
     }
@@ -42,10 +52,17 @@ export class InvestigationScreen extends BaseScreen {
         const questionTitle = !isRoot ? (this.nodeTitleById[this.currentNodeId] || '') : ''
         const headerTitle = this.caseData?.title || 'Case'
 
+        const totalViolations = (this.caseData?.violations || []).reduce((sum, v) => {
+            const sets = v.acceptableEvidenceSets && v.acceptableEvidenceSets.length > 0 ? v.acceptableEvidenceSets.length : (v.requiredEvidenceIds ? 1 : 0)
+            return sum + sets
+        }, 0)
+        const foundCount = this.foundViolationInstances.size
+
         this.element.innerHTML = `
             <div class="investigation-container">
                 <div class="case-header">
                     <h1 class="case-title">${headerTitle}</h1>
+                    ${totalViolations > 0 ? `<div class="violation-counter">${foundCount}/${totalViolations} violations • ${this.reportAttempts} attempts</div>` : ''}
                 </div>
                 
                 ${currentNode.type === 'policy' ? `
@@ -65,7 +82,10 @@ export class InvestigationScreen extends BaseScreen {
                 </div>
                 
                 <div class="investigation-actions">
-                    <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''}>&lt;&lt; Go to the previous page</button>
+                    <div class="nav-actions">
+                        <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''}>Back</button>
+                        <button class="home-btn" id="home-btn" ${isRoot ? 'disabled' : ''}>Home</button>
+                    </div>
                     <button class="report-harm-btn" id="report-harm" ${this.evidence.length === 0 ? 'disabled' : ''}>Report privacy violation!</button>
                 </div>
             </div>
@@ -98,9 +118,40 @@ export class InvestigationScreen extends BaseScreen {
                     </div>
                 </div>
             </div>
+
+            <!-- Report Violation Modal -->
+            <div class="evidence-modal" id="report-modal">
+                <div class="evidence-modal-content">
+                    <div class="evidence-modal-header">
+                        <h2>Report Privacy Violation</h2>
+                        <button class="evidence-modal-close" id="report-modal-close">&times;</button>
+                    </div>
+                    <div class="evidence-modal-body" id="report-modal-body">
+                        ${this.renderReportModalBody()}
+                    </div>
+                    <div class="report-modal-actions" style="display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;">
+                        <button id="report-back-btn" class="btn-secondary" style="display:${this.reportingStep === 2 ? 'inline-block' : 'none'}">Back</button>
+                        <button id="report-next-btn" class="btn-primary" style="display:${this.reportingStep === 1 ? 'inline-block' : 'none'}">Next</button>
+                        <button id="report-submit-btn" class="btn-primary" style="display:${this.reportingStep === 2 ? 'inline-block' : 'none'}">Submit</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Result Modal -->
+            <div class="evidence-modal" id="report-result-modal">
+                <div class="evidence-modal-content">
+                    <div class="evidence-modal-header">
+                        <h2 id="report-result-title">Report Result</h2>
+                        <button class="evidence-modal-close" id="report-result-close">&times;</button>
+                    </div>
+                    <div class="evidence-modal-body" id="report-result-body"></div>
+                </div>
+            </div>
         `
 
         this.attachEventListeners()
+        this.attachReportModalListeners()
+        this.attachReportResultListeners()
     }
 
     private getCurrentNode(): InvestigationNode | null {
@@ -122,7 +173,7 @@ export class InvestigationScreen extends BaseScreen {
             return `
                 <div class="no-evidence-message">
                     <p>No evidence collected yet.</p>
-                    <p>Investigate different options to collect evidence of privacy violations.</p>
+                    <p>Investigate the case to collect evidence.</p>
                 </div>
             `
         }
@@ -165,10 +216,19 @@ export class InvestigationScreen extends BaseScreen {
             this.goBack()
         })
 
+        // Home button → go to case root node
+        const homeButton = this.element.querySelector('#home-btn')
+        homeButton?.addEventListener('click', () => {
+            const startNode = this.caseData?.startNode || 'start'
+            this.currentNodeId = startNode
+            this.navigationHistory = []
+            this.render()
+        })
+
         // Report harm button
         const reportButton = this.element.querySelector('#report-harm')
         reportButton?.addEventListener('click', () => {
-            this.showEvidenceModal()
+            this.handleReportViolation()
         })
 
         // Evidence chest click
@@ -202,7 +262,7 @@ export class InvestigationScreen extends BaseScreen {
         // Add current node to navigation history before moving forward
         this.navigationHistory.push(this.currentNodeId)
 
-        // Add evidence if this option provides it
+        // Add evidence only if this leads to a leaf node (no further options)
         if (option.evidence) {
             const destinationNode = this.dataLoader.getNode(this.caseId, option.leadsTo)
             const originalDescription = destinationNode?.description
@@ -307,6 +367,210 @@ export class InvestigationScreen extends BaseScreen {
     private showEvidenceModal(): void {
         const evidenceList = this.evidence.map(e => `• ${e.title}: ${e.description}`).join('\n')
         alert(`Evidence Collected:\n\n${evidenceList}\n\nPrivacy violations found in the Premom Ovulation Tracker app!`)
+    }
+
+    private handleReportViolation(): void {
+        if (this.evidence.length === 0) {
+            alert('Collect evidence to start reporting a violation. Explore the options above to gather privacy policy excerpts, logs, and SDK behaviors.')
+            return
+        }
+
+        const violations = this.caseData?.violations || []
+        if (violations.length === 0) {
+            alert('No violation types configured for this case yet.')
+            return
+        }
+        // Initialize modal state and open
+        this.reportingStep = 1
+        this.selectedViolationId = null
+        this.selectedEvidenceIds = new Set()
+        const reportModal = this.element.querySelector('#report-modal')
+        const body = this.element.querySelector('#report-modal-body')
+        if (body) (body as HTMLElement).innerHTML = this.renderReportModalBody()
+        reportModal && (reportModal as HTMLElement).classList.add('active')
+    }
+
+    private renderReportModalBody(): string {
+        const violations = this.caseData?.violations || []
+        if (this.reportingStep === 1) {
+            return `
+                <div class="report-step">
+                    <p>Select a violation type:</p>
+                    <div class="report-violations" id="report-violations">
+                        ${violations.map(v => `
+                            <button type="button" class="violation-btn ${this.selectedViolationId === v.id ? 'selected' : ''}" data-violation-id="${v.id}">
+                                <div class="violation-btn-title">${v.title}</div>
+                                <div class="violation-btn-desc">${v.description}</div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `
+        }
+        // Step 2: evidence selection (buttons)
+        const pickedViolation = (this.caseData?.violations || []).find(v => v.id === this.selectedViolationId || '')
+        const pickedTitle = pickedViolation ? pickedViolation.title : 'this violation'
+        return `
+            <div class="report-step">
+                <p>Select evidence that supports: <strong>${pickedTitle}</strong></p>
+                <div class="report-evidence-list" id="report-evidence-list">
+                    ${this.evidence.map(e => `
+                        <button type="button" class="evidence-btn ${this.selectedEvidenceIds.has(e.id) ? 'selected' : ''}" data-evidence-id="${e.id}">
+                            <div class="violation-btn-title">${e.title}</div>
+                            <div class="violation-btn-desc">${e.description}</div>
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `
+    }
+
+    private attachReportModalListeners(): void {
+        const reportModal = this.element.querySelector('#report-modal') as HTMLElement | null
+        if (!reportModal) return
+
+        const close = () => reportModal.classList.remove('active')
+        this.element.querySelector('#report-modal-close')?.addEventListener('click', close)
+
+        const nextBtn = this.element.querySelector('#report-next-btn') as HTMLButtonElement | null
+        const backBtn = this.element.querySelector('#report-back-btn') as HTMLButtonElement | null
+        const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
+
+        nextBtn?.addEventListener('click', () => {
+            const picked = this.selectedViolationId
+            if (!picked) {
+                alert('Please select a violation type to continue.')
+                return
+            }
+            this.reportingStep = 2
+            const body = this.element.querySelector('#report-modal-body') as HTMLElement | null
+            if (body) {
+                body.innerHTML = this.renderReportModalBody()
+            }
+            // toggle buttons
+            if (nextBtn) nextBtn.style.display = 'none'
+            if (submitBtn) submitBtn.style.display = 'inline-block'
+            if (backBtn) backBtn.style.display = 'inline-block'
+        })
+
+        backBtn?.addEventListener('click', () => {
+            this.reportingStep = 1
+            const body = this.element.querySelector('#report-modal-body') as HTMLElement | null
+            if (body) {
+                body.innerHTML = this.renderReportModalBody()
+            }
+            if (nextBtn) nextBtn.style.display = 'inline-block'
+            if (submitBtn) submitBtn.style.display = 'none'
+            if (backBtn) backBtn.style.display = 'none'
+        })
+
+        submitBtn?.addEventListener('click', () => {
+            // count attempts regardless of outcome
+            this.reportAttempts += 1
+            if (!this.selectedViolationId) return
+            const violation = (this.caseData?.violations || []).find(v => v.id === this.selectedViolationId)
+            if (!violation) return
+            const provided = this.selectedEvidenceIds
+            const sets = violation.acceptableEvidenceSets && violation.acceptableEvidenceSets.length > 0
+                ? violation.acceptableEvidenceSets
+                : (violation.requiredEvidenceIds ? [violation.requiredEvidenceIds] : [])
+            let matchedIndex: number | null = null
+            sets.forEach((req, idx) => {
+                if (matchedIndex !== null) return
+                const required = new Set(req)
+                const ok = Array.from(required).every(id => provided.has(id))
+                if (ok) matchedIndex = idx
+            })
+            if (matchedIndex !== null) {
+                const instanceKey = `${violation.id}:${matchedIndex}`
+                this.foundViolations.add(violation.id)
+                this.foundViolationInstances.add(instanceKey)
+                close()
+                this.updateViolationCounter()
+                this.showReportResult(true)
+            } else {
+                this.updateViolationCounter()
+                this.showReportResult(false)
+            }
+        })
+
+        // Close when clicking overlay
+        reportModal.addEventListener('click', (e) => {
+            if (e.target === reportModal) {
+                close()
+            }
+        })
+
+        // Delegate clicks on violation buttons (bind to modal body to survive re-renders)
+        const reportBody = this.element.querySelector('#report-modal-body') as HTMLElement | null
+        if (reportBody) {
+            reportBody.addEventListener('click', (ev) => {
+                const target = ev.target as HTMLElement
+                const btn = target.closest('.violation-btn') as HTMLElement | null
+                if (!btn) return
+                const id = btn.getAttribute('data-violation-id')
+                if (!id) return
+                this.selectedViolationId = id
+                // update selected state
+                reportBody.querySelectorAll('.violation-btn').forEach(b => b.classList.remove('selected'))
+                btn.classList.add('selected')
+            })
+            // evidence buttons toggle
+            reportBody.addEventListener('click', (ev) => {
+                const target = ev.target as HTMLElement
+                const eb = target.closest('.evidence-btn') as HTMLElement | null
+                if (!eb) return
+                const evid = eb.getAttribute('data-evidence-id')
+                if (!evid) return
+                if (this.selectedEvidenceIds.has(evid)) {
+                    this.selectedEvidenceIds.delete(evid)
+                    eb.classList.remove('selected')
+                } else {
+                    this.selectedEvidenceIds.add(evid)
+                    eb.classList.add('selected')
+                }
+            })
+        }
+    }
+
+    private attachReportResultListeners(): void {
+        const resultModal = this.element.querySelector('#report-result-modal') as HTMLElement | null
+        if (!resultModal) return
+        const close = () => {
+            // Close result modal
+            resultModal.classList.remove('active')
+            // Ensure the reporting modal is also closed so players return to investigation
+            const reportModal = this.element.querySelector('#report-modal') as HTMLElement | null
+            if (reportModal) reportModal.classList.remove('active')
+        }
+        this.element.querySelector('#report-result-close')?.addEventListener('click', close)
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal) close()
+        })
+    }
+
+    private showReportResult(isSuccess: boolean): void {
+        const resultModal = this.element.querySelector('#report-result-modal') as HTMLElement | null
+        const title = this.element.querySelector('#report-result-title') as HTMLElement | null
+        const body = this.element.querySelector('#report-result-body') as HTMLElement | null
+        if (!resultModal || !title || !body) return
+        title.textContent = isSuccess ? 'Success' : 'Incorrect'
+        body.innerHTML = isSuccess
+            ? '🎉 Your report is correct.'
+            : '❌ Your report is incorrect. Try again.'
+        resultModal.classList.add('active')
+    }
+
+    private updateViolationCounter(): void {
+        const total = (this.caseData?.violations || []).reduce((sum, v) => {
+            const sets = v.acceptableEvidenceSets && v.acceptableEvidenceSets.length > 0 ? v.acceptableEvidenceSets.length : (v.requiredEvidenceIds ? 1 : 0)
+            return sum + sets
+        }, 0)
+        const foundCount = this.foundViolationInstances.size
+        const el = this.element.querySelector('.violation-counter') as HTMLElement | null
+        if (el && total > 0) {
+            el.textContent = `${foundCount}/${total} violations • ${this.reportAttempts} attempts`
+        }
     }
 
     protected onShow(): void {

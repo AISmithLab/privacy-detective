@@ -23,6 +23,15 @@ export interface Evidence {
     category?: string
 }
 
+export interface ViolationType {
+    id: string
+    title: string
+    description: string
+    // Prefer acceptableEvidenceSets; fall back to requiredEvidenceIds for legacy data
+    acceptableEvidenceSets?: string[][]
+    requiredEvidenceIds?: string[]
+}
+
 export interface CaseData {
     id: string
     title: string
@@ -30,6 +39,7 @@ export interface CaseData {
     startNode: string
     nodes: Record<string, InvestigationNode>
     evidence: Record<string, Evidence>
+    violations?: ViolationType[]
 }
 
 export interface InvestigationData {
