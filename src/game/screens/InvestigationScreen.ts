@@ -9,6 +9,7 @@ export class InvestigationScreen extends BaseScreen {
     private dataLoader: InvestigationDataLoader
     private caseData: CaseData | null = null
     private navigationHistory: string[] = [] // Track navigation path
+    private nodeTitleById: Record<string, string> = {}
 
     constructor(eventBus: EventBus, caseId: string = 'easyhealthcare') {
         super(eventBus)
@@ -18,6 +19,7 @@ export class InvestigationScreen extends BaseScreen {
         this.currentNodeId = this.caseData?.startNode || 'start'
         this.evidence = [] // Reset evidence for new case
         this.navigationHistory = [] // Reset navigation history
+        this.nodeTitleById = {}
         this.render()
     }
 
@@ -27,6 +29,7 @@ export class InvestigationScreen extends BaseScreen {
         this.currentNodeId = this.caseData?.startNode || 'start'
         this.evidence = [] // Reset evidence for new case
         this.navigationHistory = [] // Reset navigation history
+        this.nodeTitleById = {}
         this.render()
     }
 
@@ -35,17 +38,24 @@ export class InvestigationScreen extends BaseScreen {
         const currentNode = this.getCurrentNode()
         if (!currentNode) return
 
+        const isRoot = this.currentNodeId === (this.caseData?.startNode || 'start')
+        const questionTitle = !isRoot ? (this.nodeTitleById[this.currentNodeId] || '') : ''
+        const headerTitle = this.caseData?.title || 'Case'
+
         this.element.innerHTML = `
             <div class="investigation-container">
                 <div class="case-header">
-                    <h1 class="case-title">${this.caseData?.title || 'Case 1 - EasyHealthcare'}</h1>
+                    <h1 class="case-title">${headerTitle}</h1>
                 </div>
                 
                 ${currentNode.type === 'policy' ? `
-                ${this.renderPolicyContainers(currentNode.description)}
+                <div class="current-facts">
+                    ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
+                    ${this.renderPolicyContainers(currentNode.description)}
+                </div>
                 ` : `
                 <div class="current-facts">
-                    <h3>Current Facts:</h3>
+                    ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
                     <p id="fact-description">${currentNode.description}</p>
                 </div>
                 `}
@@ -199,6 +209,9 @@ export class InvestigationScreen extends BaseScreen {
             this.addEvidence(option.evidence, originalDescription)
         }
 
+        // Record the title for the destination node as the selected question
+        this.nodeTitleById[option.leadsTo] = option.text
+
         // Move to next node
         this.currentNodeId = option.leadsTo
         this.render() // Re-render with new content
@@ -248,8 +261,6 @@ export class InvestigationScreen extends BaseScreen {
             modal.classList.add('active')
         }
     }
-
-    // Removed: superseded by renderPolicyContainers
 
     private renderPolicyContainers(description: string): string {
         // Use the same splitting logic to get individual pieces

@@ -137,13 +137,6 @@
                     "id": "F1",
                     "description": "Easy Healthcare did not provide notification to users, the Federal Trade Commission, or media outlets about disclosure of health information to Google and AppsFlyer.",
                     "options": []
-                },
-                "evidence-presentation": {
-                    "id": "evidence-presentation",
-                    "description": "You have collected evidence of privacy violations. The investigation reveals multiple serious privacy harms in the Premom app.",
-                    "options": [],
-                    "isEndNode": true,
-                    "isHarmNode": true
                 }
             },
             "evidence": {
@@ -204,7 +197,7 @@
                 "NO_NOTIFICATION_OF_DISCLOSURE": {
                     "id": "NO_NOTIFICATION_OF_DISCLOSURE",
                     "title": "No disclosure notifications",
-                    "description": "No notice to users/FTC/media about sharing health data with Google/AppsFlyer",
+                    "description": "Easy Healthcare did not provide notification to users, the Federal Trade Commission, or media outlets about disclosure of health information to Google and AppsFlyer.",
                     "category": "NOTIFICATION"
                 }
             }
