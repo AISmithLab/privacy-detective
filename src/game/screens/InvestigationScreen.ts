@@ -62,7 +62,18 @@ export class InvestigationScreen extends BaseScreen {
             <div class="investigation-container">
                 <div class="case-header">
                     <h1 class="case-title">${headerTitle}</h1>
-                    ${totalViolations > 0 ? `<div class="violation-counter">${foundCount}/${totalViolations} violations • ${this.reportAttempts} attempts</div>` : ''}
+                    ${totalViolations > 0 ? `
+                    <div class="violation-counter">
+                        <div class="violation-progress-container">
+                            <div class="violation-progress-bar">
+                                <div class="violation-progress-fill" style="width: ${(foundCount / totalViolations) * 100}%"></div>
+                            </div>
+                            <span class="violation-progress-text">${foundCount}/${totalViolations} violations</span>
+                            <span class="violation-progress-text">•</span>
+                            <span class="violation-progress-text">${this.reportAttempts} attempts</span>
+                        </div>
+                    </div>
+                    ` : ''}
                 </div>
                 
                 ${currentNode.type === 'policy' ? `
@@ -378,11 +389,6 @@ export class InvestigationScreen extends BaseScreen {
         }
     }
 
-    private showEvidenceModal(): void {
-        const evidenceList = this.evidence.map(e => `• ${e.title}: ${e.description}`).join('\n')
-        alert(`Evidence Collected:\n\n${evidenceList}\n\nPrivacy violations found in the Premom Ovulation Tracker app!`)
-    }
-
     private handleReportViolation(): void {
         if (this.evidence.length === 0) {
             alert('Collect evidence to start reporting a violation. Explore the options above to gather privacy policy excerpts, logs, and SDK behaviors.')
@@ -630,9 +636,16 @@ export class InvestigationScreen extends BaseScreen {
             return sum + sets
         }, 0)
         const foundCount = this.foundViolationInstances.size
-        const el = this.element.querySelector('.violation-counter') as HTMLElement | null
-        if (el && total > 0) {
-            el.textContent = `${foundCount}/${total} violations • ${this.reportAttempts} attempts`
+        const progressFill = this.element.querySelector('.violation-progress-fill') as HTMLElement | null
+        const progressTexts = this.element.querySelectorAll('.violation-progress-text')
+
+        if (progressFill && total > 0) {
+            progressFill.style.width = `${(foundCount / total) * 100}%`
+        }
+
+        if (progressTexts.length >= 3 && total > 0) {
+            progressTexts[0].textContent = `${foundCount}/${total} violations`
+            progressTexts[2].textContent = `${this.reportAttempts} attempts`
         }
     }
 

@@ -6,7 +6,7 @@
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', 'Courier New', monospace, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: linear-gradient(135deg, #f8f9fa, #e9ecef);
     color: #212529;
     min-height: 100vh;
@@ -269,7 +269,7 @@ body {
     }
 }
 
-/* Investigation Screen - Simple Design */
+/* Investigation Screen - Light Design */
 .investigation-container {
     flex: 1;
     display: flex;
@@ -278,6 +278,8 @@ body {
     margin: 0 auto;
     padding: 40px 20px;
     gap: 30px;
+    position: relative;
+    z-index: 1;
 }
 
 .case-header {
@@ -288,39 +290,70 @@ body {
 .case-title {
     font-size: 1.5rem;
     font-weight: 600;
-    color: #000000;
+    color: #2c3e50;
     margin: 0;
 }
 
 .violation-counter {
-    margin-top: 6px;
+    margin-top: 12px;
+}
+
+.violation-progress-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.violation-progress-bar {
+    flex: 1;
+    height: 12px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    min-width: 0;
+}
+
+.violation-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #28a745, #20c997);
+    border-radius: 6px;
+    transition: width 0.3s ease;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.violation-progress-text {
     font-size: 0.9rem;
     color: #6c757d;
+    white-space: nowrap;
 }
 
 .current-facts {
-    background: rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 12px;
     padding: 25px;
     margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 .current-facts h3 {
     font-size: 1.1rem;
     font-weight: 600;
-    color: #000000;
+    color: #2c3e50;
     margin: 0 0 15px 0;
     letter-spacing: 0.2px;
 }
 
 .current-facts p {
     font-size: 1rem;
-    color: #000000;
+    color: #495057;
     margin: 0;
     line-height: 1.6;
 }
 
-/* Policy Document Presentation */
+/* Policy Document Presentation - Light */
 .policy-container {
     background: #fff;
     border: 1px solid rgba(0, 0, 0, 0.1);
@@ -355,7 +388,7 @@ body {
 .policy-body {
     padding: 16px 16px;
     font-family: Georgia, 'Times New Roman', Times, serif;
-    color: #000000;
+    color: #212529;
     line-height: 1.65;
     max-height: none;
     overflow-y: visible;
@@ -367,10 +400,11 @@ body {
     margin: 6px 0 8px 0;
     padding-left: 14px;
     font-style: italic;
+    color: #495057;
 }
 
 .current-facts p.policy-quote {
-    color: #000000;
+    color: #495057;
 }
 
 .policy-quote:last-child {
@@ -913,159 +947,98 @@ body {
 }
 
 /* =============================
-   Dark Mode – Detective Theme
+   Light Theme
    ============================= */
 
-/* Global */
+/* Global - Light background */
 html,
 body {
-    background: #0b1220;
-    /* deep navy */
-    color: #e5e7eb;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    color: #212529;
+    position: relative;
+    overflow-x: hidden;
+}
+
+body::before {
+    display: none;
 }
 
 .screen-manager {
     background: transparent;
+    position: relative;
+    z-index: 1;
 }
 
-/* Typography */
-.case-title {
-    color: #e5e7eb;
-    /* soft light */
-    letter-spacing: 0.5px;
-}
-
-.current-facts {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.current-facts h3 {
-    color: #cbd5e1;
-}
-
-.current-facts p {
-    color: #e5e7eb;
-}
-
-/* Options buttons – neon blue accent */
-.investigation-option {
-    background: #1f2937;
-    border: 1px solid rgba(59, 130, 246, 0.35);
-    color: #cfe8ff;
-    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.15);
-}
-
-.investigation-option:hover {
-    background: #0b2a55;
-    border-color: rgba(59, 130, 246, 0.6);
-    box-shadow: 0 10px 24px rgba(59, 130, 246, 0.25);
-}
-
-/* Report button – noir red */
-.report-harm-btn {
-    background: #374151;
-    color: #f8fafc;
-    border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.report-harm-btn:not(:disabled) {
-    background: #7f1d1d;
-    border-color: rgba(239, 68, 68, 0.6);
-    box-shadow: 0 8px 22px rgba(239, 68, 68, 0.25);
-}
-
-/* Back button – dark mode (link style) */
-.back-btn {
-    color: #9ca3af;
-}
-
-/* Evidence chest – subtle noir with gold icon */
+/* Evidence Chest - Light Theme */
 .evidence-chest-icon {
-    background: #111827;
-    border: 2px solid #1f2937;
-    color: #f59e0b;
-
-    /* Policy document – dark mode */
-    .policy-container {
-        background: #171a22;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-
-    .policy-header {
-        background: #11151b;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .policy-title {
-        color: #e5e7eb;
-    }
-
-    .policy-meta {
-        color: #9ca3af;
-    }
-
-    .policy-body {
-        color: #000000;
-    }
-
-    .policy-quote {
-        color: #000000;
-    }
-
-    /* gold */
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    background: #ffffff;
+    border: 3px solid #e9ecef;
+    color: #6c757d;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .evidence-count {
-    background: #10b981;
-    /* teal accent */
-    border-color: #0f172a;
+    background: #dc3545;
+    border-color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .evidence-tooltip {
-    background: #111827;
+    background: #333;
+    color: white;
 }
 
 .evidence-tooltip::before {
-    border-bottom-color: #111827;
+    border-bottom-color: #333;
 }
 
-/* Evidence modal */
+/* Evidence modal - Light Theme */
 .evidence-modal {
     background: rgba(0, 0, 0, 0.7);
 }
 
 .evidence-modal-content {
-    background: #0b1220;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: white;
+    border: none;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
 }
 
 .evidence-modal-header {
-    background: linear-gradient(135deg, #0b1220 0%, #111d35 100%);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+}
+
+.evidence-modal-header h2 {
+    text-shadow: none;
 }
 
 .evidence-item {
-    background: #0f172a;
-    border-left-color: #10b981;
-    /* teal */
+    background: #f8f9fa;
+    border-left-color: #28a745;
+    border: none;
+    box-shadow: none;
 }
 
 .evidence-item-header h3 {
-    color: #e5e7eb;
+    color: #2c3e50;
+    text-shadow: none;
 }
 
 .evidence-item-badge {
-    background: #10b981;
+    background: #28a745;
+    border: none;
+    color: white;
+    box-shadow: none;
+    text-shadow: none;
 }
 
 .evidence-item-description {
-    color: #cbd5e1;
+    color: #495057;
 }
 
-/* Landing page title vibe (if present) */
+/* Landing page title - Light Theme */
 .game-title {
-    color: #f3f4f6;
-    text-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+    color: #2c3e50;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
 }
