@@ -508,6 +508,28 @@ body {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+/* Explored branch indicator on options */
+.investigation-option.explored {
+    position: relative;
+}
+
+.investigation-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.investigation-option .option-text {
+    flex: 1;
+}
+
+.investigation-option .option-explored-indicator {
+    margin-left: 10px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
 .investigation-option:hover {
     background: rgba(0, 123, 255, 1);
     transform: translateY(-2px);

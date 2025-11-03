@@ -13,6 +13,8 @@ export class InvestigationScreen extends BaseScreen {
     private foundViolations: Set<string> = new Set()
     private foundViolationInstances: Set<string> = new Set()
     private reportAttempts: number = 0
+    // Visited nodes tracking to determine explored branches
+    private visitedNodeIds: Set<string> = new Set()
     // Reporting state
     private isReportingMode: boolean = false
     private reportingStep: 1 | 2 = 1
@@ -30,6 +32,7 @@ export class InvestigationScreen extends BaseScreen {
         this.evidence = [] // Reset evidence for new case
         this.navigationHistory = [] // Reset navigation history
         this.nodeTitleById = {}
+        this.visitedNodeIds.clear()
         this.render()
     }
 
@@ -54,6 +57,9 @@ export class InvestigationScreen extends BaseScreen {
         const isRoot = this.currentNodeId === (this.caseData?.startNode || 'start')
         const questionTitle = !isRoot ? (this.nodeTitleById[this.currentNodeId] || '') : ''
         const headerTitle = this.caseData?.title || 'Case'
+
+        // Mark current node as visited
+        this.visitedNodeIds.add(this.currentNodeId)
 
         const totalViolations = (this.caseData?.violations || []).reduce((sum, v) => {
             const sets = v.acceptableEvidenceSets && v.acceptableEvidenceSets.length > 0 ? v.acceptableEvidenceSets.length : (v.requiredEvidenceIds ? 1 : 0)
@@ -414,11 +420,45 @@ export class InvestigationScreen extends BaseScreen {
     private renderInvestigationOptions(): string {
         const node = this.getCurrentNode()
         if (!node) return ''
-        return node.options.map(option => `
-            <button class="investigation-option" data-option-id="${option.id}">
-                ${option.text}
-            </button>
-        `).join('')
+        return node.options.map(option => {
+            const leadsTo = option.leadsTo
+            const explored = this.isBranchFullyExplored(leadsTo)
+            return `
+                <button class="investigation-option ${explored ? 'explored' : ''}" data-option-id="${option.id}">
+                    <span class="option-text">${option.text}</span>
+                    ${explored ? '<span class="option-explored-indicator" aria-label="Explored">✓</span>' : ''}
+                </button>
+            `
+        }).join('')
+    }
+
+    private isBranchFullyExplored(startNodeId: string): boolean {
+        if (!this.caseData) return false
+        const nodes = this.caseData.nodes
+
+        const stack: string[] = [startNodeId]
+        const seen: Set<string> = new Set()
+
+        while (stack.length > 0) {
+            const nodeId = stack.pop() as string
+            if (seen.has(nodeId)) continue
+            seen.add(nodeId)
+
+            const node = nodes[nodeId]
+            if (!node) continue
+
+            if (!this.visitedNodeIds.has(nodeId)) {
+                return false
+            }
+
+            for (const opt of node.options || []) {
+                if (opt.leadsTo && !seen.has(opt.leadsTo)) {
+                    stack.push(opt.leadsTo)
+                }
+            }
+        }
+
+        return true
     }
 
     private getCategory(e: Evidence): string {
@@ -518,8 +558,12 @@ export class InvestigationScreen extends BaseScreen {
         // Investigation option buttons
         this.element.querySelectorAll('.investigation-option').forEach(button => {
             button.addEventListener('click', (e) => {
-                const optionId = (e.target as HTMLElement).getAttribute('data-option-id')
-                this.selectOption(optionId!)
+                // Use closest to find the button even if clicked on child elements
+                const buttonElement = (e.target as HTMLElement).closest('.investigation-option') as HTMLElement
+                const optionId = buttonElement?.getAttribute('data-option-id')
+                if (optionId) {
+                    this.selectOption(optionId)
+                }
             })
         })
 
