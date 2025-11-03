@@ -612,6 +612,28 @@ body {
     flex-shrink: 0;
 }
 
+/* Typewriter typing effect */
+.typewriter-font {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.typewriter-cursor::after {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    background: #2c3e50;
+    margin-left: 2px;
+    animation: caretBlink 1s step-end infinite;
+    vertical-align: -0.15em;
+}
+
+@keyframes caretBlink {
+    50% {
+        opacity: 0;
+    }
+}
+
 .report-harm-btn {
     width: 100%;
 }

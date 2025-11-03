@@ -228,7 +228,7 @@ export class InvestigationScreen extends BaseScreen {
                 path: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'
             }
         }
-        
+
         const icon = icons[iconName]
         return `<svg class="btn-icon" viewBox="${icon.viewBox}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon.path}</svg>`
     }
@@ -286,7 +286,7 @@ export class InvestigationScreen extends BaseScreen {
         if (factDescription) {
             const fullText = factDescription.getAttribute('data-full-text')
             if (fullText) {
-                this.typeText(factDescription, fullText, 15, () => {
+                this.typeText(factDescription, fullText, 22, () => {
                     // After root description, start animating policy quotes sequentially
                     this.animatePolicyQuotesSequentially()
                 })
@@ -323,7 +323,7 @@ export class InvestigationScreen extends BaseScreen {
                 // Only animate if not already animated
                 if (quote.dataset.animated !== 'true') {
                     // Start typing animation
-                    this.typeText(quote, fullText, 15, () => {
+                    this.typeText(quote, fullText, 22, () => {
                         // After this quote finishes typing, wait 0.5 seconds before moving to next
                         setTimeout(() => {
                             currentIndex++
@@ -363,6 +363,7 @@ export class InvestigationScreen extends BaseScreen {
         }
 
         element.dataset.animating = 'true'
+        element.classList.add('typewriter-cursor', 'typewriter-font')
         element.textContent = ''
         const decodedText = this.decodeHtml(fullText)
         let index = 0
@@ -379,6 +380,8 @@ export class InvestigationScreen extends BaseScreen {
                 // Animation complete - mark as done
                 element.dataset.animating = 'false'
                 element.dataset.animated = 'true'
+                // Remove only the caret; keep monospace font after finishing
+                element.classList.remove('typewriter-cursor')
 
                 if (onComplete) {
                     onComplete()
