@@ -74,6 +74,17 @@ export class InvestigationScreen extends BaseScreen {
                         <h1 class="case-title">${headerTitle}</h1>
                     </div>
                     
+                    <div class="investigation-actions">
+                        <div class="nav-actions">
+                            <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''} aria-label="Back">
+                                ${this.renderLucideIcon('ArrowLeft')}
+                            </button>
+                            <button class="home-btn" id="home-btn" ${isRoot ? 'disabled' : ''} aria-label="Home">
+                                ${this.renderLucideIcon('House')}
+                            </button>
+                        </div>
+                    </div>
+                    
                     ${currentNode.type === 'policy' ? `
                     <div class="current-facts">
                         ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
@@ -88,13 +99,6 @@ export class InvestigationScreen extends BaseScreen {
                     
                     <div class="investigation-options">
                         ${this.renderInvestigationOptions()}
-                    </div>
-                    
-                    <div class="investigation-actions">
-                        <div class="nav-actions">
-                            <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''}>Back</button>
-                            <button class="home-btn" id="home-btn" ${isRoot ? 'disabled' : ''}>Home</button>
-                        </div>
                     </div>
                     `}
                 </div>
@@ -210,6 +214,23 @@ export class InvestigationScreen extends BaseScreen {
             .replace(/'/g, '&#39;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
+    }
+
+    private renderLucideIcon(iconName: 'ArrowLeft' | 'House'): string {
+        // Lucide icon SVG paths
+        const icons: Record<'ArrowLeft' | 'House', { viewBox: string; path: string }> = {
+            ArrowLeft: {
+                viewBox: '0 0 24 24',
+                path: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>'
+            },
+            House: {
+                viewBox: '0 0 24 24',
+                path: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'
+            }
+        }
+        
+        const icon = icons[iconName]
+        return `<svg class="btn-icon" viewBox="${icon.viewBox}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon.path}</svg>`
     }
 
     private setFixedHeights(): void {
