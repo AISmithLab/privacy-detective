@@ -113,7 +113,10 @@ export class InvestigationScreen extends BaseScreen {
                 <div class="evidence-chest-bar" id="evidence-chest-bar">
                     <div class="evidence-chest-header">
                         <span class="evidence-chest-title">Evidence Collected</span>
-                        <span class="evidence-count-badge" id="evidence-count-badge">${this.evidence.length}</span>
+                        <span class="evidence-count-badge-wrapper">
+                            <span class="evidence-count-badge" id="evidence-count-badge">${this.evidence.length}</span>
+                            <span class="evidence-plus-indicator" id="evidence-plus-indicator">+1</span>
+                        </span>
                     </div>
                     <div class="evidence-items-container" id="evidence-items-container">
                         ${this.renderEvidenceChestItems()}
@@ -495,7 +498,41 @@ export class InvestigationScreen extends BaseScreen {
             const stored = { ...evidence, description: originalDescription || evidence.description }
             this.evidence.push(stored)
             this.updateEvidenceDisplay()
+            this.flashEvidenceAdded()
         }
+    }
+
+    private flashEvidenceAdded(): void {
+        // Use requestAnimationFrame to ensure DOM updates are complete
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                const indicator = this.element.querySelector('#evidence-plus-indicator') as HTMLElement | null
+                const badge = this.element.querySelector('#evidence-count-badge') as HTMLElement | null
+
+                if (!indicator || !badge) {
+                    console.warn('Evidence indicator or badge not found')
+                    return
+                }
+
+                // Reset any existing animation
+                indicator.classList.remove('flash')
+                badge.classList.remove('pulse')
+
+                // Force reflow to reset animation
+                void indicator.offsetHeight
+                void badge.offsetHeight
+
+                // Trigger animations
+                indicator.classList.add('flash')
+                badge.classList.add('pulse')
+
+                // Remove classes after animation completes
+                setTimeout(() => {
+                    indicator.classList.remove('flash')
+                    badge.classList.remove('pulse')
+                }, 600)
+            })
+        })
     }
 
     private updateEvidenceDisplay(): void {
@@ -940,9 +977,6 @@ export class InvestigationScreen extends BaseScreen {
                             `
                 }).join('')
             }
-                </div>
-                <div class="evidence-chest-reference">
-                    <p class="evidence-hint">💡 Hint: Drag evidence chips from the evidence chest on the right panel</p>
                 </div>
             </div>
         `
