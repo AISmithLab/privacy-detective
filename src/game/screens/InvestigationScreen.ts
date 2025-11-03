@@ -14,6 +14,7 @@ export class InvestigationScreen extends BaseScreen {
     private foundViolationInstances: Set<string> = new Set()
     private reportAttempts: number = 0
     // Reporting state
+    private isReportingMode: boolean = false
     private reportingStep: 1 | 2 = 1
     private selectedViolationId: string | null = null
     private selectedEvidenceIds: Set<string> = new Set()
@@ -59,62 +60,68 @@ export class InvestigationScreen extends BaseScreen {
         const foundCount = this.foundViolationInstances.size
 
         this.element.innerHTML = `
-            <div class="investigation-container">
-                <div class="case-header">
-                    <h1 class="case-title">${headerTitle}</h1>
-                    ${totalViolations > 0 ? `
-                    <div class="violation-counter">
-                        <div class="violation-progress-container">
-                            <div class="violation-progress-bar">
-                                <div class="violation-progress-fill" style="width: ${(foundCount / totalViolations) * 100}%"></div>
+            <div class="main-layout-container">
+                <div class="investigation-container ${this.isReportingMode ? 'reporting-mode' : ''}">
+                    ${this.isReportingMode ? `
+                    <div class="reporting-overlay-backdrop"></div>
+                    <div class="reporting-overlay-container">
+                        ${this.renderReportingInterface()}
+                    </div>
+                    ` : `
+                    <div class="case-header">
+                        <h1 class="case-title">${headerTitle}</h1>
+                        ${totalViolations > 0 ? `
+                        <div class="violation-counter">
+                            <div class="violation-progress-container">
+                                <div class="violation-progress-bar">
+                                    <div class="violation-progress-fill" style="width: ${(foundCount / totalViolations) * 100}%"></div>
+                                </div>
+                                <span class="violation-progress-text">${foundCount}/${totalViolations} violations</span>
+                                <span class="violation-progress-text">•</span>
+                                <span class="violation-progress-text">${this.reportAttempts} attempts</span>
                             </div>
-                            <span class="violation-progress-text">${foundCount}/${totalViolations} violations</span>
-                            <span class="violation-progress-text">•</span>
-                            <span class="violation-progress-text">${this.reportAttempts} attempts</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    ${currentNode.type === 'policy' ? `
+                    <div class="current-facts">
+                        ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
+                        ${this.renderPolicyContainers(currentNode.description)}
+                    </div>
+                    ` : `
+                    <div class="current-facts">
+                        ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
+                        <p id="fact-description" data-full-text="${this.escapeHtml(currentNode.description)}"></p>
+                    </div>
+                    `}
+                    
+                    <div class="investigation-options">
+                        ${this.renderInvestigationOptions()}
+                    </div>
+                    
+                    <div class="investigation-actions">
+                        <div class="nav-actions">
+                            <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''}>Back</button>
+                            <button class="home-btn" id="home-btn" ${isRoot ? 'disabled' : ''}>Home</button>
                         </div>
                     </div>
-                    ` : ''}
+                    `}
                 </div>
                 
-                ${currentNode.type === 'policy' ? `
-                <div class="current-facts">
-                    ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
-                    ${this.renderPolicyContainers(currentNode.description)}
-                </div>
-                ` : `
-                <div class="current-facts">
-                    ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
-                    <p id="fact-description" data-full-text="${this.escapeHtml(currentNode.description)}"></p>
-                </div>
-                `}
-                
-                <div class="investigation-options">
-                    ${this.renderInvestigationOptions()}
-                </div>
-                
-                <div class="investigation-actions">
-                    <div class="nav-actions">
-                        <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''}>Back</button>
-                        <button class="home-btn" id="home-btn" ${isRoot ? 'disabled' : ''}>Home</button>
+                <!-- Evidence Chest Panel -->
+                <div class="evidence-chest-bar" id="evidence-chest-bar">
+                    <div class="evidence-chest-header">
+                        <span class="evidence-chest-title">Evidence Collected</span>
+                        <span class="evidence-count-badge" id="evidence-count-badge">${this.evidence.length}</span>
                     </div>
-                    <button class="report-harm-btn" id="report-harm" ${this.evidence.length === 0 ? 'disabled' : ''}>Report privacy violation!</button>
+                    <div class="evidence-items-container" id="evidence-items-container">
+                        ${this.renderEvidenceChestItems()}
+                    </div>
+                    <div class="evidence-chest-actions">
+                        <button class="report-harm-btn" id="report-harm">Report Privacy Violation</button>
+                    </div>
                 </div>
-            </div>
-            
-            <!-- Evidence Chest -->
-            <div class="evidence-chest" id="evidence-chest" title="Click to view collected evidence">
-                <div class="evidence-chest-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 8H21L20 20H4L3 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M8 8V6C8 5.44772 8.44772 5 9 5H15C15.5523 5 16 5.44772 16 6V8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M6 8H18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M10 12H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M10 16H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="12" cy="14" r="1" fill="currentColor"/>
-                    </svg>
-                    <div class="evidence-count" id="evidence-count">${this.evidence.length}</div>
-                </div>
-                <div class="evidence-tooltip">Click to view collected evidence</div>
             </div>
             
             <!-- Evidence Modal -->
@@ -175,6 +182,7 @@ export class InvestigationScreen extends BaseScreen {
 
         this.attachEventListeners()
         this.attachReportModalListeners()
+        this.attachReportingInterfaceListeners()
         this.attachReportResultListeners()
         this.attachCongratsListeners()
 
@@ -362,6 +370,31 @@ export class InvestigationScreen extends BaseScreen {
         `).join('')
     }
 
+    private getCategory(e: Evidence): string {
+        if (e.category && e.category.trim().length > 0) return e.category.toUpperCase()
+        const id = (e.id || '').toUpperCase()
+        if (id.startsWith('POLICY_') || id.startsWith('THIRD_PARTY_POLICIES_')) return 'PRIVACY POLICY'
+        if (id.startsWith('LOGGING_')) return 'LOGGING'
+        if (id.startsWith('SDKS_')) return 'SDK / THIRD-PARTY'
+        if (id.startsWith('NO_NOTIFICATION')) return 'NOTIFICATION'
+        if (id.startsWith('HEALTH_INFO_COLLECTION')) return 'DATA COLLECTION'
+        if (id.startsWith('PERMISSIONS_')) return 'PERMISSIONS'
+        return 'EVIDENCE'
+    }
+
+    private renderEvidenceChestItems(): string {
+        if (this.evidence.length === 0) {
+            return `<div class="no-evidence-in-chest">No evidence collected yet. Investigate the case to collect evidence.</div>`
+        }
+
+        return this.evidence.map((evidence) => `
+            <div class="evidence-chip" draggable="true" data-evidence-id="${evidence.id}">
+                <div class="evidence-chip-title">${evidence.title}</div>
+                <div class="evidence-chip-badge">${this.getCategory(evidence)}</div>
+            </div>
+        `).join('')
+    }
+
     private renderEvidenceModal(): string {
         if (this.evidence.length === 0) {
             return `
@@ -372,23 +405,11 @@ export class InvestigationScreen extends BaseScreen {
             `
         }
 
-        const getCategory = (e: Evidence): string => {
-            if (e.category && e.category.trim().length > 0) return e.category.toUpperCase()
-            const id = (e.id || '').toUpperCase()
-            if (id.startsWith('POLICY_') || id.startsWith('THIRD_PARTY_POLICIES_')) return 'PRIVACY POLICY'
-            if (id.startsWith('LOGGING_')) return 'LOGGING'
-            if (id.startsWith('SDKS_')) return 'SDK / THIRD-PARTY'
-            if (id.startsWith('NO_NOTIFICATION')) return 'NOTIFICATION'
-            if (id.startsWith('HEALTH_INFO_COLLECTION')) return 'DATA COLLECTION'
-            if (id.startsWith('PERMISSIONS_')) return 'PERMISSIONS'
-            return 'EVIDENCE'
-        }
-
         return this.evidence.map((evidence, index) => `
             <div class="evidence-item">
                 <div class="evidence-item-header">
                     <h3>${evidence.title}</h3>
-                    <div class="evidence-item-badge">${getCategory(evidence)}</div>
+                    <div class="evidence-item-badge">${this.getCategory(evidence)}</div>
                 </div>
                 <p class="evidence-item-description" data-full-text="${this.escapeHtml(evidence.description)}" data-evidence-index="${index}"></p>
             </div>
@@ -419,19 +440,16 @@ export class InvestigationScreen extends BaseScreen {
             this.render()
         })
 
-        // Report harm button
+        // Report harm button (always enabled)
         const reportButton = this.element.querySelector('#report-harm')
         reportButton?.addEventListener('click', () => {
             this.handleReportViolation()
         })
 
-        // Evidence chest click
-        const evidenceChest = this.element.querySelector('#evidence-chest')
-        evidenceChest?.addEventListener('click', () => {
-            this.openEvidenceModal()
-        })
+        // Setup drag and drop for evidence chips
+        this.setupDragAndDrop()
 
-        // Evidence modal close
+        // Evidence modal close (if still needed for viewing evidence details)
         const modalClose = this.element.querySelector('#evidence-modal-close')
         modalClose?.addEventListener('click', () => {
             this.closeEvidenceModal()
@@ -481,19 +499,108 @@ export class InvestigationScreen extends BaseScreen {
     }
 
     private updateEvidenceDisplay(): void {
-        const evidenceCount = this.element.querySelector('#evidence-count')
-        if (evidenceCount) {
-            evidenceCount.textContent = this.evidence.length.toString()
+        const evidenceCountBadge = this.element.querySelector('#evidence-count-badge')
+        if (evidenceCountBadge) {
+            evidenceCountBadge.textContent = this.evidence.length.toString()
         }
 
-        const reportButton = this.element.querySelector('#report-harm') as HTMLButtonElement
-        if (reportButton) {
-            reportButton.disabled = this.evidence.length === 0
+        // Update evidence chest items
+        const evidenceContainer = this.element.querySelector('#evidence-items-container')
+        if (evidenceContainer) {
+            evidenceContainer.innerHTML = this.renderEvidenceChestItems()
+            this.setupDragAndDrop()
         }
 
         const backButton = this.element.querySelector('#back-btn') as HTMLButtonElement
         if (backButton) {
             backButton.disabled = this.navigationHistory.length === 0
+        }
+    }
+
+    private setupDragAndDrop(): void {
+        // Setup drag for evidence chips
+        const evidenceChips = this.element.querySelectorAll('.evidence-chip[draggable="true"]')
+        evidenceChips.forEach((chip) => {
+            chip.addEventListener('dragstart', (e) => {
+                const evidenceId = (chip as HTMLElement).getAttribute('data-evidence-id')
+                if (evidenceId) {
+                    const dragEvent = e as DragEvent
+                    dragEvent.dataTransfer!.setData('text/plain', evidenceId)
+                    dragEvent.dataTransfer!.effectAllowed = 'copy'
+                    chip.classList.add('dragging')
+                }
+            })
+
+            chip.addEventListener('dragend', () => {
+                chip.classList.remove('dragging')
+            })
+        })
+    }
+
+    private setupDropZone(): void {
+        const dropZone = this.element.querySelector('#report-evidence-drop-zone') as HTMLElement | null
+        if (!dropZone) return
+
+        // Remove existing listeners by cloning the drop zone to avoid duplicates
+        const newDropZone = dropZone.cloneNode(true) as HTMLElement
+        dropZone.parentNode?.replaceChild(newDropZone, dropZone)
+
+        newDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            const dragEvent = e as DragEvent
+            dragEvent.dataTransfer!.dropEffect = 'copy'
+            newDropZone.classList.add('drag-over')
+        })
+
+        newDropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            newDropZone.classList.remove('drag-over')
+        })
+
+        newDropZone.addEventListener('drop', (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            newDropZone.classList.remove('drag-over')
+
+            const dragEvent = e as DragEvent
+            const evidenceId = dragEvent.dataTransfer!.getData('text/plain')
+
+            console.log('Drop event - Evidence ID:', evidenceId)
+            console.log('Current selectedEvidenceIds before:', Array.from(this.selectedEvidenceIds))
+
+            if (evidenceId) {
+                if (!this.selectedEvidenceIds.has(evidenceId)) {
+                    this.selectedEvidenceIds.add(evidenceId)
+                    console.log('Added evidence ID:', evidenceId)
+                } else {
+                    console.log('Evidence ID already in set:', evidenceId)
+                }
+                console.log('Current selectedEvidenceIds after:', Array.from(this.selectedEvidenceIds))
+                // Always update to refresh UI and show the dropped evidence
+                this.updateReportStep2()
+            } else {
+                console.warn('No evidence ID found in drop event')
+            }
+        })
+    }
+
+    private updateReportStep2(): void {
+        const content = this.element.querySelector('#reporting-content') as HTMLElement | null
+        const modalBody = this.element.querySelector('#report-modal-body') as HTMLElement | null
+        const target = content || modalBody
+
+        if (target && this.reportingStep === 2) {
+            console.log('Updating report step 2. Current selectedEvidenceIds:', Array.from(this.selectedEvidenceIds))
+            target.innerHTML = this.renderReportModalBody()
+            // Setup drop zone first, then attach listeners
+            this.setupDropZone()
+            // Only attach reporting interface listeners if we're in reporting mode
+            // This avoids re-attaching listeners when we're in modal mode
+            if (this.isReportingMode) {
+                this.attachReportingInterfaceListeners()
+            }
         }
     }
 
@@ -506,50 +613,7 @@ export class InvestigationScreen extends BaseScreen {
         this.render()
     }
 
-    private openEvidenceModal(): void {
-        const modal = this.element.querySelector('#evidence-modal')
-        const modalBody = this.element.querySelector('#evidence-modal-body')
 
-        if (modal && modalBody) {
-            modalBody.innerHTML = this.renderEvidenceModal()
-            modal.classList.add('active')
-            // Animate evidence descriptions
-            setTimeout(() => {
-                this.animateEvidenceDescriptions()
-            }, 100)
-        }
-    }
-
-    private animateEvidenceDescriptions(): void {
-        const evidenceDescriptions = this.element.querySelectorAll('.evidence-item-description[data-full-text]')
-
-        // First, set all fixed heights
-        evidenceDescriptions.forEach((desc) => {
-            const element = desc as HTMLElement
-            const fullText = element.getAttribute('data-full-text')
-            if (fullText) {
-                const decodedText = this.decodeHtml(fullText)
-                element.textContent = decodedText
-                const height = element.scrollHeight
-                element.textContent = ''
-                element.style.minHeight = `${height}px`
-            }
-        })
-
-        // Then start animations after heights are set
-        this.requestAnimationFrame(() => {
-            evidenceDescriptions.forEach((desc, index) => {
-                const element = desc as HTMLElement
-                const fullText = element.getAttribute('data-full-text')
-                if (fullText) {
-                    // Stagger animations slightly for multiple evidence items
-                    setTimeout(() => {
-                        this.typeText(element, fullText)
-                    }, index * 100)
-                }
-            })
-        })
-    }
 
     private renderPolicyContainers(description: string): string {
         // Use the same splitting logic to get individual pieces
@@ -595,7 +659,31 @@ export class InvestigationScreen extends BaseScreen {
 
     private handleReportViolation(): void {
         if (this.evidence.length === 0) {
-            alert('Collect evidence to start reporting a violation. Explore the options above to gather privacy policy excerpts, logs, and SDK behaviors.')
+            // Show guidance message
+            const guidance = document.createElement('div')
+            guidance.className = 'evidence-guidance-message'
+            guidance.innerHTML = `
+                <div class="guidance-content">
+                    <div class="guidance-icon">ℹ️</div>
+                    <div class="guidance-text">
+                        <strong>No evidence collected yet</strong>
+                        <p>Explore the investigation options above to gather evidence (privacy policy excerpts, logs, SDK behaviors, etc.) before reporting a violation.</p>
+                    </div>
+                    <button class="guidance-close">×</button>
+                </div>
+            `
+            this.element.appendChild(guidance)
+
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                guidance.remove()
+            }, 5000)
+
+            // Close button
+            guidance.querySelector('.guidance-close')?.addEventListener('click', () => {
+                guidance.remove()
+            })
+
             return
         }
 
@@ -604,14 +692,212 @@ export class InvestigationScreen extends BaseScreen {
             alert('No violation types configured for this case yet.')
             return
         }
-        // Initialize modal state and open
+        // Initialize reporting state and enter reporting mode
+        this.isReportingMode = true
         this.reportingStep = 1
         this.selectedViolationId = null
         this.selectedEvidenceIds = new Set()
-        const reportModal = this.element.querySelector('#report-modal')
-        const body = this.element.querySelector('#report-modal-body')
-        if (body) (body as HTMLElement).innerHTML = this.renderReportModalBody()
-        reportModal && (reportModal as HTMLElement).classList.add('active')
+
+        // Re-render to show reporting interface
+        this.render()
+        this.attachEventListeners()
+    }
+
+    private renderReportingInterface(): string {
+        return `
+            <div class="reporting-interface">
+                <div class="reporting-header">
+                    <h1 class="reporting-title">Report Privacy Violation</h1>
+                    <button class="reporting-close-btn" id="reporting-cancel-btn" aria-label="Close">&times;</button>
+                </div>
+                <div class="reporting-content" id="reporting-content">
+                    ${this.renderReportModalBody()}
+                </div>
+                <div class="reporting-actions">
+                    <button id="report-back-btn" class="btn-secondary" style="display:${this.reportingStep === 2 ? 'inline-block' : 'none'}">Back</button>
+                    <button id="report-next-btn" class="btn-primary" style="display:${this.reportingStep === 1 ? 'inline-block' : 'none'}">Next</button>
+                    <button id="report-submit-btn" class="btn-primary" style="display:${this.reportingStep === 2 ? 'inline-block' : 'none'}">Submit</button>
+                </div>
+            </div>
+        `
+    }
+
+    private cancelReporting(): void {
+        this.isReportingMode = false
+        this.reportingStep = 1
+        this.selectedViolationId = null
+        this.selectedEvidenceIds = new Set()
+        this.render()
+        this.attachEventListeners()
+    }
+
+    private attachReportingInterfaceListeners(): void {
+        // Cancel button
+        const cancelBtn = this.element.querySelector('#reporting-cancel-btn') as HTMLElement | null
+        if (cancelBtn) {
+            // Remove existing listeners by cloning and replacing
+            const newCancelBtn = cancelBtn.cloneNode(true) as HTMLElement
+            cancelBtn.parentNode?.replaceChild(newCancelBtn, cancelBtn)
+            newCancelBtn.addEventListener('click', () => {
+                this.cancelReporting()
+            })
+        }
+
+        // Only attach if in reporting mode
+        if (!this.isReportingMode) return
+
+        const nextBtn = this.element.querySelector('#report-next-btn') as HTMLButtonElement | null
+        const backBtn = this.element.querySelector('#report-back-btn') as HTMLButtonElement | null
+        const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
+
+        // Remove existing listeners by cloning and replacing to avoid duplicate listeners
+        if (nextBtn) {
+            const newNextBtn = nextBtn.cloneNode(true) as HTMLButtonElement
+            nextBtn.parentNode?.replaceChild(newNextBtn, nextBtn)
+        }
+        if (backBtn) {
+            const newBackBtn = backBtn.cloneNode(true) as HTMLButtonElement
+            backBtn.parentNode?.replaceChild(newBackBtn, backBtn)
+        }
+        if (submitBtn) {
+            const newSubmitBtn = submitBtn.cloneNode(true) as HTMLButtonElement
+            submitBtn.parentNode?.replaceChild(newSubmitBtn, submitBtn)
+        }
+
+        // Get fresh references after cloning
+        const freshNextBtn = this.element.querySelector('#report-next-btn') as HTMLButtonElement | null
+        const freshBackBtn = this.element.querySelector('#report-back-btn') as HTMLButtonElement | null
+        const freshSubmitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
+
+        // Violation selection buttons (step 1)
+        const violationButtons = this.element.querySelectorAll('[data-violation-id]')
+        violationButtons.forEach(btn => {
+            // Remove and re-add listener to avoid duplicates
+            const newBtn = btn.cloneNode(true) as HTMLElement
+            btn.parentNode?.replaceChild(newBtn, btn)
+            newBtn.addEventListener('click', (e) => {
+                const button = e.currentTarget as HTMLElement
+                const id = button.getAttribute('data-violation-id')
+                if (id) {
+                    // Toggle selection
+                    if (this.selectedViolationId === id) {
+                        this.selectedViolationId = null
+                    } else {
+                        this.selectedViolationId = id
+                    }
+                    // Re-render to update selected state
+                    const content = this.element.querySelector('#reporting-content')
+                    if (content) {
+                        content.innerHTML = this.renderReportModalBody()
+                        this.attachReportingInterfaceListeners()
+                    }
+                }
+            })
+        })
+
+        freshNextBtn?.addEventListener('click', () => {
+            const picked = this.selectedViolationId
+            if (!picked) {
+                alert('Please select a violation type to continue.')
+                return
+            }
+            this.reportingStep = 2
+            const content = this.element.querySelector('#reporting-content')
+            if (content) {
+                content.innerHTML = this.renderReportModalBody()
+                // Setup drag and drop for step 2
+                this.setupDropZone()
+            }
+            // Update button visibility
+            const contentDiv = this.element.querySelector('.reporting-content') as HTMLElement | null
+            if (contentDiv) {
+                const next = this.element.querySelector('#report-next-btn') as HTMLElement | null
+                const back = this.element.querySelector('#report-back-btn') as HTMLElement | null
+                const submit = this.element.querySelector('#report-submit-btn') as HTMLElement | null
+                if (next) next.style.display = 'none'
+                if (submit) submit.style.display = 'inline-block'
+                if (back) back.style.display = 'inline-block'
+            }
+            this.attachReportingInterfaceListeners()
+        })
+
+        freshBackBtn?.addEventListener('click', () => {
+            this.reportingStep = 1
+            const content = this.element.querySelector('#reporting-content')
+            if (content) {
+                content.innerHTML = this.renderReportModalBody()
+            }
+            // Update button visibility
+            const next = this.element.querySelector('#report-next-btn') as HTMLElement | null
+            const back = this.element.querySelector('#report-back-btn') as HTMLElement | null
+            const submit = this.element.querySelector('#report-submit-btn') as HTMLElement | null
+            if (next) next.style.display = 'inline-block'
+            if (submit) submit.style.display = 'none'
+            if (back) back.style.display = 'none'
+            this.attachReportingInterfaceListeners()
+        })
+
+        freshSubmitBtn?.addEventListener('click', () => {
+            // Validate that evidence has been selected
+            console.log('Submit clicked. Selected evidence IDs:', Array.from(this.selectedEvidenceIds))
+            console.log('Selected evidence count:', this.selectedEvidenceIds.size)
+            if (this.selectedEvidenceIds.size === 0) {
+                alert('Please select at least one evidence item to support your violation report.')
+                return
+            }
+
+            // count attempts regardless of outcome
+            this.reportAttempts += 1
+            if (!this.selectedViolationId) return
+            const violation = (this.caseData?.violations || []).find(v => v.id === this.selectedViolationId)
+            if (!violation) return
+            const provided = this.selectedEvidenceIds
+            const sets = violation.acceptableEvidenceSets && violation.acceptableEvidenceSets.length > 0
+                ? violation.acceptableEvidenceSets
+                : (violation.requiredEvidenceIds ? [violation.requiredEvidenceIds] : [])
+            let matchedIndex: number | null = null
+            sets.forEach((req, idx) => {
+                if (matchedIndex !== null) return
+                const required = new Set(req)
+                const ok = Array.from(required).every(id => provided.has(id))
+                if (ok) matchedIndex = idx
+            })
+            if (matchedIndex !== null) {
+                const instanceKey = `${violation.id}:${matchedIndex}`
+                this.foundViolations.add(violation.id)
+                this.foundViolationInstances.add(instanceKey)
+                this.isReportingMode = false
+                this.reportingStep = 1
+                this.selectedViolationId = null
+                this.selectedEvidenceIds = new Set()
+                this.render()
+                this.attachEventListeners()
+                this.updateViolationCounter()
+                this.showReportResult(true)
+                this.maybeShowCongratulations()
+            } else {
+                this.updateViolationCounter()
+                this.showReportResult(false)
+            }
+        })
+
+        // Remove evidence buttons
+        const removeButtons = this.element.querySelectorAll('[data-evidence-id].remove-evidence-btn, .remove-evidence-btn')
+        removeButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const button = e.currentTarget as HTMLElement
+                const evidenceId = button.getAttribute('data-evidence-id')
+                if (evidenceId) {
+                    this.selectedEvidenceIds.delete(evidenceId)
+                    const content = this.element.querySelector('#reporting-content')
+                    if (content && this.reportingStep === 2) {
+                        content.innerHTML = this.renderReportModalBody()
+                        this.setupDropZone()
+                        this.attachReportingInterfaceListeners()
+                    }
+                }
+            })
+        })
     }
 
     private renderReportModalBody(): string {
@@ -631,25 +917,32 @@ export class InvestigationScreen extends BaseScreen {
                 </div>
             `
         }
-        // Step 2: evidence selection (buttons)
+        // Step 2: evidence selection with drag-and-drop
         const pickedViolation = (this.caseData?.violations || []).find(v => v.id === this.selectedViolationId || '')
         const pickedTitle = pickedViolation ? pickedViolation.title : 'this violation'
         return `
             <div class="report-step">
-                <p>Select evidence that supports: <strong>${pickedTitle}</strong></p>
-                <div class="report-evidence-list" id="report-evidence-list">
-                    ${this.evidence.map(e => {
-            const badge = (e.category || 'EVIDENCE').toString()
-            return `
-                            <button type=\"button\" class=\"evidence-btn ${this.selectedEvidenceIds.has(e.id) ? 'selected' : ''}\" data-evidence-id=\"${e.id}\">\
-                                <div class=\"evidence-item-header\">\
-                                    <div class=\"violation-btn-title\">${e.title}</div>\
-                                    <div class=\"evidence-item-badge\">${badge}</div>\
-                                </div>\
-                                <div class=\"violation-btn-desc\">${e.description}</div>\
-                            </button>
-                        `
-        }).join('')}
+                <p>Drag and drop evidence from the evidence chest below that supports: <strong>${pickedTitle}</strong></p>
+                <div class="report-evidence-drop-zone" id="report-evidence-drop-zone">
+                    ${this.selectedEvidenceIds.size === 0 ?
+                '<div class="drop-zone-placeholder">Drag evidence here from the evidence chest</div>' :
+                Array.from(this.selectedEvidenceIds).map(evidenceId => {
+                    const evidence = this.evidence.find(e => e.id === evidenceId)
+                    if (!evidence) return ''
+                    return `
+                                <div class="dropped-evidence-item" data-evidence-id="${evidence.id}">
+                                    <div class="dropped-evidence-header">
+                                        <div class="dropped-evidence-title">${evidence.title}</div>
+                                        <button class="remove-evidence-btn" data-evidence-id="${evidence.id}">×</button>
+                                    </div>
+                                    <div class="dropped-evidence-badge">${this.getCategory(evidence)}</div>
+                                </div>
+                            `
+                }).join('')
+            }
+                </div>
+                <div class="evidence-chest-reference">
+                    <p class="evidence-hint">💡 Hint: Drag evidence chips from the evidence chest on the right panel</p>
                 </div>
             </div>
         `
@@ -659,7 +952,13 @@ export class InvestigationScreen extends BaseScreen {
         const reportModal = this.element.querySelector('#report-modal') as HTMLElement | null
         if (!reportModal) return
 
-        const close = () => reportModal.classList.remove('active')
+        const close = () => {
+            reportModal.classList.remove('active')
+            // Reset state when modal is closed
+            this.reportingStep = 1
+            this.selectedViolationId = null
+            this.selectedEvidenceIds = new Set()
+        }
         this.element.querySelector('#report-modal-close')?.addEventListener('click', close)
 
         const nextBtn = this.element.querySelector('#report-next-btn') as HTMLButtonElement | null
@@ -676,6 +975,8 @@ export class InvestigationScreen extends BaseScreen {
             const body = this.element.querySelector('#report-modal-body') as HTMLElement | null
             if (body) {
                 body.innerHTML = this.renderReportModalBody()
+                // Setup drag and drop for step 2
+                this.setupDropZone()
             }
             // toggle buttons
             if (nextBtn) nextBtn.style.display = 'none'
@@ -695,6 +996,12 @@ export class InvestigationScreen extends BaseScreen {
         })
 
         submitBtn?.addEventListener('click', () => {
+            // Validate that evidence has been selected
+            if (this.selectedEvidenceIds.size === 0) {
+                alert('Please select at least one evidence item to support your violation report.')
+                return
+            }
+
             // count attempts regardless of outcome
             this.reportAttempts += 1
             if (!this.selectedViolationId) return
@@ -746,19 +1053,21 @@ export class InvestigationScreen extends BaseScreen {
                 reportBody.querySelectorAll('.violation-btn').forEach(b => b.classList.remove('selected'))
                 btn.classList.add('selected')
             })
-            // evidence buttons toggle
+            // Setup drag and drop for step 2
+            if (this.reportingStep === 2) {
+                this.setupDropZone()
+            }
+
+            // Remove evidence button click handlers - replaced with drag-and-drop
             reportBody.addEventListener('click', (ev) => {
                 const target = ev.target as HTMLElement
-                const eb = target.closest('.evidence-btn') as HTMLElement | null
-                if (!eb) return
-                const evid = eb.getAttribute('data-evidence-id')
-                if (!evid) return
-                if (this.selectedEvidenceIds.has(evid)) {
-                    this.selectedEvidenceIds.delete(evid)
-                    eb.classList.remove('selected')
-                } else {
-                    this.selectedEvidenceIds.add(evid)
-                    eb.classList.add('selected')
+                const removeBtn = target.closest('.remove-evidence-btn') as HTMLElement | null
+                if (removeBtn) {
+                    const evidenceId = removeBtn.getAttribute('data-evidence-id')
+                    if (evidenceId) {
+                        this.selectedEvidenceIds.delete(evidenceId)
+                        this.updateReportStep2()
+                    }
                 }
             })
         }
