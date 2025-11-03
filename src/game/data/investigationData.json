@@ -12,31 +12,25 @@
                     "options": [
                         {
                             "id": "q-policy",
-                            "text": "Did Easy Healthcare provide a privacy policy for Premom?",
+                            "text": "Check if Premom has a published privacy policy",
                             "leadsTo": "B1"
                         },
                         {
                             "id": "q-collection",
-                            "text": "How does Premom collect health information?",
+                            "text": "Review how Premom collects health information from users",
                             "leadsTo": "C1",
                             "evidence": "HEALTH_INFO_COLLECTION_MULTISOURCE"
                         },
                         {
                             "id": "q-permissions",
-                            "text": "Are there any permissions requested at runtime?",
+                            "text": "Check what device permissions the app requests from users at runtime",
                             "leadsTo": "D1",
                             "evidence": "PERMISSIONS_LOCATION_FOR_BLUETOOTH"
                         },
                         {
                             "id": "q-sdks",
-                            "text": "Are there any third-party SDKs integrated?",
+                            "text": "Check if there are any third-party SDKs integrated",
                             "leadsTo": "E1"
-                        },
-                        {
-                            "id": "q-notifications",
-                            "text": "Did Easy Healthcare provide notifications about disclosure of health information to third parties?",
-                            "leadsTo": "F1",
-                            "evidence": "NO_NOTIFICATION_OF_DISCLOSURE"
                         }
                     ]
                 },
@@ -46,19 +40,19 @@
                     "options": [
                         {
                             "id": "q-B2",
-                            "text": "What did the privacy policies say about data sharing?",
+                            "text": "Review the privacy policy to see what it says about data sharing",
                             "leadsTo": "B2a",
                             "evidence": "POLICY_DATA_SHARING_PROMISES"
                         },
                         {
                             "id": "q-B3",
-                            "text": "What did the privacy policies say about third-party SDKs?",
+                            "text": "Review the privacy policy to see what it says about third-party SDKs",
                             "leadsTo": "B3a",
                             "evidence": "POLICY_SDK_ANALYTICS_IP_ONLY"
                         },
                         {
                             "id": "q-B4",
-                            "text": "What did the privacy policies say about using user data?",
+                            "text": "Review the privacy policy to see what it says about using user data",
                             "leadsTo": "B4a",
                             "evidence": "POLICY_DATA_USAGE_ADS"
                         }
@@ -93,7 +87,7 @@
                     "options": [
                         {
                             "id": "q-D2",
-                            "text": "How are the interactions logged?",
+                            "text": "Check how the interactions are logged",
                             "leadsTo": "D2a",
                             "evidence": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER"
                         }
@@ -102,7 +96,14 @@
                 "D2a": {
                     "id": "D2a",
                     "description": "The app recorded user interactions as Custom App Events with titles such as \"Calendar/Report/LogFertility\", \"Log period-save\", which were transmitted to Google and AppsFlyer in plain text.",
-                    "options": []
+                    "options": [
+                        {
+                            "id": "q-notifications",
+                            "text": "Check if Easy Healthcare provided notifications about disclosure of health information to third parties",
+                            "leadsTo": "D2b",
+                            "evidence": "NO_NOTIFICATION_OF_DISCLOSURE"
+                        }
+                    ]
                 },
                 "E1": {
                     "id": "E1",
@@ -110,13 +111,13 @@
                     "options": [
                         {
                             "id": "q-E2",
-                            "text": "How do these SDK analytics track users?",
+                            "text": "Check how these SDK analytics track users",
                             "leadsTo": "E2a",
                             "evidence": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS"
                         },
                         {
                             "id": "q-E3",
-                            "text": "What did the third parties say in their privacy policies?",
+                            "text": "Review the privacy policies of the third parties to see what they say about sharing data",
                             "leadsTo": "E3a",
                             "evidence": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
                         }
@@ -132,8 +133,8 @@
                     "description": "Umeng’s privacy policies stated that Umeng has the right to use data collected through U-Share for advertising purposes and transfer the data to its advertising and media partners. Jiguang’s privacy policies stated that Jiguang may share data collected through JPush SDK with third parties. Easy Healthcare reviewed and agreed to both companies’ terms of services and privacy policies.",
                     "options": []
                 },
-                "F1": {
-                    "id": "F1",
+                "D2b": {
+                    "id": "D2b",
                     "description": "Easy Healthcare did not provide notification to users, the Federal Trade Commission, or media outlets about disclosure of health information to Google and AppsFlyer.",
                     "options": []
                 }
