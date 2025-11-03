@@ -143,55 +143,46 @@
                 "POLICY_DATA_SHARING_PROMISES": {
                     "id": "POLICY_DATA_SHARING_PROMISES",
                     "title": "Policy: Promise not to share health data",
-                    "description": "Privacy policy promises not to share health data without consent or knowledge",
                     "category": "PRIVACY POLICY"
                 },
                 "POLICY_SDK_ANALYTICS_IP_ONLY": {
                     "id": "POLICY_SDK_ANALYTICS_IP_ONLY",
                     "title": "Policy: SDKs identify by IP only",
-                    "description": "Policy states third-party analytics identify users solely by IP address",
                     "category": "PRIVACY POLICY"
                 },
                 "POLICY_DATA_USAGE_ADS": {
                     "id": "POLICY_DATA_USAGE_ADS",
                     "title": "Policy: Data used for ads/analytics",
-                    "description": "Policy allows data to customize, measure, analyze services and advertising",
                     "category": "PRIVACY POLICY"
                 },
                 "HEALTH_INFO_COLLECTION_MULTISOURCE": {
                     "id": "HEALTH_INFO_COLLECTION_MULTISOURCE",
                     "title": "Multi-source health data collection",
-                    "description": "Data from user input, photo analysis, Apple Health and Bluetooth thermometers",
                     "category": "DATA COLLECTION"
                 },
                 "PERMISSIONS_LOCATION_FOR_BLUETOOTH": {
                     "id": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
                     "title": "Runtime location permission",
-                    "description": "App requests location permission to enable Bluetooth thermometer pairing",
                     "category": "PERMISSIONS"
                 },
                 "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER": {
                     "id": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
                     "title": "Plaintext event logging",
-                    "description": "Sensitive events (e.g., fertility logs) sent to Google and AppsFlyer in plaintext",
                     "category": "LOGGING"
                 },
                 "SDKS_TRACKING_SENSITIVE_IDENTIFIERS": {
                     "id": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
                     "title": "SDKs transmit identifiers and GPS",
-                    "description": "U-Share and JPush transmit social accounts, precise GPS, and device IDs",
                     "category": "SDK / THIRD-PARTY"
                 },
                 "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS": {
                     "id": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
                     "title": "Third-party policies allow sharing/ads",
-                    "description": "Umeng and Jiguang policies allow advertising use and sharing with partners",
                     "category": "PRIVACY POLICY"
                 },
                 "NO_NOTIFICATION_OF_DISCLOSURE": {
                     "id": "NO_NOTIFICATION_OF_DISCLOSURE",
                     "title": "No disclosure notifications",
-                    "description": "Easy Healthcare did not provide notification to users, the Federal Trade Commission, or media outlets about disclosure of health information to Google and AppsFlyer.",
                     "category": "NOTIFICATION"
                 }
             },

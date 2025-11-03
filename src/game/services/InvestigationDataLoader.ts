@@ -19,7 +19,6 @@ export interface InvestigationNode {
 export interface Evidence {
     id: string
     title: string
-    description: string
     category?: string
 }
 

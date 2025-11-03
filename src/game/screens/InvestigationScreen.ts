@@ -18,6 +18,8 @@ export class InvestigationScreen extends BaseScreen {
     private reportingStep: 1 | 2 = 1
     private selectedViolationId: string | null = null
     private selectedEvidenceIds: Set<string> = new Set()
+    // Starred evidence
+    private starredEvidenceIds: Set<string> = new Set()
 
     constructor(eventBus: EventBus, caseId: string = 'easyhealthcare') {
         super(eventBus)
@@ -105,6 +107,9 @@ export class InvestigationScreen extends BaseScreen {
                             <span class="evidence-count-badge" id="evidence-count-badge">${this.evidence.length}</span>
                             <span class="evidence-plus-indicator" id="evidence-plus-indicator">+1</span>
                         </span>
+                    </div>
+                    <div class="evidence-tabs-container">
+                        ${this.renderEvidenceTabs()}
                     </div>
                     <div class="evidence-items-container" id="evidence-items-container">
                         ${this.renderEvidenceChestItems()}
@@ -385,14 +390,62 @@ export class InvestigationScreen extends BaseScreen {
         return 'EVIDENCE'
     }
 
-    private renderEvidenceChestItems(): string {
+    private renderEvidenceTabs(): string {
+        // Always show "All" tab, even when there's no evidence
+        const tabs = [{ id: 'all', label: 'All', count: this.evidence.length }]
+
+        // Get unique categories only if there's evidence
+        if (this.evidence.length > 0) {
+            const categories = new Set<string>()
+            this.evidence.forEach(e => {
+                categories.add(this.getCategory(e))
+            })
+            const sortedCategories = Array.from(categories).sort()
+
+            tabs.push(...sortedCategories.map(cat => ({
+                id: cat.toLowerCase().replace(/\s+/g, '-').replace(/\//g, '-'),
+                label: cat,
+                count: this.evidence.filter(e => this.getCategory(e) === cat).length
+            })))
+        }
+
+        return `
+            <div class="evidence-tabs">
+                ${tabs.map((tab, index) => `
+                    <button class="evidence-tab ${index === 0 ? 'active' : ''}" 
+                            data-tab="${tab.id}" 
+                            data-category="${tab.id === 'all' ? 'all' : tab.label}">
+                        ${tab.label}
+                        <span class="evidence-tab-count">${tab.count}</span>
+                    </button>
+                `).join('')}
+            </div>
+        `
+    }
+
+    private renderEvidenceChestItems(category: string = 'all'): string {
         if (this.evidence.length === 0) {
             return `<div class="no-evidence-in-chest">Investigate the case to collect evidence.</div>`
         }
 
-        return this.evidence.map((evidence) => `
+        const filteredEvidence = category === 'all'
+            ? this.evidence
+            : this.evidence.filter(e => this.getCategory(e) === category)
+
+        if (filteredEvidence.length === 0) {
+            return `<div class="no-evidence-in-chest">No evidence in this category.</div>`
+        }
+
+        return filteredEvidence.map((evidence) => `
             <div class="evidence-chip" draggable="true" data-evidence-id="${evidence.id}">
-                <div class="evidence-chip-title">${evidence.title}</div>
+                <div class="evidence-chip-header">
+                    <div class="evidence-chip-title">${evidence.title}</div>
+                    <button class="evidence-star-btn ${this.starredEvidenceIds.has(evidence.id) ? 'starred' : ''}" 
+                            data-evidence-id="${evidence.id}" 
+                            aria-label="${this.starredEvidenceIds.has(evidence.id) ? 'Unstar' : 'Star'}">
+                        <span class="star-icon">${this.starredEvidenceIds.has(evidence.id) ? '★' : '☆'}</span>
+                    </button>
+                </div>
                 <div class="evidence-chip-badge">${this.getCategory(evidence)}</div>
             </div>
         `).join('')
@@ -408,13 +461,12 @@ export class InvestigationScreen extends BaseScreen {
             `
         }
 
-        return this.evidence.map((evidence, index) => `
+        return this.evidence.map((evidence) => `
             <div class="evidence-item">
                 <div class="evidence-item-header">
                     <h3>${evidence.title}</h3>
                     <div class="evidence-item-badge">${this.getCategory(evidence)}</div>
                 </div>
-                <p class="evidence-item-description" data-full-text="${this.escapeHtml(evidence.description)}" data-evidence-index="${index}"></p>
             </div>
         `).join('')
     }
@@ -465,6 +517,30 @@ export class InvestigationScreen extends BaseScreen {
                 this.closeEvidenceModal()
             }
         })
+
+        // Evidence tabs
+        this.attachEvidenceTabListeners()
+    }
+
+    private attachEvidenceTabListeners(): void {
+        const tabs = this.element.querySelectorAll('.evidence-tab')
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                const target = e.currentTarget as HTMLElement
+                const category = target.getAttribute('data-category') || 'all'
+
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'))
+                target.classList.add('active')
+
+                // Update evidence items
+                const evidenceContainer = this.element.querySelector('#evidence-items-container')
+                if (evidenceContainer) {
+                    evidenceContainer.innerHTML = this.renderEvidenceChestItems(category)
+                    this.setupDragAndDrop()
+                }
+            })
+        })
     }
 
     private selectOption(optionId: string): void {
@@ -479,9 +555,7 @@ export class InvestigationScreen extends BaseScreen {
 
         // Add evidence only if this leads to a leaf node (no further options)
         if (option.evidence) {
-            const destinationNode = this.dataLoader.getNode(this.caseId, option.leadsTo)
-            const originalDescription = destinationNode?.description
-            this.addEvidence(option.evidence, originalDescription)
+            this.addEvidence(option.evidence)
         }
 
         // Record the title for the destination node as the selected question
@@ -492,11 +566,10 @@ export class InvestigationScreen extends BaseScreen {
         this.render() // Re-render with new content
     }
 
-    private addEvidence(evidenceId: string, originalDescription?: string | null): void {
+    private addEvidence(evidenceId: string): void {
         const evidence = this.dataLoader.getEvidence(this.caseId, evidenceId)
         if (evidence && !this.evidence.find(e => e.id === evidenceId)) {
-            const stored = { ...evidence, description: originalDescription || evidence.description }
-            this.evidence.push(stored)
+            this.evidence.push(evidence)
             this.updateEvidenceDisplay()
             this.flashEvidenceAdded()
         }
@@ -543,9 +616,18 @@ export class InvestigationScreen extends BaseScreen {
 
         // Update evidence chest items
         const evidenceContainer = this.element.querySelector('#evidence-items-container')
+        const tabsContainer = this.element.querySelector('.evidence-tabs-container')
         if (evidenceContainer) {
-            evidenceContainer.innerHTML = this.renderEvidenceChestItems()
+            // Get currently active tab
+            const activeTab = this.element.querySelector('.evidence-tab.active') as HTMLElement | null
+            const activeCategory = activeTab?.getAttribute('data-category') || 'all'
+            evidenceContainer.innerHTML = this.renderEvidenceChestItems(activeCategory)
             this.setupDragAndDrop()
+        }
+        // Update tabs
+        if (tabsContainer) {
+            tabsContainer.innerHTML = this.renderEvidenceTabs()
+            this.attachEvidenceTabListeners()
         }
 
         const backButton = this.element.querySelector('#back-btn') as HTMLButtonElement
@@ -572,6 +654,41 @@ export class InvestigationScreen extends BaseScreen {
                 chip.classList.remove('dragging')
             })
         })
+
+        // Setup star buttons
+        const starButtons = this.element.querySelectorAll('.evidence-star-btn')
+        starButtons.forEach(btn => {
+            // Clone button to remove existing listeners
+            const newBtn = btn.cloneNode(true) as HTMLElement
+            btn.parentNode?.replaceChild(newBtn, btn)
+
+            newBtn.addEventListener('click', (e) => {
+                e.stopPropagation()
+                e.preventDefault()
+                const button = e.currentTarget as HTMLElement
+                const evidenceId = button.getAttribute('data-evidence-id')
+                if (evidenceId) {
+                    this.toggleStarEvidence(evidenceId)
+                }
+            })
+        })
+    }
+
+    private toggleStarEvidence(evidenceId: string): void {
+        if (this.starredEvidenceIds.has(evidenceId)) {
+            this.starredEvidenceIds.delete(evidenceId)
+        } else {
+            this.starredEvidenceIds.add(evidenceId)
+        }
+
+        // Update the UI to reflect the change
+        const evidenceContainer = this.element.querySelector('#evidence-items-container')
+        if (evidenceContainer) {
+            const activeTab = this.element.querySelector('.evidence-tab.active') as HTMLElement | null
+            const activeCategory = activeTab?.getAttribute('data-category') || 'all'
+            evidenceContainer.innerHTML = this.renderEvidenceChestItems(activeCategory)
+            this.setupDragAndDrop()
+        }
     }
 
     private setupDropZone(): void {

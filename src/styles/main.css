@@ -728,6 +728,75 @@ body {
     }
 }
 
+.evidence-tabs-container {
+    flex-shrink: 0;
+    margin-bottom: 10px;
+}
+
+.evidence-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #dee2e6 transparent;
+}
+
+.evidence-tabs::-webkit-scrollbar {
+    height: 4px;
+}
+
+.evidence-tabs::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.evidence-tabs::-webkit-scrollbar-thumb {
+    background: #dee2e6;
+    border-radius: 2px;
+}
+
+.evidence-tab {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c757d;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.evidence-tab:hover {
+    background: #e9ecef;
+    border-color: #adb5bd;
+    color: #495057;
+}
+
+.evidence-tab.active {
+    background: #007bff;
+    border-color: #007bff;
+    color: #ffffff;
+}
+
+.evidence-tab-count {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.evidence-tab.active .evidence-tab-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
 .evidence-items-container {
     display: flex;
     flex-direction: column;
@@ -762,6 +831,13 @@ body {
     user-select: none;
 }
 
+.evidence-chip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
 .evidence-chip:hover {
     background: #e9ecef;
     border-color: #adb5bd;
@@ -778,6 +854,45 @@ body {
     font-size: 0.85rem;
     font-weight: 600;
     color: #2c3e50;
+    flex: 1;
+    line-height: 1.4;
+}
+
+.evidence-star-btn {
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+    border-radius: 4px;
+}
+
+.evidence-star-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+    transform: scale(1.1);
+}
+
+.evidence-star-btn:active {
+    transform: scale(0.95);
+}
+
+.star-icon {
+    font-size: 1.1rem;
+    color: #6c757d;
+    line-height: 1;
+    transition: color 0.2s ease;
+    -webkit-text-stroke: 0.5px #6c757d;
+    -webkit-text-fill-color: transparent;
+}
+
+.evidence-star-btn.starred .star-icon {
+    color: #ffc107;
+    -webkit-text-stroke: 0.5px #ffc107;
+    -webkit-text-fill-color: #ffc107;
 }
 
 .evidence-chip-badge {
