@@ -20,6 +20,8 @@ export class InvestigationScreen extends BaseScreen {
     private reportingStep: 1 | 2 = 1
     private selectedViolationId: string | null = null
     private selectedEvidenceIds: Set<string> = new Set()
+    // Structured reporting: evidence per field index
+    private selectedEvidenceByField: Map<number, string> = new Map()
     // Starred evidence
     private starredEvidenceIds: Set<string> = new Set()
 
@@ -62,8 +64,9 @@ export class InvestigationScreen extends BaseScreen {
         this.visitedNodeIds.add(this.currentNodeId)
 
         const totalViolations = (this.caseData?.violations || []).reduce((sum, v) => {
-            const sets = v.acceptableEvidenceSets && v.acceptableEvidenceSets.length > 0 ? v.acceptableEvidenceSets.length : (v.requiredEvidenceIds ? 1 : 0)
-            return sum + sets
+            const fieldSets = (v as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+            const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
+            return sum + setsCount
         }, 0)
         const foundCount = this.foundViolationInstances.size
 
@@ -779,6 +782,58 @@ export class InvestigationScreen extends BaseScreen {
     }
 
     private setupDropZone(): void {
+        // Handle structured fields (multiple drop zones)
+        const structuredDropZones = this.element.querySelectorAll('.report-evidence-drop-zone[data-field-index]')
+        if (structuredDropZones.length > 0) {
+            structuredDropZones.forEach((dropZone) => {
+                const zone = dropZone as HTMLElement
+                const fieldIndex = parseInt(zone.getAttribute('data-field-index') || '-1', 10)
+                if (fieldIndex < 0) return
+
+                // Remove existing listeners by cloning
+                const newDropZone = zone.cloneNode(true) as HTMLElement
+                zone.parentNode?.replaceChild(newDropZone, zone)
+
+                newDropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    const dragEvent = e as DragEvent
+                    dragEvent.dataTransfer!.dropEffect = 'copy'
+                    newDropZone.classList.add('drag-over')
+                })
+
+                newDropZone.addEventListener('dragleave', (e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    newDropZone.classList.remove('drag-over')
+                })
+
+                newDropZone.addEventListener('drop', (e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    newDropZone.classList.remove('drag-over')
+
+                    const dragEvent = e as DragEvent
+                    const evidenceId = dragEvent.dataTransfer!.getData('text/plain')
+
+                    if (evidenceId) {
+                        // Remove evidence from other fields if it was already assigned
+                        this.selectedEvidenceByField.forEach((id, idx) => {
+                            if (id === evidenceId && idx !== fieldIndex) {
+                                this.selectedEvidenceByField.delete(idx)
+                            }
+                        })
+                        // Assign evidence to this field
+                        this.selectedEvidenceByField.set(fieldIndex, evidenceId)
+                        // Update UI
+                        this.updateReportStep2()
+                    }
+                })
+            })
+            return
+        }
+
+        // Fallback: single drop zone (for violations without structured fields)
         const dropZone = this.element.querySelector('#report-evidence-drop-zone') as HTMLElement | null
         if (!dropZone) return
 
@@ -808,21 +863,12 @@ export class InvestigationScreen extends BaseScreen {
             const dragEvent = e as DragEvent
             const evidenceId = dragEvent.dataTransfer!.getData('text/plain')
 
-            console.log('Drop event - Evidence ID:', evidenceId)
-            console.log('Current selectedEvidenceIds before:', Array.from(this.selectedEvidenceIds))
-
             if (evidenceId) {
                 if (!this.selectedEvidenceIds.has(evidenceId)) {
                     this.selectedEvidenceIds.add(evidenceId)
-                    console.log('Added evidence ID:', evidenceId)
-                } else {
-                    console.log('Evidence ID already in set:', evidenceId)
                 }
-                console.log('Current selectedEvidenceIds after:', Array.from(this.selectedEvidenceIds))
                 // Always update to refresh UI and show the dropped evidence
                 this.updateReportStep2()
-            } else {
-                console.warn('No evidence ID found in drop event')
             }
         })
     }
@@ -938,6 +984,7 @@ export class InvestigationScreen extends BaseScreen {
         this.reportingStep = 1
         this.selectedViolationId = null
         this.selectedEvidenceIds = new Set()
+        this.selectedEvidenceByField = new Map()
 
         // Re-render to show reporting interface
         this.render()
@@ -968,6 +1015,7 @@ export class InvestigationScreen extends BaseScreen {
         this.reportingStep = 1
         this.selectedViolationId = null
         this.selectedEvidenceIds = new Set()
+        this.selectedEvidenceByField = new Map()
         this.render()
         this.attachEventListeners()
     }
@@ -1064,6 +1112,9 @@ export class InvestigationScreen extends BaseScreen {
 
         freshBackBtn?.addEventListener('click', () => {
             this.reportingStep = 1
+            // Clear field-based evidence when going back
+            this.selectedEvidenceByField = new Map()
+            this.selectedEvidenceIds = new Set()
             const content = this.element.querySelector('#reporting-content')
             if (content) {
                 content.innerHTML = this.renderReportModalBody()
@@ -1079,65 +1130,95 @@ export class InvestigationScreen extends BaseScreen {
         })
 
         freshSubmitBtn?.addEventListener('click', () => {
-            // Validate that evidence has been selected
-            console.log('Submit clicked. Selected evidence IDs:', Array.from(this.selectedEvidenceIds))
-            console.log('Selected evidence count:', this.selectedEvidenceIds.size)
-            if (this.selectedEvidenceIds.size === 0) {
-                alert('Please select at least one evidence item to support your violation report.')
-                return
-            }
-
-            // count attempts regardless of outcome
-            this.reportAttempts += 1
             if (!this.selectedViolationId) return
             const violation = (this.caseData?.violations || []).find(v => v.id === this.selectedViolationId)
             if (!violation) return
-            const provided = this.selectedEvidenceIds
-            const sets = violation.acceptableEvidenceSets && violation.acceptableEvidenceSets.length > 0
-                ? violation.acceptableEvidenceSets
-                : (violation.requiredEvidenceIds ? [violation.requiredEvidenceIds] : [])
-            let matchedIndex: number | null = null
-            sets.forEach((req, idx) => {
-                if (matchedIndex !== null) return
-                const required = new Set(req)
-                const ok = Array.from(required).every(id => provided.has(id))
-                if (ok) matchedIndex = idx
-            })
-            if (matchedIndex !== null) {
-                const instanceKey = `${violation.id}:${matchedIndex}`
-                this.foundViolations.add(violation.id)
-                this.foundViolationInstances.add(instanceKey)
-                this.isReportingMode = false
-                this.reportingStep = 1
-                this.selectedViolationId = null
-                this.selectedEvidenceIds = new Set()
-                this.render()
-                this.attachEventListeners()
-                this.updateViolationCounter()
-                this.showReportResult(true)
-                this.maybeShowCongratulations()
-            } else {
-                this.updateViolationCounter()
-                this.showReportResult(false)
+
+            // Handle structured fields
+            if (violation.fields && violation.fields.length > 0) {
+                // Validate that all fields have evidence
+                const allFieldsFilled = violation.fields.every((_, index) => {
+                    return this.selectedEvidenceByField.has(index)
+                })
+
+                if (!allFieldsFilled) {
+                    alert(`Please provide evidence for all required fields: ${violation.fields.map(f => f.label).join(', ')}`)
+                    return
+                }
+
+                // Use acceptableFieldEvidenceSets for validation
+                const acceptableFieldSets = (violation as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+                if (!acceptableFieldSets || acceptableFieldSets.length === 0) {
+                    alert('No acceptable evidence sets configured for this violation.')
+                    return
+                }
+
+                const normalizeKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, '_')
+                const selectedByKey: Record<string, string> = {}
+                const requiredKeys = new Set<string>()
+                violation.fields.forEach((f, idx) => {
+                    const key = normalizeKey(f.label)
+                    requiredKeys.add(key)
+                    const val = this.selectedEvidenceByField.get(idx)
+                    if (val) selectedByKey[key] = val
+                })
+
+                let matchedIndex: number | null = null
+                acceptableFieldSets.forEach((setObj, idx) => {
+                    if (matchedIndex !== null) return
+                    // Check that acceptable set has all required fields
+                    const acceptableKeys = new Set(Object.keys(setObj).map(k => normalizeKey(k)))
+                    const hasAllFields = Array.from(requiredKeys).every(key => acceptableKeys.has(key))
+                    if (!hasAllFields) return // Skip if missing required fields
+
+                    // Check that all fields in acceptable set match
+                    const ok = Object.entries(setObj).every(([k, v]) => {
+                        const key = normalizeKey(k)
+                        return selectedByKey[key] === v
+                    })
+                    if (ok) matchedIndex = idx
+                })
+
+                // count attempts regardless of outcome
+                this.reportAttempts += 1
+
+                if (matchedIndex !== null) {
+                    const instanceKey = `${violation.id}:${matchedIndex}`
+                    this.foundViolations.add(violation.id)
+                    this.foundViolationInstances.add(instanceKey)
+                    this.isReportingMode = false
+                    this.reportingStep = 1
+                    this.selectedViolationId = null
+                    this.selectedEvidenceIds = new Set()
+                    this.selectedEvidenceByField = new Map()
+                    this.render()
+                    this.attachEventListeners()
+                    this.updateViolationCounter()
+                    this.showReportResult(true)
+                    this.maybeShowCongratulations()
+                } else {
+                    this.updateViolationCounter()
+                    this.showReportResult(false)
+                }
+                return
             }
+
+            // Violations without fields are not supported
+            alert('This violation type is not properly configured.')
         })
 
-        // Remove evidence buttons
-        const removeButtons = this.element.querySelectorAll('[data-evidence-id].remove-evidence-btn, .remove-evidence-btn')
-        removeButtons.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const button = e.currentTarget as HTMLElement
-                const evidenceId = button.getAttribute('data-evidence-id')
-                if (evidenceId) {
-                    this.selectedEvidenceIds.delete(evidenceId)
-                    const content = this.element.querySelector('#reporting-content')
-                    if (content && this.reportingStep === 2) {
-                        content.innerHTML = this.renderReportModalBody()
-                        this.setupDropZone()
-                        this.attachReportingInterfaceListeners()
-                    }
-                }
-            })
+        // Delegated remove for structured drop zones
+        const reportingContent = this.element.querySelector('#reporting-content') as HTMLElement | null
+        reportingContent?.addEventListener('click', (ev) => {
+            const target = ev.target as HTMLElement
+            const removeBtn = target.closest('.remove-evidence-btn') as HTMLElement | null
+            if (!removeBtn) return
+            const fieldIndexAttr = removeBtn.getAttribute('data-field-index')
+            const idx = fieldIndexAttr ? parseInt(fieldIndexAttr, 10) : -1
+            if (idx >= 0) {
+                this.selectedEvidenceByField.delete(idx)
+                this.updateReportStep2()
+            }
         })
     }
 
@@ -1158,9 +1239,50 @@ export class InvestigationScreen extends BaseScreen {
                 </div>
             `
         }
-        // Step 2: evidence selection with drag-and-drop
+        // Step 2: structured evidence selection with drag-and-drop
         const pickedViolation = (this.caseData?.violations || []).find(v => v.id === this.selectedViolationId || '')
         const pickedTitle = pickedViolation ? pickedViolation.title : 'this violation'
+
+        // Check if violation has structured fields
+        if (pickedViolation?.fields && pickedViolation.fields.length > 0) {
+            // Render structured fields
+            return `
+                <div class="report-step">
+                    <p>Drag and drop evidence from the evidence chest below to support: <strong>${pickedTitle}</strong></p>
+                    <div class="report-structured-fields">
+                        ${pickedViolation.fields.map((field, index) => {
+                const evidenceId = this.selectedEvidenceByField.get(index)
+                const evidence = evidenceId ? this.evidence.find(e => e.id === evidenceId) : null
+                return `
+                                <div class="report-field-container">
+                                    <div class="report-field-header">
+                                        <label class="report-field-label">${field.label}</label>
+                                        ${field.description ? `<div class="report-field-description">${field.description}</div>` : ''}
+                                    </div>
+                                    <div class="report-evidence-drop-zone ${evidence ? 'occupied' : ''}" 
+                                         data-field-index="${index}" 
+                                         id="report-evidence-drop-zone-${index}">
+                                        ${evidence ? `
+                                            <div class="dropped-evidence-item" data-evidence-id="${evidence.id}">
+                                                <div class="dropped-evidence-header">
+                                                    <div class="dropped-evidence-title">${evidence.title}</div>
+                                                    <button class="remove-evidence-btn" data-field-index="${index}" data-evidence-id="${evidence.id}" aria-label="Remove">×</button>
+                                                </div>
+                                                <div class="dropped-evidence-badge">${this.getCategory(evidence)}</div>
+                                            </div>
+                                        ` : `
+                                            <div class="drop-zone-placeholder">Drag one evidence here</div>
+                                        `}
+                                    </div>
+                                </div>
+                            `
+            }).join('')}
+                    </div>
+                </div>
+            `
+        }
+
+        // Fallback to old single drop zone for violations without structured fields
         return `
             <div class="report-step">
                 <p>Drag and drop evidence from the evidence chest below that supports: <strong>${pickedTitle}</strong></p>
@@ -1174,7 +1296,6 @@ export class InvestigationScreen extends BaseScreen {
                                 <div class="dropped-evidence-item" data-evidence-id="${evidence.id}">
                                     <div class="dropped-evidence-header">
                                         <div class="dropped-evidence-title">${evidence.title}</div>
-                                        <button class="remove-evidence-btn" data-evidence-id="${evidence.id}">×</button>
                                     </div>
                                     <div class="dropped-evidence-badge">${this.getCategory(evidence)}</div>
                                 </div>
@@ -1196,6 +1317,7 @@ export class InvestigationScreen extends BaseScreen {
             this.reportingStep = 1
             this.selectedViolationId = null
             this.selectedEvidenceIds = new Set()
+            this.selectedEvidenceByField = new Map()
         }
         this.element.querySelector('#report-modal-close')?.addEventListener('click', close)
 
@@ -1224,6 +1346,9 @@ export class InvestigationScreen extends BaseScreen {
 
         backBtn?.addEventListener('click', () => {
             this.reportingStep = 1
+            // Clear field-based evidence when going back
+            this.selectedEvidenceByField = new Map()
+            this.selectedEvidenceIds = new Set()
             const body = this.element.querySelector('#report-modal-body') as HTMLElement | null
             if (body) {
                 body.innerHTML = this.renderReportModalBody()
@@ -1234,40 +1359,76 @@ export class InvestigationScreen extends BaseScreen {
         })
 
         submitBtn?.addEventListener('click', () => {
-            // Validate that evidence has been selected
-            if (this.selectedEvidenceIds.size === 0) {
-                alert('Please select at least one evidence item to support your violation report.')
-                return
-            }
-
-            // count attempts regardless of outcome
-            this.reportAttempts += 1
             if (!this.selectedViolationId) return
             const violation = (this.caseData?.violations || []).find(v => v.id === this.selectedViolationId)
             if (!violation) return
-            const provided = this.selectedEvidenceIds
-            const sets = violation.acceptableEvidenceSets && violation.acceptableEvidenceSets.length > 0
-                ? violation.acceptableEvidenceSets
-                : (violation.requiredEvidenceIds ? [violation.requiredEvidenceIds] : [])
-            let matchedIndex: number | null = null
-            sets.forEach((req, idx) => {
-                if (matchedIndex !== null) return
-                const required = new Set(req)
-                const ok = Array.from(required).every(id => provided.has(id))
-                if (ok) matchedIndex = idx
-            })
-            if (matchedIndex !== null) {
-                const instanceKey = `${violation.id}:${matchedIndex}`
-                this.foundViolations.add(violation.id)
-                this.foundViolationInstances.add(instanceKey)
-                close()
-                this.updateViolationCounter()
-                this.showReportResult(true)
-                this.maybeShowCongratulations()
-            } else {
-                this.updateViolationCounter()
-                this.showReportResult(false)
+
+            // Handle structured fields
+            if (violation.fields && violation.fields.length > 0) {
+                // Validate that all fields have evidence
+                const allFieldsFilled = violation.fields.every((_, index) => {
+                    return this.selectedEvidenceByField.has(index)
+                })
+
+                if (!allFieldsFilled) {
+                    alert(`Please provide evidence for all required fields: ${violation.fields.map(f => f.label).join(', ')}`)
+                    return
+                }
+
+                // Use acceptableFieldEvidenceSets for validation
+                const acceptableFieldSets = (violation as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+                if (!acceptableFieldSets || acceptableFieldSets.length === 0) {
+                    alert('No acceptable evidence sets configured for this violation.')
+                    return
+                }
+
+                const normalizeKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, '_')
+                const selectedByKey: Record<string, string> = {}
+                const requiredKeys = new Set<string>()
+                violation.fields.forEach((f, idx) => {
+                    const key = normalizeKey(f.label)
+                    requiredKeys.add(key)
+                    const val = this.selectedEvidenceByField.get(idx)
+                    if (val) selectedByKey[key] = val
+                })
+
+                let matchedIndex: number | null = null
+                acceptableFieldSets.forEach((setObj, idx) => {
+                    if (matchedIndex !== null) return
+                    // Check that acceptable set has all required fields
+                    const acceptableKeys = new Set(Object.keys(setObj).map(k => normalizeKey(k)))
+                    const hasAllFields = Array.from(requiredKeys).every(key => acceptableKeys.has(key))
+                    if (!hasAllFields) return // Skip if missing required fields
+
+                    // Check that all fields in acceptable set match
+                    const ok = Object.entries(setObj).every(([k, v]) => {
+                        const key = normalizeKey(k)
+                        return selectedByKey[key] === v
+                    })
+                    if (ok) matchedIndex = idx
+                })
+
+                // count attempts regardless of outcome
+                this.reportAttempts += 1
+
+                if (matchedIndex !== null) {
+                    const instanceKey = `${violation.id}:${matchedIndex}`
+                    this.foundViolations.add(violation.id)
+                    this.foundViolationInstances.add(instanceKey)
+                    close()
+                    this.selectedEvidenceByField = new Map()
+                    this.updateViolationCounter()
+                    this.showReportResult(true)
+                    this.maybeShowCongratulations()
+                } else {
+                    this.updateViolationCounter()
+                    this.showReportResult(false)
+                }
+                return
             }
+
+            // Violations without fields are not supported
+            alert('This violation type is not properly configured.')
         })
 
         // Close when clicking overlay
@@ -1296,16 +1457,16 @@ export class InvestigationScreen extends BaseScreen {
                 this.setupDropZone()
             }
 
-            // Remove evidence button click handlers - replaced with drag-and-drop
+            // Delegated remove for modal drop zones
             reportBody.addEventListener('click', (ev) => {
                 const target = ev.target as HTMLElement
                 const removeBtn = target.closest('.remove-evidence-btn') as HTMLElement | null
-                if (removeBtn) {
-                    const evidenceId = removeBtn.getAttribute('data-evidence-id')
-                    if (evidenceId) {
-                        this.selectedEvidenceIds.delete(evidenceId)
-                        this.updateReportStep2()
-                    }
+                if (!removeBtn) return
+                const fieldIndex = removeBtn.getAttribute('data-field-index')
+                const idx = fieldIndex ? parseInt(fieldIndex, 10) : -1
+                if (idx >= 0) {
+                    this.selectedEvidenceByField.delete(idx)
+                    this.updateReportStep2()
                 }
             })
         }
@@ -1361,8 +1522,9 @@ export class InvestigationScreen extends BaseScreen {
 
     private maybeShowCongratulations(): void {
         const total = (this.caseData?.violations || []).reduce((sum, v) => {
-            const sets = v.acceptableEvidenceSets && v.acceptableEvidenceSets.length > 0 ? v.acceptableEvidenceSets.length : (v.requiredEvidenceIds ? 1 : 0)
-            return sum + sets
+            const fieldSets = (v as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+            const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
+            return sum + setsCount
         }, 0)
         const foundCount = this.foundViolationInstances.size
         if (total > 0 && foundCount >= total) {
@@ -1383,8 +1545,9 @@ export class InvestigationScreen extends BaseScreen {
 
     private updateViolationCounter(): void {
         const total = (this.caseData?.violations || []).reduce((sum, v) => {
-            const sets = v.acceptableEvidenceSets && v.acceptableEvidenceSets.length > 0 ? v.acceptableEvidenceSets.length : (v.requiredEvidenceIds ? 1 : 0)
-            return sum + sets
+            const fieldSets = (v as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+            const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
+            return sum + setsCount
         }, 0)
         const foundCount = this.foundViolationInstances.size
         const progressFill = this.element.querySelector('.violation-progress-fill') as HTMLElement | null

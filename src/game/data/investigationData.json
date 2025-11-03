@@ -191,40 +191,71 @@
                     "id": "VIOLATION_UNFAIR_OR_DECEPTIVE",
                     "title": "Unfair or Deceptive Practices",
                     "description": "A practice is unfair or deceptive when it misleads consumers or causes significant harm they cannot reasonably avoid and that offers no compensating benefit.",
-                    "acceptableEvidenceSets": [
-                        [
-                            "POLICY_DATA_SHARING_PROMISES",
-                            "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER"
-                        ],
-                        [
-                            "POLICY_SDK_ANALYTICS_IP_ONLY",
-                            "SDKS_TRACKING_SENSITIVE_IDENTIFIERS"
-                        ],
-                        [
-                            "POLICY_DATA_USAGE_ADS",
-                            "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
-                        ],
-                        [
-                            "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
-                            "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
-                        ]
+                    "fields": [
+                        {
+                            "label": "Claim",
+                            "description": "The promise or statement made by the company"
+                        },
+                        {
+                            "label": "Actual Behavior",
+                            "description": "The actual behavior that contradicts the claim"
+                        }
+                    ],
+                    "acceptableFieldEvidenceSets": [
+                        {
+                            "claim": "POLICY_DATA_SHARING_PROMISES",
+                            "actual_behavior": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER"
+                        },
+                        {
+                            "claim": "POLICY_SDK_ANALYTICS_IP_ONLY",
+                            "actual_behavior": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS"
+                        },
+                        {
+                            "claim": "POLICY_DATA_USAGE_ADS",
+                            "actual_behavior": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
+                        },
+                        {
+                            "claim": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
+                            "actual_behavior": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
+                        }
                     ]
                 },
                 {
                     "id": "VIOLATION_HBNR",
                     "title": "Health Breach Notification Rule",
                     "description": "Failure to provide notifications when health information is disclosed to third parties.",
-                    "acceptableEvidenceSets": [
-                        [
-                            "NO_NOTIFICATION_OF_DISCLOSURE"
-                        ]
+                    "fields": [
+                        {
+                            "label": "Unauthorized Disclosure",
+                            "description": "Unauthorized disclosure or breach of personal health record information"
+                        },
+                        {
+                            "label": "Notification Failure",
+                            "description": "Failure to notify affected individuals, the FTC, or media (for breaches affecting 500+ individuals)"
+                        }
+                    ],
+                    "acceptableFieldEvidenceSets": [
+                        {
+                            "unauthorized_disclosure": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
+                            "notification_failure": "NO_NOTIFICATION_OF_DISCLOSURE"
+                        }
                     ]
                 },
                 {
                     "id": "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT",
                     "title": "Failure to Obtain Verifiable Parental Consent",
-                    "description": "Failure to obtain verifiable parental consent for the collection, use, or disclosure of personal information from children under the age of 13.",
-                    "acceptableEvidenceSets": []
+                    "description": "Collecting or using personal information from children under 13 without obtaining verifiable parental consent.",
+                    "fields": [
+                        {
+                            "label": "Child Data Collection",
+                            "description": "Collection of personal information from children under 13."
+                        },
+                        {
+                            "label": "Consent Failure",
+                            "description": "Failure to obtain verifiable parental consent before collecting, using, or sharing the child’s information."
+                        }
+                    ],
+                    "acceptableFieldEvidenceSets": []
                 }
             ]
         }

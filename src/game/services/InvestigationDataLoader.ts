@@ -22,12 +22,22 @@ export interface Evidence {
     category?: string
 }
 
+export interface ViolationField {
+    label: string
+    description?: string
+}
+
 export interface ViolationType {
     id: string
     title: string
     description: string
-    // Prefer acceptableEvidenceSets; fall back to requiredEvidenceIds for legacy data
+    // Structured fields for reporting (e.g., "claim" and "actual behavior")
+    fields?: ViolationField[]
+    // Acceptable answers keyed by field name (normalized keys recommended)
+    acceptableFieldEvidenceSets?: Array<Record<string, string>>
+    // Deprecated: Use acceptableFieldEvidenceSets instead
     acceptableEvidenceSets?: string[][]
+    // Deprecated: Use acceptableFieldEvidenceSets instead
     requiredEvidenceIds?: string[]
 }
 
