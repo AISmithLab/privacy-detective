@@ -22,6 +22,11 @@ export class InvestigationScreen extends BaseScreen {
     private selectedEvidenceIds: Set<string> = new Set()
     // Structured reporting: evidence per field index
     private selectedEvidenceByField: Map<number, string> = new Map()
+    // Result display state
+    private isShowingResult: boolean = false
+    private lastReportResult: boolean = false
+    private matchedFeedback: string | null = null
+    private isDuplicateSubmission: boolean = false
     // Starred evidence
     private starredEvidenceIds: Set<string> = new Set()
 
@@ -35,6 +40,7 @@ export class InvestigationScreen extends BaseScreen {
         this.navigationHistory = [] // Reset navigation history
         this.nodeTitleById = {}
         this.visitedNodeIds.clear()
+        this.isShowingResult = false
         this.render()
     }
 
@@ -48,6 +54,7 @@ export class InvestigationScreen extends BaseScreen {
         this.foundViolations.clear()
         this.foundViolationInstances.clear()
         this.nodeTitleById = {}
+        this.isShowingResult = false
         this.render()
     }
 
@@ -78,6 +85,8 @@ export class InvestigationScreen extends BaseScreen {
                     <div class="reporting-overlay-container">
                         ${this.renderReportingInterface()}
                     </div>
+                    ` : this.isShowingResult ? `
+                    ${this.renderReportResult()}
                     ` : `
                     <div class="case-header">
                         <h1 class="case-title">${headerTitle}</h1>
@@ -134,7 +143,7 @@ export class InvestigationScreen extends BaseScreen {
                         ${this.renderEvidenceChestItems()}
                     </div>
                     <div class="evidence-chest-actions">
-                        <button class="report-harm-btn" id="report-harm">Report Privacy Violation</button>
+                        <button class="report-harm-btn" id="report-harm" ${this.isReportingMode || this.isShowingResult ? 'disabled' : ''}>Report Privacy Violation</button>
                         ${totalViolations > 0 ? `
                         <div class="violation-counter">
                             <div class="violation-progress-container">
@@ -415,6 +424,20 @@ export class InvestigationScreen extends BaseScreen {
         typeNext()
     }
 
+    private animateFeedbackTyping(element: HTMLElement, encodedText: string): void {
+        // Decode the HTML-encoded text from the attribute
+        const decodedText = this.decodeHtml(encodedText)
+        // Show the button after typing completes
+        const actionsDiv = this.element.querySelector('#report-result-actions') as HTMLElement | null
+        const onComplete = () => {
+            if (actionsDiv) {
+                actionsDiv.style.display = 'flex'
+            }
+        }
+        // Use typeText with a reasonable speed (30ms per character)
+        this.typeText(element, decodedText, 30, onComplete)
+    }
+
     private decodeHtml(html: string): string {
         const div = document.createElement('div')
         div.innerHTML = html
@@ -624,6 +647,41 @@ export class InvestigationScreen extends BaseScreen {
 
         // Evidence tabs
         this.attachEvidenceTabListeners()
+
+        // Report result buttons
+        const reportAnotherBtn = this.element.querySelector('#report-another-btn')
+        reportAnotherBtn?.addEventListener('click', () => {
+            this.isShowingResult = false
+            this.matchedFeedback = null
+            this.isDuplicateSubmission = false
+            this.selectedViolationId = null
+            this.selectedEvidenceIds = new Set()
+            this.selectedEvidenceByField = new Map()
+            this.handleReportViolation()
+        })
+
+        const reportResultCloseBtn = this.element.querySelector('#report-result-close-btn')
+        reportResultCloseBtn?.addEventListener('click', () => {
+            this.isShowingResult = false
+            this.matchedFeedback = null
+            this.isDuplicateSubmission = false
+            this.selectedViolationId = null
+            this.selectedEvidenceIds = new Set()
+            this.selectedEvidenceByField = new Map()
+            this.render()
+            this.attachEventListeners()
+        })
+
+        // Animate feedback typing effect
+        const feedbackElement = this.element.querySelector('.report-result-feedback') as HTMLElement | null
+        if (feedbackElement) {
+            const feedbackText = feedbackElement.getAttribute('data-feedback-text') || ''
+            feedbackElement.textContent = ''
+            // Use requestAnimationFrame to ensure DOM is ready
+            this.requestAnimationFrame(() => {
+                this.animateFeedbackTyping(feedbackElement, feedbackText)
+            })
+        }
     }
 
     private attachEvidenceTabListeners(): void {
@@ -995,6 +1053,9 @@ export class InvestigationScreen extends BaseScreen {
         }
         // Initialize reporting state and enter reporting mode
         this.isReportingMode = true
+        this.isShowingResult = false
+        this.matchedFeedback = null
+        this.isDuplicateSubmission = false
         this.reportingStep = 1
         this.selectedViolationId = null
         this.selectedEvidenceIds = new Set()
@@ -1026,6 +1087,9 @@ export class InvestigationScreen extends BaseScreen {
 
     private cancelReporting(): void {
         this.isReportingMode = false
+        this.isShowingResult = false
+        this.matchedFeedback = null
+        this.isDuplicateSubmission = false
         this.reportingStep = 1
         this.selectedViolationId = null
         this.selectedEvidenceIds = new Set()
@@ -1180,13 +1244,15 @@ export class InvestigationScreen extends BaseScreen {
                 let matchedIndex: number | null = null
                 acceptableFieldSets.forEach((setObj, idx) => {
                     if (matchedIndex !== null) return
-                    // Check that acceptable set has all required fields
-                    const acceptableKeys = new Set(Object.keys(setObj).map(k => normalizeKey(k)))
+                    // Filter out non-evidence fields (like "feedback") for matching
+                    const evidenceEntries = Object.entries(setObj).filter(([k]) => normalizeKey(k) !== 'feedback')
+                    // Check that acceptable set has all required fields (excluding feedback)
+                    const acceptableKeys = new Set(evidenceEntries.map(([k]) => normalizeKey(k)))
                     const hasAllFields = Array.from(requiredKeys).every(key => acceptableKeys.has(key))
                     if (!hasAllFields) return // Skip if missing required fields
 
-                    // Check that all fields in acceptable set match
-                    const ok = Object.entries(setObj).every(([k, v]) => {
+                    // Check that all evidence fields in acceptable set match
+                    const ok = evidenceEntries.every(([k, v]) => {
                         const key = normalizeKey(k)
                         return selectedByKey[key] === v
                     })
@@ -1198,20 +1264,40 @@ export class InvestigationScreen extends BaseScreen {
 
                 if (matchedIndex !== null) {
                     const instanceKey = `${violation.id}:${matchedIndex}`
-                    this.foundViolations.add(violation.id)
-                    this.foundViolationInstances.add(instanceKey)
-                    this.isReportingMode = false
-                    this.reportingStep = 1
-                    this.selectedViolationId = null
-                    this.selectedEvidenceIds = new Set()
-                    this.selectedEvidenceByField = new Map()
-                    this.render()
-                    this.attachEventListeners()
-                    this.updateViolationCounter()
-                    this.showReportResult(true)
-                    this.maybeShowCongratulations()
+                    // Check if this violation instance was already found
+                    if (this.foundViolationInstances.has(instanceKey)) {
+                        // Already found - show duplicate message
+                        this.isDuplicateSubmission = true
+                        this.matchedFeedback = null
+                        this.isReportingMode = false
+                        this.reportingStep = 1
+                        this.selectedEvidenceIds = new Set()
+                        this.selectedEvidenceByField = new Map()
+                        this.showReportResult(true)
+                    } else {
+                        // New finding - add to found violations
+                        this.isDuplicateSubmission = false
+                        this.foundViolations.add(violation.id)
+                        this.foundViolationInstances.add(instanceKey)
+                        this.updateViolationCounter()
+                        // Extract feedback from matched set if available
+                        const matchedSet = acceptableFieldSets[matchedIndex]
+                        const setFeedback = (matchedSet as any)?.feedback as string | undefined
+                        this.matchedFeedback = setFeedback || null
+                        // Keep selectedViolationId for feedback display
+                        this.isReportingMode = false
+                        this.reportingStep = 1
+                        this.selectedEvidenceIds = new Set()
+                        this.selectedEvidenceByField = new Map()
+                        this.showReportResult(true)
+                        this.maybeShowCongratulations()
+                    }
                 } else {
                     this.updateViolationCounter()
+                    // Keep selectedViolationId for feedback display
+                    this.matchedFeedback = null
+                    this.isReportingMode = false
+                    this.reportingStep = 1
                     this.showReportResult(false)
                 }
                 return
@@ -1409,13 +1495,15 @@ export class InvestigationScreen extends BaseScreen {
                 let matchedIndex: number | null = null
                 acceptableFieldSets.forEach((setObj, idx) => {
                     if (matchedIndex !== null) return
-                    // Check that acceptable set has all required fields
-                    const acceptableKeys = new Set(Object.keys(setObj).map(k => normalizeKey(k)))
+                    // Filter out non-evidence fields (like "feedback") for matching
+                    const evidenceEntries = Object.entries(setObj).filter(([k]) => normalizeKey(k) !== 'feedback')
+                    // Check that acceptable set has all required fields (excluding feedback)
+                    const acceptableKeys = new Set(evidenceEntries.map(([k]) => normalizeKey(k)))
                     const hasAllFields = Array.from(requiredKeys).every(key => acceptableKeys.has(key))
                     if (!hasAllFields) return // Skip if missing required fields
 
-                    // Check that all fields in acceptable set match
-                    const ok = Object.entries(setObj).every(([k, v]) => {
+                    // Check that all evidence fields in acceptable set match
+                    const ok = evidenceEntries.every(([k, v]) => {
                         const key = normalizeKey(k)
                         return selectedByKey[key] === v
                     })
@@ -1427,15 +1515,40 @@ export class InvestigationScreen extends BaseScreen {
 
                 if (matchedIndex !== null) {
                     const instanceKey = `${violation.id}:${matchedIndex}`
-                    this.foundViolations.add(violation.id)
-                    this.foundViolationInstances.add(instanceKey)
-                    close()
-                    this.selectedEvidenceByField = new Map()
-                    this.updateViolationCounter()
-                    this.showReportResult(true)
-                    this.maybeShowCongratulations()
+                    // Check if this violation instance was already found
+                    if (this.foundViolationInstances.has(instanceKey)) {
+                        // Already found - show duplicate message
+                        close()
+                        this.isDuplicateSubmission = true
+                        this.matchedFeedback = null
+                        this.isReportingMode = false
+                        this.reportingStep = 1
+                        this.selectedEvidenceByField = new Map()
+                        this.showReportResult(true)
+                    } else {
+                        // New finding - add to found violations
+                        close()
+                        this.isDuplicateSubmission = false
+                        this.foundViolations.add(violation.id)
+                        this.foundViolationInstances.add(instanceKey)
+                        this.updateViolationCounter()
+                        // Extract feedback from matched set if available
+                        const matchedSet = acceptableFieldSets[matchedIndex]
+                        const setFeedback = (matchedSet as any)?.feedback as string | undefined
+                        this.matchedFeedback = setFeedback || null
+                        // Keep selectedViolationId for feedback display
+                        this.isReportingMode = false
+                        this.reportingStep = 1
+                        this.selectedEvidenceByField = new Map()
+                        this.showReportResult(true)
+                        this.maybeShowCongratulations()
+                    }
                 } else {
                     this.updateViolationCounter()
+                    // Keep selectedViolationId for feedback display
+                    this.matchedFeedback = null
+                    this.isReportingMode = false
+                    this.reportingStep = 1
                     this.showReportResult(false)
                 }
                 return
@@ -1503,15 +1616,58 @@ export class InvestigationScreen extends BaseScreen {
     }
 
     private showReportResult(isSuccess: boolean): void {
-        const resultModal = this.element.querySelector('#report-result-modal') as HTMLElement | null
-        const title = this.element.querySelector('#report-result-title') as HTMLElement | null
-        const body = this.element.querySelector('#report-result-body') as HTMLElement | null
-        if (!resultModal || !title || !body) return
-        title.textContent = isSuccess ? 'Success' : 'Incorrect'
-        body.innerHTML = isSuccess
-            ? '🎉 Your report is correct.'
-            : '❌ Your report is incorrect. Try again.'
-        resultModal.classList.add('active')
+        this.isShowingResult = true
+        this.lastReportResult = isSuccess
+        this.isReportingMode = false
+        this.render()
+        this.attachEventListeners()
+    }
+
+    private renderReportResult(): string {
+        const isSuccess = this.lastReportResult
+
+        let emoji: string
+        let title: string
+        let feedback: string
+
+        if (this.isDuplicateSubmission) {
+            // Duplicate submission
+            emoji = '⚠️'
+            title = 'Already Found'
+            feedback = 'This violation has already been reported. You cannot submit the same violation instance twice.'
+        } else if (isSuccess) {
+            emoji = '🎉'
+            title = 'Congratulations!'
+            if (this.matchedFeedback) {
+                // Use matched set's feedback if available
+                feedback = this.matchedFeedback
+            } else {
+                // Success but no matched feedback - use generic message
+                feedback = 'Your report is correct.'
+            }
+        } else {
+            // Failure
+            emoji = '❌'
+            title = 'Incorrect'
+            feedback = 'Your report didn\'t match the required evidence pattern. Review the evidence and try again.'
+        }
+
+        return `
+            <div class="report-result-container">
+                <div class="report-result-header">
+                    <h1 class="report-result-header-title">Report Result</h1>
+                    <button class="reporting-close-btn" id="report-result-close-btn" aria-label="Close">&times;</button>
+                </div>
+                <div class="report-result-content">
+                    <div class="report-result-emoji">${emoji}</div>
+                    <div class="report-result-title">${title}</div>
+                    <div class="report-result-feedback" data-feedback-text="${this.escapeHtmlAttribute(feedback)}"></div>
+                </div>
+                <div class="report-result-actions" id="report-result-actions" style="display: none;">
+                    <button class="report-harm-btn" id="report-another-btn">Report Another Privacy Violation</button>
+                </div>
+            </div>
+        `
     }
 
     private attachCongratsListeners(): void {

@@ -463,6 +463,89 @@ body {
     text-decoration: none;
 }
 
+/* Report Result Display */
+.report-result-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0;
+    gap: 0;
+}
+
+.report-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    flex-shrink: 0;
+}
+
+.report-result-header-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.report-result-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    flex: 1;
+    padding: 30px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-top: 60px;
+}
+
+.report-result-emoji {
+    font-size: 64px;
+    line-height: 1;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.report-result-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0;
+    flex-shrink: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.report-result-feedback {
+    font-size: 1rem;
+    color: #495057;
+    line-height: 1.6;
+    max-width: 900px;
+    margin: 0;
+    text-align: left;
+    align-self: flex-start;
+    width: 100%;
+}
+
+.report-result-actions {
+    display: flex;
+    justify-content: center;
+    padding: 20px 24px;
+    flex-shrink: 0;
+}
+
+.report-result-actions .report-harm-btn {
+    width: auto;
+    min-width: 200px;
+}
+
 /* Policy Document Presentation - Light */
 .policy-container {
     background: #fff;

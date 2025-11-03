@@ -37,6 +37,7 @@ export interface ViolationType {
     // Structured fields for reporting (e.g., "claim" and "actual behavior")
     fields?: ViolationField[]
     // Acceptable answers keyed by field name (normalized keys recommended)
+    // Each set can include a "feedback" field for success feedback
     acceptableFieldEvidenceSets?: Array<Record<string, string>>
     // Deprecated: Use acceptableFieldEvidenceSets instead
     acceptableEvidenceSets?: string[][]
