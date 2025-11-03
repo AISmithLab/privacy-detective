@@ -14,6 +14,9 @@ export interface InvestigationNode {
     isEndNode?: boolean
     isHarmNode?: boolean
     type?: 'policy' | 'default'
+    // Optional visual context
+    imageSrc?: string
+    imageAttribution?: string
 }
 
 export interface Evidence {

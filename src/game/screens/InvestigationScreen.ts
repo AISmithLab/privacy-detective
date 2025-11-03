@@ -102,11 +102,17 @@ export class InvestigationScreen extends BaseScreen {
                     ` : `
                     <div class="current-facts">
                         ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
+                        ${currentNode.imageSrc ? `
+                        <figure class="root-context-figure">
+                            <img class="root-context-image" src="${currentNode.imageSrc}" alt="Case context image"/>
+                            ${currentNode.imageAttribution ? `<figcaption class="root-context-caption">${this.formatImageAttribution(currentNode.imageAttribution)}</figcaption>` : ''}
+                        </figure>
+                        ` : ''}
                         <p id="fact-description" data-full-text="${this.escapeHtmlAttribute(currentNode.description)}"></p>
                     </div>
                     `}
                     
-                    <div class="investigation-options">
+                    <div class="investigation-options ${isRoot ? 'root-node' : ''}">
                         ${this.renderInvestigationOptions()}
                     </div>
                     `}
@@ -223,6 +229,14 @@ export class InvestigationScreen extends BaseScreen {
             .replace(/'/g, '&#39;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
+    }
+
+    private formatImageAttribution(attribution: string): string {
+        // Replace "Premom app website" with a link to https://premom.com/
+        return attribution.replace(
+            /Premom app website/g,
+            '<a href="https://premom.com/" target="_blank" rel="noopener noreferrer" class="attribution-link">Premom app website</a>'
+        )
     }
 
     private renderLucideIcon(iconName: 'ArrowLeft' | 'House'): string {

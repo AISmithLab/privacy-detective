@@ -8,7 +8,9 @@
             "nodes": {
                 "start": {
                     "id": "start",
-                    "description": "You are investigating Premom, a mobile app developed by Easy Healthcare Corporation.\n\nPremom is an ovulation tracker and fertility app. It helps people who are trying to conceive track their menstrual cycles, predict ovulation, and monitor pregnancy-related information.\n\nHundreds of thousands of users have downloaded the app from the Apple App Store and Google Play Store.",
+                    "description": "You are investigating Premom, a mobile app developed by Easy Healthcare Corporation.\nPremom is an ovulation tracker and fertility app. It helps people trying to conceive track their menstrual cycles, predict ovulation, and monitor pregnancy-related information.",
+                    "imageSrc": "assets/premom.png",
+                    "imageAttribution": "Screenshot from Premom app website",
                     "options": [
                         {
                             "id": "q-policy",
