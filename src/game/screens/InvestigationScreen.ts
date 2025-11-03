@@ -82,7 +82,7 @@ export class InvestigationScreen extends BaseScreen {
                     ` : `
                     <div class="current-facts">
                         ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
-                        <p id="fact-description" data-full-text="${this.escapeHtml(currentNode.description)}"></p>
+                        <p id="fact-description" data-full-text="${this.escapeHtmlAttribute(currentNode.description)}"></p>
                     </div>
                     `}
                     
@@ -201,10 +201,15 @@ export class InvestigationScreen extends BaseScreen {
         })
     }
 
-    private escapeHtml(text: string): string {
-        const div = document.createElement('div')
-        div.textContent = text
-        return div.innerHTML
+    private escapeHtmlAttribute(text: string): string {
+        // For HTML attributes, we need to escape quotes and other special chars
+        // This ensures the attribute value doesn't break when containing quotes
+        return text
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
     }
 
     private setFixedHeights(): void {
@@ -214,9 +219,11 @@ export class InvestigationScreen extends BaseScreen {
             const fullText = factDescription.getAttribute('data-full-text')
             if (fullText) {
                 const decodedText = this.decodeHtml(fullText)
-                factDescription.textContent = decodedText
+                // Escape HTML and convert newlines to HTML breaks for proper height calculation
+                const escapedText = this.escapeHtmlForInnerHTML(decodedText)
+                factDescription.innerHTML = escapedText.replace(/\n/g, '<br>')
                 const height = factDescription.scrollHeight
-                factDescription.textContent = ''
+                factDescription.innerHTML = ''
                 factDescription.style.minHeight = `${height}px`
             }
         }
@@ -341,7 +348,10 @@ export class InvestigationScreen extends BaseScreen {
 
         const typeNext = () => {
             if (index < decodedText.length) {
-                element.textContent = decodedText.substring(0, index + 1)
+                const textToDisplay = decodedText.substring(0, index + 1)
+                // Escape HTML and convert newlines to HTML breaks for proper rendering
+                const escapedText = this.escapeHtmlForInnerHTML(textToDisplay)
+                element.innerHTML = escapedText.replace(/\n/g, '<br>')
                 index++
                 setTimeout(typeNext, speed)
             } else {
@@ -362,6 +372,15 @@ export class InvestigationScreen extends BaseScreen {
         const div = document.createElement('div')
         div.innerHTML = html
         return div.textContent || div.innerText || ''
+    }
+
+    private escapeHtmlForInnerHTML(text: string): string {
+        return text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
     }
 
     private getCurrentNode(): InvestigationNode | null {
@@ -797,7 +816,7 @@ export class InvestigationScreen extends BaseScreen {
                         <div class=\"policy-title\">Privacy Policy</div>
                     </div>
                     <div class=\"policy-body\" id=\"fact-description-${index}\">
-                        <p class=\"policy-quote\" data-full-text="${this.escapeHtml(p)}" data-policy-index="${index}"></p>
+                        <p class=\"policy-quote\" data-full-text="${this.escapeHtmlAttribute(p)}" data-policy-index="${index}"></p>
                     </div>
                 </div>
             `)
