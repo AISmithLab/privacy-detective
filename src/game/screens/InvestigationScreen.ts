@@ -84,7 +84,7 @@ export class InvestigationScreen extends BaseScreen {
                 ` : `
                 <div class="current-facts">
                     ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
-                    <p id="fact-description">${currentNode.description}</p>
+                    <p id="fact-description" data-full-text="${this.escapeHtml(currentNode.description)}"></p>
                 </div>
                 `}
                 
@@ -177,6 +177,175 @@ export class InvestigationScreen extends BaseScreen {
         this.attachReportModalListeners()
         this.attachReportResultListeners()
         this.attachCongratsListeners()
+
+        // Set fixed heights before animation starts
+        this.requestAnimationFrame(() => {
+            this.setFixedHeights()
+            this.animateTextContent()
+        })
+    }
+
+    private escapeHtml(text: string): string {
+        const div = document.createElement('div')
+        div.textContent = text
+        return div.innerHTML
+    }
+
+    private setFixedHeights(): void {
+        // Set fixed height for root description
+        const factDescription = this.element.querySelector('#fact-description') as HTMLElement | null
+        if (factDescription) {
+            const fullText = factDescription.getAttribute('data-full-text')
+            if (fullText) {
+                const decodedText = this.decodeHtml(fullText)
+                factDescription.textContent = decodedText
+                const height = factDescription.scrollHeight
+                factDescription.textContent = ''
+                factDescription.style.minHeight = `${height}px`
+            }
+        }
+
+        // Set fixed heights for policy quotes
+        const policyQuotes = this.element.querySelectorAll('.policy-quote[data-full-text]')
+        policyQuotes.forEach((quote) => {
+            const element = quote as HTMLElement
+            const fullText = element.getAttribute('data-full-text')
+            if (fullText) {
+                const decodedText = this.decodeHtml(fullText)
+
+                // Temporarily show container to measure height
+                const containerIndex = element.getAttribute('data-policy-index')
+                const container = this.element.querySelector(`[data-policy-container-index="${containerIndex}"]`) as HTMLElement
+                if (container) {
+                    // Always show temporarily to measure
+                    container.style.display = 'block'
+
+                    element.textContent = decodedText
+                    const height = element.scrollHeight
+                    element.textContent = ''
+                    element.style.minHeight = `${height}px`
+
+                    // Restore original visibility: first one (index 0) stays visible, others hidden
+                    if (containerIndex === '0') {
+                        container.style.display = 'block'
+                    } else {
+                        container.style.display = 'none'
+                    }
+                }
+            }
+        })
+    }
+
+    private animateTextContent(): void {
+        // Animate root description
+        const factDescription = this.element.querySelector('#fact-description') as HTMLElement | null
+        if (factDescription) {
+            const fullText = factDescription.getAttribute('data-full-text')
+            if (fullText) {
+                this.typeText(factDescription, fullText, 15, () => {
+                    // After root description, start animating policy quotes sequentially
+                    this.animatePolicyQuotesSequentially()
+                })
+            }
+        } else {
+            // If no root description, start policy quotes directly
+            this.animatePolicyQuotesSequentially()
+        }
+
+        // Animate evidence descriptions in modal when it opens
+        // We'll handle this in openEvidenceModal
+    }
+
+    private animatePolicyQuotesSequentially(): void {
+        const policyQuotes = Array.from(this.element.querySelectorAll('.policy-quote[data-full-text]')) as HTMLElement[]
+        if (policyQuotes.length === 0) return
+
+        let currentIndex = 0
+
+        const animateNext = () => {
+            if (currentIndex >= policyQuotes.length) return
+
+            const quote = policyQuotes[currentIndex]
+            const fullText = quote.getAttribute('data-full-text')
+
+            if (fullText) {
+                // Show the container for this policy (only if not already visible)
+                const containerIndex = quote.getAttribute('data-policy-index')
+                const container = this.element.querySelector(`[data-policy-container-index="${containerIndex}"]`) as HTMLElement
+                if (container && container.style.display === 'none') {
+                    container.style.display = 'block'
+                }
+
+                // Only animate if not already animated
+                if (quote.dataset.animated !== 'true') {
+                    // Start typing animation
+                    this.typeText(quote, fullText, 15, () => {
+                        // After this quote finishes typing, wait 0.5 seconds before moving to next
+                        setTimeout(() => {
+                            currentIndex++
+                            animateNext()
+                        }, 500)
+                    })
+                } else {
+                    // Already animated, skip to next
+                    currentIndex++
+                    animateNext()
+                }
+            }
+        }
+
+        // Start with first policy quote (already visible)
+        animateNext()
+    }
+
+    private requestAnimationFrame(callback: () => void): void {
+        if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+            window.requestAnimationFrame(callback)
+        } else {
+            setTimeout(callback, 0)
+        }
+    }
+
+    private typeText(element: HTMLElement, fullText: string, speed: number = 15, onComplete?: () => void): void {
+        // Prevent re-animation if already animating or animated
+        if (element.dataset.animating === 'true') {
+            return
+        }
+        if (element.dataset.animated === 'true') {
+            if (onComplete) {
+                onComplete()
+            }
+            return
+        }
+
+        element.dataset.animating = 'true'
+        element.textContent = ''
+        const decodedText = this.decodeHtml(fullText)
+        let index = 0
+
+        const typeNext = () => {
+            if (index < decodedText.length) {
+                element.textContent = decodedText.substring(0, index + 1)
+                index++
+                setTimeout(typeNext, speed)
+            } else {
+                // Animation complete - mark as done
+                element.dataset.animating = 'false'
+                element.dataset.animated = 'true'
+
+                if (onComplete) {
+                    onComplete()
+                }
+            }
+        }
+
+        typeNext()
+    }
+
+    private decodeHtml(html: string): string {
+        const div = document.createElement('div')
+        div.innerHTML = html
+        return div.textContent || div.innerText || ''
     }
 
     private getCurrentNode(): InvestigationNode | null {
@@ -215,13 +384,13 @@ export class InvestigationScreen extends BaseScreen {
             return 'EVIDENCE'
         }
 
-        return this.evidence.map(evidence => `
+        return this.evidence.map((evidence, index) => `
             <div class="evidence-item">
                 <div class="evidence-item-header">
                     <h3>${evidence.title}</h3>
                     <div class="evidence-item-badge">${getCategory(evidence)}</div>
                 </div>
-                <p class="evidence-item-description">${evidence.description}</p>
+                <p class="evidence-item-description" data-full-text="${this.escapeHtml(evidence.description)}" data-evidence-index="${index}"></p>
             </div>
         `).join('')
     }
@@ -344,7 +513,42 @@ export class InvestigationScreen extends BaseScreen {
         if (modal && modalBody) {
             modalBody.innerHTML = this.renderEvidenceModal()
             modal.classList.add('active')
+            // Animate evidence descriptions
+            setTimeout(() => {
+                this.animateEvidenceDescriptions()
+            }, 100)
         }
+    }
+
+    private animateEvidenceDescriptions(): void {
+        const evidenceDescriptions = this.element.querySelectorAll('.evidence-item-description[data-full-text]')
+
+        // First, set all fixed heights
+        evidenceDescriptions.forEach((desc) => {
+            const element = desc as HTMLElement
+            const fullText = element.getAttribute('data-full-text')
+            if (fullText) {
+                const decodedText = this.decodeHtml(fullText)
+                element.textContent = decodedText
+                const height = element.scrollHeight
+                element.textContent = ''
+                element.style.minHeight = `${height}px`
+            }
+        })
+
+        // Then start animations after heights are set
+        this.requestAnimationFrame(() => {
+            evidenceDescriptions.forEach((desc, index) => {
+                const element = desc as HTMLElement
+                const fullText = element.getAttribute('data-full-text')
+                if (fullText) {
+                    // Stagger animations slightly for multiple evidence items
+                    setTimeout(() => {
+                        this.typeText(element, fullText)
+                    }, index * 100)
+                }
+            })
+        })
     }
 
     private renderPolicyContainers(description: string): string {
@@ -369,13 +573,13 @@ export class InvestigationScreen extends BaseScreen {
         if (pieces.length === 0) pieces.push(description)
 
         return pieces
-            .map(p => `
-                <div class=\"policy-container\">
+            .map((p, index) => `
+                <div class=\"policy-container\" data-policy-container-index="${index}" style="display: ${index === 0 ? 'block' : 'none'}">
                     <div class=\"policy-header\">
                         <div class=\"policy-title\">Privacy Policy</div>
                     </div>
-                    <div class=\"policy-body\" id=\"fact-description\">
-                        <p class=\"policy-quote\">${p}</p>
+                    <div class=\"policy-body\" id=\"fact-description-${index}\">
+                        <p class=\"policy-quote\" data-full-text="${this.escapeHtml(p)}" data-policy-index="${index}"></p>
                     </div>
                 </div>
             `)
