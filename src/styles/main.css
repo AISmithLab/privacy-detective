@@ -368,24 +368,24 @@ body {
 }
 
 .violation-counter {
-    margin-top: 12px;
+    margin-top: 0;
 }
 
 .violation-progress-container {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
 }
 
 .violation-progress-bar {
     flex: 1;
+    min-width: 0;
     height: 12px;
     background: rgba(0, 0, 0, 0.1);
     border-radius: 6px;
     overflow: hidden;
     position: relative;
-    min-width: 0;
 }
 
 .violation-progress-fill {
@@ -397,9 +397,10 @@ body {
 }
 
 .violation-progress-text {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     color: #6c757d;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .current-facts {
@@ -789,9 +790,9 @@ body {
 
 .evidence-chest-actions {
     display: flex;
-    justify-content: stretch;
+    flex-direction: column;
+    gap: 15px;
     padding-top: 10px;
-    border-top: 1px solid #e9ecef;
     flex-shrink: 0;
 }
 

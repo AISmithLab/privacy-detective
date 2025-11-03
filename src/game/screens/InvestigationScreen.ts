@@ -70,18 +70,6 @@ export class InvestigationScreen extends BaseScreen {
                     ` : `
                     <div class="case-header">
                         <h1 class="case-title">${headerTitle}</h1>
-                        ${totalViolations > 0 ? `
-                        <div class="violation-counter">
-                            <div class="violation-progress-container">
-                                <div class="violation-progress-bar">
-                                    <div class="violation-progress-fill" style="width: ${(foundCount / totalViolations) * 100}%"></div>
-                                </div>
-                                <span class="violation-progress-text">${foundCount}/${totalViolations} violations</span>
-                                <span class="violation-progress-text">•</span>
-                                <span class="violation-progress-text">${this.reportAttempts} attempts</span>
-                            </div>
-                        </div>
-                        ` : ''}
                     </div>
                     
                     ${currentNode.type === 'policy' ? `
@@ -123,6 +111,18 @@ export class InvestigationScreen extends BaseScreen {
                     </div>
                     <div class="evidence-chest-actions">
                         <button class="report-harm-btn" id="report-harm">Report Privacy Violation</button>
+                        ${totalViolations > 0 ? `
+                        <div class="violation-counter">
+                            <div class="violation-progress-container">
+                                <div class="violation-progress-bar">
+                                    <div class="violation-progress-fill" style="width: ${(foundCount / totalViolations) * 100}%"></div>
+                                </div>
+                                <span class="violation-progress-text">${foundCount}/${totalViolations} violations</span>
+                                <span class="violation-progress-text">•</span>
+                                <span class="violation-progress-text">${this.reportAttempts} attempts</span>
+                            </div>
+                        </div>
+                        ` : ''}
                     </div>
                 </div>
             </div>
@@ -387,7 +387,7 @@ export class InvestigationScreen extends BaseScreen {
 
     private renderEvidenceChestItems(): string {
         if (this.evidence.length === 0) {
-            return `<div class="no-evidence-in-chest">No evidence collected yet. Investigate the case to collect evidence.</div>`
+            return `<div class="no-evidence-in-chest">Investigate the case to collect evidence.</div>`
         }
 
         return this.evidence.map((evidence) => `
