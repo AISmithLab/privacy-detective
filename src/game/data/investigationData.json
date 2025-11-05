@@ -86,31 +86,18 @@
                 "D1": {
                     "id": "D1",
                     "description": "When users connected a Bluetooth thermometer, the app displayed: \"Please allow Premom to access your location and turn on the GPS for Bluetooth so it can find your thermometer\" and \"Allow Premom to access this device’s location?\"",
-                    "options": [
-                        {
-                            "id": "q-D2",
-                            "text": "Check how the interactions are logged",
-                            "leadsTo": "D2a",
-                            "evidence": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER"
-                        }
-                    ]
-                },
-                "D2a": {
-                    "id": "D2a",
-                    "description": "The app recorded user interactions as Custom App Events with titles such as \"Calendar/Report/LogFertility\", \"Log period-save\", which were transmitted to Google and AppsFlyer in plain text.",
-                    "options": [
-                        {
-                            "id": "q-notifications",
-                            "text": "Check if Easy Healthcare provided notifications about disclosure of health information to third parties",
-                            "leadsTo": "D2b",
-                            "evidence": "NO_NOTIFICATION_OF_DISCLOSURE"
-                        }
-                    ]
+                    "options": []
                 },
                 "E1": {
                     "id": "E1",
                     "description": "Premom integrated SDKs, including Google Analytics, AppsFlyers, JPush, and U-Share, to track and analyze the users’ interaction with the app.",
                     "options": [
+                        {
+                            "id": "q-E1",
+                            "text": "Check how the interactions are logged",
+                            "leadsTo": "E1a",
+                            "evidence": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER"
+                        },
                         {
                             "id": "q-E2",
                             "text": "Check how these SDK analytics track users",
@@ -125,6 +112,18 @@
                         }
                     ]
                 },
+                "E1a": {
+                    "id": "E1a",
+                    "description": "The app recorded user interactions as Custom App Events with titles such as \"Calendar/Report/LogFertility\", \"Log period-save\", which were transmitted to Google and AppsFlyer in plain text.",
+                    "options": [
+                        {
+                            "id": "q-notifications",
+                            "text": "Check if Easy Healthcare provided notifications about disclosure of health information to third parties",
+                            "leadsTo": "E2b",
+                            "evidence": "NO_NOTIFICATION_OF_DISCLOSURE"
+                        }
+                    ]
+                },
                 "E2a": {
                     "id": "E2a",
                     "description": "Through U-Share and JPush SDKs, the app transmitted users’ social media account information, precise GPS coordinates, and various device identifiers (e.g., Android ID, IMEI, and MAC addresses).",
@@ -135,8 +134,8 @@
                     "description": "Umeng’s privacy policies stated that Umeng has the right to use data collected through U-Share for advertising purposes and transfer the data to its advertising and media partners.\n\nJiguang’s privacy policies stated that Jiguang may share data collected through JPush SDK with third parties.\n\nEasy Healthcare reviewed and agreed to both companies’ terms of services and privacy policies.",
                     "options": []
                 },
-                "D2b": {
-                    "id": "D2b",
+                "E2b": {
+                    "id": "E2b",
                     "description": "Easy Healthcare did not provide notification to users, the Federal Trade Commission, or media outlets about disclosure of health information to Google and AppsFlyer.",
                     "options": []
                 }
