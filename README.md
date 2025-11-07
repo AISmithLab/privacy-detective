@@ -32,3 +32,10 @@ npm run preview
 - **Vite**: `vite.config.ts` - Build and dev server configuration
 - **TypeScript**: `tsconfig.json` - TypeScript compiler options
 - **ESLint**: `.eslintrc.cjs` - Code linting rules
+
+## Debug Mode
+
+When running in development mode (`npm run dev`), debug mode is automatically enabled. You can also enable it manually by adding `?debug=true` to the URL.
+
+**Debug Mode Features:**
+- Faster navigation: Click or press Space/Enter during character-by-character rendering to end the animation

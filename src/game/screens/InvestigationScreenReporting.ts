@@ -39,11 +39,8 @@ export class InvestigationScreenReporting {
         private escapeHtmlAttribute: (text: string) => string,
         private onRender: () => void,
         private onAttachEventListeners: () => void,
-        private onUpdateViolationCounter: () => void,
-        private onMaybeShowCongratulations: () => void,
-        private onSetupDropZone: () => void,
         private onUpdateReportStep2: () => void
-    ) {}
+    ) { }
 
     getState(): ReportingState {
         return this.state
@@ -663,7 +660,7 @@ export class InvestigationScreenReporting {
     }
 
     attachCongratsListeners(
-        onClose: () => void,
+        _onClose: () => void,
         onBackToCases: () => void
     ): void {
         const modal = this.element.querySelector('#congrats-modal') as HTMLElement | null

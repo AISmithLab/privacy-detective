@@ -51,6 +51,12 @@ export class GameApp {
         })
     }
 
+    private preserveQueryParams(): string {
+        // Preserve query parameters (like ?debug=true) when navigating
+        const searchParams = window.location.search
+        return searchParams
+    }
+
     private handleRoute(): void {
         const path = window.location.pathname || '/'
         const trimmed = path.replace(/\/+$/, '') || '/'
@@ -79,8 +85,12 @@ export class GameApp {
     }
 
     private navigateTo(path: string): void {
-        if (window.location.pathname !== path) {
-            window.history.pushState({}, '', path)
+        // Preserve query parameters when navigating
+        const queryParams = this.preserveQueryParams()
+        const fullPath = path + queryParams
+
+        if (window.location.pathname !== path || window.location.search !== queryParams) {
+            window.history.pushState({}, '', fullPath)
         }
         this.handleRoute()
     }

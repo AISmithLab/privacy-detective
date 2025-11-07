@@ -3,6 +3,7 @@ import { resolve } from 'path'
 
 export default defineConfig({
     root: './src',
+    publicDir: resolve(__dirname, 'public'),
     build: {
         outDir: '../dist',
         emptyOutDir: true,
@@ -10,7 +11,8 @@ export default defineConfig({
             input: {
                 main: resolve(__dirname, 'src/index.html')
             }
-        }
+        },
+        copyPublicDir: true
     },
     resolve: {
         alias: {

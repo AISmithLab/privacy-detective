@@ -1,12 +1,9 @@
-import { InvestigationNode, CaseData } from '../services/InvestigationDataLoader'
+import { InvestigationNode } from '../services/InvestigationDataLoader'
 
 export class InvestigationScreenRenderers {
     constructor(
-        private element: HTMLElement,
-        private escapeHtmlAttribute: (text: string) => string,
-        private formatImageAttribution: (attribution: string) => string,
-        private renderLucideIcon: (iconName: 'ArrowLeft' | 'House') => string
-    ) {}
+        private escapeHtmlAttribute: (text: string) => string
+    ) { }
 
     renderPolicyContainers(description: string): string {
         const quoteRegex = /"([\s\S]*?)"/g

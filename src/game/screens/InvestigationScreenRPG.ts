@@ -365,7 +365,62 @@ export class InvestigationScreenRPG {
         }
     }
 
+    private isDebugMode(): boolean {
+        // Check for debug mode via URL parameter (most reliable)
+        if (typeof window !== 'undefined') {
+            const urlParams = new URLSearchParams(window.location.search)
+            if (urlParams.get('debug') === 'true') {
+                return true
+            }
+        }
+        // Check for debug mode via Vite's environment (works with npm run dev)
+        // In Vite, import.meta.env.DEV is true in development mode
+        try {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const viteEnv = (import.meta as any).env
+            if (viteEnv && viteEnv.DEV) {
+                return true
+            }
+        } catch {
+            // Ignore if import.meta is not available
+        }
+        return false
+    }
+
     handleInput(e: KeyboardEvent | MouseEvent): void {
+        const isDebug = this.isDebugMode()
+
+        // In debug mode, allow skipping animation even when not waiting for input
+        if (isDebug) {
+            // Check if we're currently animating and can skip
+            const factElement = this.state.factDisplayElement
+            if (factElement && factElement.dataset.animating === 'true') {
+                const skipAnimation = (factElement as any).__skipAnimation as (() => void) | undefined
+                if (skipAnimation) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    skipAnimation()
+                    return
+                }
+            }
+
+            // Check policy quotes for animation
+            const policyQuotes = this.element.querySelectorAll('.policy-quote[data-full-text]')
+            for (const quote of Array.from(policyQuotes)) {
+                const quoteElement = quote as HTMLElement
+                if (quoteElement.dataset.animating === 'true') {
+                    const skipAnimation = (quoteElement as any).__skipAnimation as (() => void) | undefined
+                    if (skipAnimation) {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        skipAnimation()
+                        return
+                    }
+                }
+            }
+        }
+
+        // Production behavior: only advance when waiting for input
         if (!this.state.isWaitingForInput) return
 
         if (e instanceof KeyboardEvent) {

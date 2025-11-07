@@ -33,10 +33,7 @@ export class InvestigationScreen extends BaseScreen {
 
         // Initialize modules
         this.renderers = new InvestigationScreenRenderers(
-            this.element,
-            this.escapeHtmlAttribute.bind(this),
-            this.formatImageAttribution.bind(this),
-            this.renderLucideIcon.bind(this)
+            this.escapeHtmlAttribute.bind(this)
         )
         this.evidenceManager = new InvestigationScreenEvidence(this.element)
         this.reportingManager = new InvestigationScreenReporting(
@@ -47,9 +44,6 @@ export class InvestigationScreen extends BaseScreen {
             this.escapeHtmlAttribute.bind(this),
             () => this.render(),
             () => this.attachEventListeners(),
-            () => this.updateViolationCounter(),
-            () => this.maybeShowCongratulations(),
-            () => this.setupDropZone(),
             () => this.updateReportStep2()
         )
         this.rpgDisplay = new InvestigationScreenRPG(
@@ -142,7 +136,7 @@ export class InvestigationScreen extends BaseScreen {
                         ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
                         ${currentNode.imageSrc ? `
                         <figure class="root-context-figure">
-                            <img class="root-context-image" src="${currentNode.imageSrc}" alt="Case context image"/>
+                            <img class="root-context-image" src="${this.getImagePath(currentNode.imageSrc)}" alt="Case context image"/>
                             ${currentNode.imageAttribution ? `<figcaption class="root-context-caption">${this.formatImageAttribution(currentNode.imageAttribution)}</figcaption>` : ''}
                         </figure>
                         ` : ''}
@@ -258,6 +252,19 @@ export class InvestigationScreen extends BaseScreen {
         })
     }
 
+    private getImagePath(imageSrc: string): string {
+        // In Vite, assets can be in src/assets (processed) or public folder (served as-is)
+        // For production builds, ensure the path works correctly
+        if (imageSrc.startsWith('/')) {
+            return imageSrc
+        }
+        if (imageSrc.startsWith('assets/')) {
+            // Convert to absolute path - works in both dev and production
+            return '/' + imageSrc
+        }
+        return imageSrc
+    }
+
     private escapeHtmlAttribute(text: string): string {
         // For HTML attributes, we need to escape quotes and other special chars
         // This ensures the attribute value doesn't break when containing quotes
@@ -350,6 +357,28 @@ export class InvestigationScreen extends BaseScreen {
         }
     }
 
+    private isDebugMode(): boolean {
+        // Check for debug mode via URL parameter (most reliable)
+        if (typeof window !== 'undefined') {
+            const urlParams = new URLSearchParams(window.location.search)
+            if (urlParams.get('debug') === 'true') {
+                return true
+            }
+        }
+        // Check for debug mode via Vite's environment (works with npm run dev)
+        // In Vite, import.meta.env.DEV is true in development mode
+        try {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const viteEnv = (import.meta as any).env
+            if (viteEnv && viteEnv.DEV) {
+                return true
+            }
+        } catch {
+            // Ignore if import.meta is not available
+        }
+        return false
+    }
+
     private typeText(element: HTMLElement, fullText: string, speed: number = 15, onComplete?: () => void): void {
         // Prevent re-animation if already animating or animated
         if (element.dataset.animating === 'true') {
@@ -367,6 +396,28 @@ export class InvestigationScreen extends BaseScreen {
         element.textContent = ''
         const decodedText = this.decodeHtml(fullText)
         let index = 0
+        const timeoutRef: { id: ReturnType<typeof setTimeout> | null } = { id: null }
+        const isDebug = this.isDebugMode()
+
+        // Store skip function on element for debug mode
+        if (isDebug) {
+            ; (element as any).__skipAnimation = () => {
+                if (timeoutRef.id !== null) {
+                    clearTimeout(timeoutRef.id)
+                    timeoutRef.id = null
+                }
+                // Complete animation immediately
+                const escapedText = this.escapeHtmlForInnerHTML(decodedText)
+                element.innerHTML = escapedText.replace(/\n/g, '<br>')
+                element.dataset.animating = 'false'
+                element.dataset.animated = 'true'
+                element.classList.remove('typewriter-cursor')
+                delete (element as any).__skipAnimation
+                if (onComplete) {
+                    onComplete()
+                }
+            }
+        }
 
         const typeNext = () => {
             if (index < decodedText.length) {
@@ -375,13 +426,22 @@ export class InvestigationScreen extends BaseScreen {
                 const escapedText = this.escapeHtmlForInnerHTML(textToDisplay)
                 element.innerHTML = escapedText.replace(/\n/g, '<br>')
                 index++
-                setTimeout(typeNext, speed)
+                // Store timeout ID for potential cancellation in debug mode
+                timeoutRef.id = setTimeout(typeNext, speed)
             } else {
                 // Animation complete - mark as done
                 element.dataset.animating = 'false'
                 element.dataset.animated = 'true'
                 // Remove only the caret; keep monospace font after finishing
                 element.classList.remove('typewriter-cursor')
+                // Clear skip function and timeout ID
+                if (isDebug) {
+                    if (timeoutRef.id !== null) {
+                        clearTimeout(timeoutRef.id)
+                        timeoutRef.id = null
+                    }
+                    delete (element as any).__skipAnimation
+                }
 
                 if (onComplete) {
                     onComplete()
@@ -845,13 +905,6 @@ export class InvestigationScreen extends BaseScreen {
         )
     }
 
-    private maybeShowCongratulations(): void {
-        this.reportingManager.maybeShowCongratulations()
-    }
-
-    private updateViolationCounter(): void {
-        this.reportingManager.updateViolationCounter()
-    }
 
     private attachCongratsListeners(): void {
         this.reportingManager.attachCongratsListeners(
