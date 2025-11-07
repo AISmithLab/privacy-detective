@@ -24,10 +24,9 @@ export class InvestigationScreenRPG {
         private escapeHtmlAttribute: (text: string) => string,
         private typeText: (element: HTMLElement, fullText: string, speed: number, onComplete?: () => void) => void,
         private renderInvestigationOptions: () => string,
-        private animatePolicyQuotesSequentially: () => void,
-        private onAdvanceToChoices: () => void,
-        private onSelectOption: (optionId: string) => void
-    ) {}
+        private onSelectOption: (optionId: string) => void,
+        private onAllFactsDisplayed?: () => void
+    ) { }
 
     reset(): void {
         this.state.factParts = []
@@ -35,6 +34,9 @@ export class InvestigationScreenRPG {
         this.state.isWaitingForInput = false
         this.state.factDisplayElement = null
         this.state.choicesContainer = null
+            ; (this.state as any).policyParts = undefined
+            ; (this.state as any).currentPolicyPartIndex = undefined
+            ; (this as any).pendingEvidenceId = undefined
     }
 
     getState(): RPGDisplayState {
@@ -75,7 +77,7 @@ export class InvestigationScreenRPG {
         if (!currentNode) return
 
         if (currentNode.type === 'policy') {
-            this.animatePolicyQuotesSequentially()
+            this.startPolicyDisplay()
             return
         }
 
@@ -95,6 +97,163 @@ export class InvestigationScreenRPG {
         if (this.state.choicesContainer && currentNode.options && currentNode.options.length > 0) {
             this.state.choicesContainer.innerHTML = ''
             this.state.choicesContainer.style.display = 'none'
+        }
+    }
+
+    private startPolicyDisplay(): void {
+        const policyQuotes = Array.from(this.element.querySelectorAll('.policy-quote[data-full-text]')) as HTMLElement[]
+        if (policyQuotes.length === 0) return
+
+        // Collect all sentences from all policy quotes
+        const allParts: Array<{ element: HTMLElement; part: string; containerIndex: string }> = []
+
+        policyQuotes.forEach((quote) => {
+            const fullText = quote.getAttribute('data-full-text')
+            if (fullText) {
+                const decodedText = this.decodeHtml(fullText)
+                const sentences = this.parseIntoSentences(decodedText)
+                const containerIndex = quote.getAttribute('data-policy-index') || '0'
+
+                sentences.forEach(sentence => {
+                    allParts.push({
+                        element: quote,
+                        part: sentence,
+                        containerIndex
+                    })
+                })
+            }
+        })
+
+        if (allParts.length === 0) return
+
+            // Store policy parts in a special format
+            ; (this.state as any).policyParts = allParts
+            ; (this.state as any).currentPolicyPartIndex = 0
+            ; (this.state as any).currentPolicyContainerIndex = null
+
+        // Hide all policy containers initially
+        const allContainers = this.element.querySelectorAll('[data-policy-container-index]')
+        allContainers.forEach((container) => {
+            (container as HTMLElement).style.display = 'none'
+        })
+
+        // Start displaying first part
+        this.displayNextPolicyPart()
+    }
+
+    private displayNextPolicyPart(): void {
+        const policyParts = (this.state as any).policyParts as Array<{ element: HTMLElement; part: string; containerIndex: string }> | undefined
+        const currentPolicyPartIndex = (this.state as any).currentPolicyPartIndex as number | undefined
+
+        if (!policyParts || currentPolicyPartIndex === undefined || currentPolicyPartIndex >= policyParts.length) {
+            // All policy parts displayed, show choices if available
+            const currentNode = this.getCurrentNode()
+            if (currentNode && currentNode.options && currentNode.options.length > 0) {
+                this.startDisplayingChoices()
+            } else {
+                this.state.isWaitingForInput = false
+            }
+            return
+        }
+
+        const currentPart = policyParts[currentPolicyPartIndex]
+        const isLastPart = currentPolicyPartIndex === policyParts.length - 1
+        const previousContainerIndex = (this.state as any).currentPolicyContainerIndex as string | null | undefined
+
+        this.state.isWaitingForInput = false
+
+        // Hide previous container if we're moving to a different one
+        if (previousContainerIndex !== null && previousContainerIndex !== undefined && previousContainerIndex !== currentPart.containerIndex) {
+            const previousContainer = this.element.querySelector(`[data-policy-container-index="${previousContainerIndex}"]`) as HTMLElement
+            if (previousContainer) {
+                previousContainer.style.display = 'none'
+            }
+        }
+
+        // Show the container for this policy part
+        const container = this.element.querySelector(`[data-policy-container-index="${currentPart.containerIndex}"]`) as HTMLElement
+        if (container) {
+            container.style.display = 'block'
+        }
+        ; (this.state as any).currentPolicyContainerIndex = currentPart.containerIndex
+
+        // Clear previous content and type the current part (replacing previous)
+        currentPart.element.textContent = ''
+        currentPart.element.dataset.animating = 'false'
+        currentPart.element.dataset.animated = 'false'
+
+        // Type the current part
+        this.typeText(currentPart.element, this.escapeHtmlAttribute(currentPart.part), 22, () => {
+            const currentNode = this.getCurrentNode()
+            const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
+
+            if (isLastPart) {
+                // All policy parts are now displayed - trigger callback to add evidence
+                if (this.onAllFactsDisplayed) {
+                    this.onAllFactsDisplayed()
+                }
+
+                if (hasChoices) {
+                    this.state.isWaitingForInput = true
+                    currentPart.element.classList.add('waiting-for-input')
+                    this.startDisplayingChoices()
+                } else {
+                    this.state.isWaitingForInput = false
+                    currentPart.element.classList.remove('waiting-for-input')
+                }
+            } else {
+                this.state.isWaitingForInput = true
+                currentPart.element.classList.add('waiting-for-input')
+            }
+        })
+    }
+
+    advanceToNextPart(): void {
+        if (!this.state.isWaitingForInput) return
+
+        // Check if we're in policy mode
+        const policyParts = (this.state as any).policyParts as Array<{ element: HTMLElement; part: string; containerIndex: string }> | undefined
+        const currentPolicyPartIndex = (this.state as any).currentPolicyPartIndex as number | undefined
+
+        if (policyParts && currentPolicyPartIndex !== undefined) {
+            // Policy mode: advance to next policy part
+            if (currentPolicyPartIndex >= policyParts.length - 1 &&
+                this.state.choicesContainer &&
+                this.state.choicesContainer.children.length === 0) {
+                // All policy parts displayed, show choices
+                const currentPart = policyParts[currentPolicyPartIndex]
+                if (currentPart.element) {
+                    currentPart.element.classList.remove('waiting-for-input')
+                }
+                ; (this.state as any).currentPolicyPartIndex = policyParts.length
+                this.displayAllChoices()
+            } else if (currentPolicyPartIndex < policyParts.length - 1) {
+                // Advance to next policy part
+                const currentPart = policyParts[currentPolicyPartIndex]
+                if (currentPart.element) {
+                    currentPart.element.classList.remove('waiting-for-input')
+                }
+                ; (this.state as any).currentPolicyPartIndex = currentPolicyPartIndex + 1
+                this.displayNextPolicyPart()
+            }
+            return
+        }
+
+        // Regular mode: advance to next fact part
+        if (this.state.currentFactPartIndex >= this.state.factParts.length - 1 &&
+            this.state.choicesContainer &&
+            this.state.choicesContainer.children.length === 0) {
+            if (this.state.factDisplayElement) {
+                this.state.factDisplayElement.classList.remove('waiting-for-input')
+            }
+            this.state.currentFactPartIndex = this.state.factParts.length
+            this.displayAllChoices()
+        } else if (this.state.currentFactPartIndex < this.state.factParts.length - 1) {
+            this.state.currentFactPartIndex++
+            if (this.state.factDisplayElement) {
+                this.state.factDisplayElement.classList.remove('waiting-for-input')
+                this.displayNextFactPart()
+            }
         }
     }
 
@@ -124,13 +283,20 @@ export class InvestigationScreenRPG {
             const currentNode = this.getCurrentNode()
             const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
 
-            if (isLastPart && hasChoices) {
-                this.state.isWaitingForInput = true
-                this.state.factDisplayElement?.classList.add('waiting-for-input')
-                this.startDisplayingChoices()
-            } else if (isLastPart && !hasChoices) {
-                this.state.isWaitingForInput = false
-                this.state.factDisplayElement?.classList.remove('waiting-for-input')
+            if (isLastPart) {
+                // All fact parts are now displayed - trigger callback to add evidence
+                if (this.onAllFactsDisplayed) {
+                    this.onAllFactsDisplayed()
+                }
+
+                if (hasChoices) {
+                    this.state.isWaitingForInput = true
+                    this.state.factDisplayElement?.classList.add('waiting-for-input')
+                    this.startDisplayingChoices()
+                } else {
+                    this.state.isWaitingForInput = false
+                    this.state.factDisplayElement?.classList.remove('waiting-for-input')
+                }
             } else {
                 this.state.isWaitingForInput = true
                 this.state.factDisplayElement?.classList.add('waiting-for-input')
@@ -199,26 +365,6 @@ export class InvestigationScreenRPG {
         }
     }
 
-    advanceToNextPart(): void {
-        if (!this.state.isWaitingForInput) return
-
-        if (this.state.currentFactPartIndex >= this.state.factParts.length - 1 &&
-            this.state.choicesContainer &&
-            this.state.choicesContainer.children.length === 0) {
-            if (this.state.factDisplayElement) {
-                this.state.factDisplayElement.classList.remove('waiting-for-input')
-            }
-            this.state.currentFactPartIndex = this.state.factParts.length
-            this.displayAllChoices()
-        } else if (this.state.currentFactPartIndex < this.state.factParts.length - 1) {
-            this.state.currentFactPartIndex++
-            if (this.state.factDisplayElement) {
-                this.state.factDisplayElement.classList.remove('waiting-for-input')
-                this.displayNextFactPart()
-            }
-        }
-    }
-
     handleInput(e: KeyboardEvent | MouseEvent): void {
         if (!this.state.isWaitingForInput) return
 
@@ -244,6 +390,16 @@ export class InvestigationScreenRPG {
             newFactDesc.addEventListener('click', (e) => this.handleInput(e as MouseEvent))
             newFactDesc.addEventListener('keydown', (e) => this.handleInput(e as KeyboardEvent))
         }
+
+        // Also attach listeners to policy quotes for policy nodes
+        const policyQuotes = this.element.querySelectorAll('.policy-quote[data-full-text]')
+        policyQuotes.forEach((quote) => {
+            const newQuote = quote.cloneNode(true) as HTMLElement
+            quote.parentNode?.replaceChild(newQuote, quote)
+
+            newQuote.addEventListener('click', (e) => this.handleInput(e as MouseEvent))
+            newQuote.addEventListener('keydown', (e) => this.handleInput(e as KeyboardEvent))
+        })
     }
 }
 

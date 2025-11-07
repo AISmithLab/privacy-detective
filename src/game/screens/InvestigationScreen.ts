@@ -59,9 +59,15 @@ export class InvestigationScreen extends BaseScreen {
             this.escapeHtmlAttribute.bind(this),
             this.typeText.bind(this),
             () => this.renderInvestigationOptions(),
-            () => this.animatePolicyQuotesSequentially(),
-            () => { },
-            (optionId: string) => this.selectOption(optionId)
+            (optionId: string) => this.selectOption(optionId),
+            () => {
+                // Callback when all facts are displayed - add evidence if pending
+                const pendingEvidenceId = (this.rpgDisplay as any).pendingEvidenceId as string | undefined
+                if (pendingEvidenceId) {
+                    this.addEvidence(pendingEvidenceId)
+                        ; (this.rpgDisplay as any).pendingEvidenceId = undefined
+                }
+            }
         )
 
         this.render()
@@ -335,47 +341,6 @@ export class InvestigationScreen extends BaseScreen {
     }
 
 
-    private animatePolicyQuotesSequentially(): void {
-        const policyQuotes = Array.from(this.element.querySelectorAll('.policy-quote[data-full-text]')) as HTMLElement[]
-        if (policyQuotes.length === 0) return
-
-        let currentIndex = 0
-
-        const animateNext = () => {
-            if (currentIndex >= policyQuotes.length) return
-
-            const quote = policyQuotes[currentIndex]
-            const fullText = quote.getAttribute('data-full-text')
-
-            if (fullText) {
-                // Show the container for this policy (only if not already visible)
-                const containerIndex = quote.getAttribute('data-policy-index')
-                const container = this.element.querySelector(`[data-policy-container-index="${containerIndex}"]`) as HTMLElement
-                if (container && container.style.display === 'none') {
-                    container.style.display = 'block'
-                }
-
-                // Only animate if not already animated
-                if (quote.dataset.animated !== 'true') {
-                    // Start typing animation
-                    this.typeText(quote, fullText, 22, () => {
-                        // After this quote finishes typing, wait 0.5 seconds before moving to next
-                        setTimeout(() => {
-                            currentIndex++
-                            animateNext()
-                        }, 500)
-                    })
-                } else {
-                    // Already animated, skip to next
-                    currentIndex++
-                    animateNext()
-                }
-            }
-        }
-
-        // Start with first policy quote (already visible)
-        animateNext()
-    }
 
     private requestAnimationFrame(callback: () => void): void {
         if (typeof window !== 'undefined' && window.requestAnimationFrame) {
@@ -622,10 +587,9 @@ export class InvestigationScreen extends BaseScreen {
         // Add current node to navigation history before moving forward
         this.navigationHistory.push(this.currentNodeId)
 
-        // Add evidence only if this leads to a leaf node (no further options)
-        if (option.evidence) {
-            this.addEvidence(option.evidence)
-        }
+        // Store evidence ID to add later when all facts are displayed
+        // Don't add evidence immediately - it will be added when all fact parts are displayed
+        const evidenceIdToAdd = option.evidence
 
         // Record the title for the destination node as the selected question
         this.nodeTitleById[option.leadsTo] = option.text
@@ -636,6 +600,11 @@ export class InvestigationScreen extends BaseScreen {
         // Move to next node
         this.currentNodeId = option.leadsTo
         this.render() // Re-render with new content
+
+        // Store evidence ID to add when all facts are displayed
+        if (evidenceIdToAdd) {
+            ; (this.rpgDisplay as any).pendingEvidenceId = evidenceIdToAdd
+        }
     }
 
     private addEvidence(evidenceId: string): void {
