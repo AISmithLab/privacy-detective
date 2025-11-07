@@ -29,6 +29,12 @@ export class InvestigationScreen extends BaseScreen {
     private isDuplicateSubmission: boolean = false
     // Starred evidence
     private starredEvidenceIds: Set<string> = new Set()
+    // RPG-style display state
+    private factParts: string[] = []
+    private currentFactPartIndex: number = 0
+    private isWaitingForInput: boolean = false
+    private factDisplayElement: HTMLElement | null = null
+    private choicesContainer: HTMLElement | null = null
 
     constructor(eventBus: EventBus, caseId: string = 'easyhealthcare') {
         super(eventBus)
@@ -41,6 +47,7 @@ export class InvestigationScreen extends BaseScreen {
         this.nodeTitleById = {}
         this.visitedNodeIds.clear()
         this.isShowingResult = false
+        this.resetRPGDisplayState()
         this.render()
     }
 
@@ -55,6 +62,7 @@ export class InvestigationScreen extends BaseScreen {
         this.foundViolationInstances.clear()
         this.nodeTitleById = {}
         this.isShowingResult = false
+        this.resetRPGDisplayState()
         this.render()
     }
 
@@ -117,11 +125,11 @@ export class InvestigationScreen extends BaseScreen {
                             ${currentNode.imageAttribution ? `<figcaption class="root-context-caption">${this.formatImageAttribution(currentNode.imageAttribution)}</figcaption>` : ''}
                         </figure>
                         ` : ''}
-                        <p id="fact-description" data-full-text="${this.escapeHtmlAttribute(currentNode.description)}"></p>
+                        <p id="fact-description" data-full-text="${this.escapeHtmlAttribute(currentNode.description)}" tabindex="0"></p>
                     </div>
                     `}
                     
-                    <div class="investigation-options ${isRoot ? 'root-node' : ''}">
+                    <div class="investigation-options ${isRoot ? 'root-node' : ''}" id="investigation-options-container">
                         ${this.renderInvestigationOptions()}
                     </div>
                     `}
@@ -225,7 +233,7 @@ export class InvestigationScreen extends BaseScreen {
         // Set fixed heights before animation starts
         this.requestAnimationFrame(() => {
             this.setFixedHeights()
-            this.animateTextContent()
+            this.startRPGDisplay()
         })
     }
 
@@ -312,24 +320,245 @@ export class InvestigationScreen extends BaseScreen {
         })
     }
 
-    private animateTextContent(): void {
-        // Animate root description
+    private resetRPGDisplayState(): void {
+        this.factParts = []
+        this.currentFactPartIndex = 0
+        this.isWaitingForInput = false
+        this.factDisplayElement = null
+        this.choicesContainer = null
+    }
+
+    private parseIntoSentences(text: string): string[] {
+        // Split by sentence-ending punctuation, but keep the punctuation
+        const sentences: string[] = []
+        const regex = /([^.!?\n]+[.!?\n]+)/g
+        let match: RegExpExecArray | null
+
+        while ((match = regex.exec(text)) !== null) {
+            const sentence = match[1].trim()
+            if (sentence.length > 0) {
+                sentences.push(sentence)
+            }
+        }
+
+        // If no sentences found (e.g., no punctuation), treat the whole text as one sentence
+        if (sentences.length === 0 && text.trim().length > 0) {
+            sentences.push(text.trim())
+        }
+
+        // Also handle newlines as potential sentence breaks
+        const result: string[] = []
+        for (const sentence of sentences) {
+            const lines = sentence.split(/\n+/).filter(l => l.trim().length > 0)
+            if (lines.length > 1) {
+                result.push(...lines)
+            } else {
+                result.push(sentence)
+            }
+        }
+
+        return result.length > 0 ? result : [text.trim()]
+    }
+
+    private startRPGDisplay(): void {
+        const currentNode = this.getCurrentNode()
+        if (!currentNode) return
+
+        // Handle policy nodes differently (keep existing behavior)
+        if (currentNode.type === 'policy') {
+            this.animatePolicyQuotesSequentially()
+            return
+        }
+
+        // Parse facts into sentences
         const factDescription = this.element.querySelector('#fact-description') as HTMLElement | null
         if (factDescription) {
             const fullText = factDescription.getAttribute('data-full-text')
             if (fullText) {
-                this.typeText(factDescription, fullText, 22, () => {
-                    // After root description, start animating policy quotes sequentially
-                    this.animatePolicyQuotesSequentially()
-                })
+                const decodedText = this.decodeHtml(fullText)
+                this.factParts = this.parseIntoSentences(decodedText)
+                this.currentFactPartIndex = 0
+                this.factDisplayElement = factDescription
+                this.displayNextFactPart()
             }
-        } else {
-            // If no root description, start policy quotes directly
-            this.animatePolicyQuotesSequentially()
         }
 
-        // Animate evidence descriptions in modal when it opens
-        // We'll handle this in openEvidenceModal
+        // Parse choices (will be displayed all at once after facts)
+        this.choicesContainer = this.element.querySelector('#investigation-options-container') as HTMLElement | null
+        if (this.choicesContainer && currentNode.options && currentNode.options.length > 0) {
+            // Hide all choices initially - they'll be shown after all facts are displayed
+            this.choicesContainer.innerHTML = ''
+            this.choicesContainer.style.display = 'none'
+        }
+    }
+
+    private displayNextFactPart(): void {
+        if (!this.factDisplayElement || this.currentFactPartIndex >= this.factParts.length) {
+            // All fact parts displayed, now show choices or finish if no choices
+            const currentNode = this.getCurrentNode()
+            if (currentNode && currentNode.options && currentNode.options.length > 0) {
+                this.startDisplayingChoices()
+            } else {
+                // No choices, remove waiting indicator
+                this.isWaitingForInput = false
+                if (this.factDisplayElement) {
+                    this.factDisplayElement.classList.remove('waiting-for-input')
+                }
+            }
+            return
+        }
+
+        const part = this.factParts[this.currentFactPartIndex]
+        const isLastPart = this.currentFactPartIndex === this.factParts.length - 1
+        this.isWaitingForInput = false
+
+        // Clear previous content and type the current part (replacing previous)
+        this.factDisplayElement.textContent = ''
+        this.factDisplayElement.dataset.animating = 'false'
+        this.factDisplayElement.dataset.animated = 'false'
+
+        // Type the current part
+        this.typeText(this.factDisplayElement, this.escapeHtmlAttribute(part), 22, () => {
+            // After typing completes, wait for user input
+            const currentNode = this.getCurrentNode()
+            const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
+
+            if (isLastPart && hasChoices) {
+                // Last part and has choices - prepare to show choices on next click
+                this.isWaitingForInput = true
+                this.factDisplayElement?.classList.add('waiting-for-input')
+                this.startDisplayingChoices()
+            } else if (isLastPart && !hasChoices) {
+                // Last part but no choices - no more input needed
+                this.isWaitingForInput = false
+                this.factDisplayElement?.classList.remove('waiting-for-input')
+            } else {
+                // Not last part - wait for input to show next part
+                this.isWaitingForInput = true
+                this.factDisplayElement?.classList.add('waiting-for-input')
+            }
+        })
+    }
+
+    private startDisplayingChoices(): void {
+        if (!this.choicesContainer) {
+            return
+        }
+
+        // Show the container and wait for user input to display all choices
+        // Remove inline display style to let CSS flex layout apply
+        this.choicesContainer.style.removeProperty('display')
+        this.isWaitingForInput = true
+        // Choices will be displayed when user clicks/keys
+    }
+
+    private displayAllChoices(): void {
+        if (!this.choicesContainer) {
+            return
+        }
+
+        // Remove inline display style to let CSS flex layout apply (with gap spacing)
+        this.choicesContainer.style.removeProperty('display')
+
+        // Use the original renderInvestigationOptions method to maintain the exact same layout
+        this.choicesContainer.innerHTML = this.renderInvestigationOptions()
+        this.isWaitingForInput = false
+
+        // Remove waiting indicator from fact element since all content is now displayed
+        if (this.factDisplayElement) {
+            this.factDisplayElement.classList.remove('waiting-for-input')
+        }
+
+        // Attach listeners and allow selection
+        this.attachChoiceEventListeners()
+    }
+
+    private attachChoiceEventListeners(): void {
+        // Re-attach listeners for all choice buttons
+        this.element.querySelectorAll('.investigation-option').forEach(button => {
+            // Remove existing listeners by cloning
+            const newButton = button.cloneNode(true) as HTMLElement
+            button.parentNode?.replaceChild(newButton, button)
+
+            newButton.addEventListener('click', (e) => {
+                // If we're still waiting for input to show choices, show them now
+                if (this.isWaitingForInput && this.choicesContainer && this.choicesContainer.children.length === 0) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    this.advanceToNextPart()
+                    return
+                }
+
+                // Otherwise, handle the choice selection
+                const optionId = newButton.getAttribute('data-option-id')
+                if (optionId) {
+                    this.selectOption(optionId)
+                }
+            })
+        })
+
+        // Also allow keyboard/click on choices container to show choices (only when waiting for input)
+        if (this.choicesContainer && this.isWaitingForInput && this.choicesContainer.children.length === 0) {
+            const container = this.choicesContainer
+            // Remove existing advance handler if any
+            const existingHandler = (container as any).__advanceHandler
+            if (existingHandler) {
+                container.removeEventListener('click', existingHandler)
+            }
+
+            const advanceHandler = (e: Event) => {
+                if (this.isWaitingForInput && this.choicesContainer && this.choicesContainer.children.length === 0) {
+                    // Only advance if clicking on the container itself, not on a button
+                    if (e.target === container || (e.target as HTMLElement).closest('.investigation-option') === null) {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        this.advanceToNextPart()
+                    }
+                }
+            }
+            (container as any).__advanceHandler = advanceHandler
+            container.addEventListener('click', advanceHandler)
+        }
+    }
+
+    private advanceToNextPart(): void {
+        if (!this.isWaitingForInput) return
+
+        // Check if we're waiting to show choices (all facts displayed)
+        if (this.currentFactPartIndex >= this.factParts.length - 1 &&
+            this.choicesContainer &&
+            this.choicesContainer.children.length === 0) {
+            // All facts displayed, show all choices at once
+            if (this.factDisplayElement) {
+                this.factDisplayElement.classList.remove('waiting-for-input')
+            }
+            this.currentFactPartIndex = this.factParts.length // Mark as complete
+            this.displayAllChoices()
+        } else if (this.currentFactPartIndex < this.factParts.length - 1) {
+            // Advance to next fact part (not the last one yet)
+            this.currentFactPartIndex++
+            if (this.factDisplayElement) {
+                this.factDisplayElement.classList.remove('waiting-for-input')
+                this.displayNextFactPart()
+            }
+        }
+    }
+
+    private handleRPGInput(e: KeyboardEvent | MouseEvent): void {
+        if (!this.isWaitingForInput) return
+
+        // Only handle space, enter, or click
+        if (e instanceof KeyboardEvent) {
+            if (e.key !== ' ' && e.key !== 'Enter') return
+            e.preventDefault()
+            e.stopPropagation()
+        } else {
+            e.preventDefault()
+            e.stopPropagation()
+        }
+
+        // Always use advanceToNextPart which handles both facts and choices
+        this.advanceToNextPart()
     }
 
     private animatePolicyQuotesSequentially(): void {
@@ -595,17 +824,35 @@ export class InvestigationScreen extends BaseScreen {
     }
 
     private attachEventListeners(): void {
-        // Investigation option buttons
-        this.element.querySelectorAll('.investigation-option').forEach(button => {
-            button.addEventListener('click', (e) => {
-                // Use closest to find the button even if clicked on child elements
-                const buttonElement = (e.target as HTMLElement).closest('.investigation-option') as HTMLElement
-                const optionId = buttonElement?.getAttribute('data-option-id')
-                if (optionId) {
-                    this.selectOption(optionId)
-                }
+        // RPG-style input handlers for advancing parts
+        const factDescription = this.element.querySelector('#fact-description') as HTMLElement | null
+        if (factDescription) {
+            // Remove existing listeners by cloning
+            const newFactDesc = factDescription.cloneNode(true) as HTMLElement
+            factDescription.parentNode?.replaceChild(newFactDesc, factDescription)
+            this.factDisplayElement = newFactDesc
+
+            newFactDesc.addEventListener('click', (e) => this.handleRPGInput(e as MouseEvent))
+            newFactDesc.addEventListener('keydown', (e) => this.handleRPGInput(e as KeyboardEvent))
+        }
+
+        // Investigation option buttons - attach listeners
+        // If choices are being displayed, attachChoiceEventListeners will handle it
+        // Otherwise, attach normally
+        if (this.choicesContainer && this.choicesContainer.children.length > 0) {
+            this.attachChoiceEventListeners()
+        } else {
+            // Fallback for non-RPG mode or when choices are already fully displayed
+            this.element.querySelectorAll('.investigation-option').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const buttonElement = (e.target as HTMLElement).closest('.investigation-option') as HTMLElement
+                    const optionId = buttonElement?.getAttribute('data-option-id')
+                    if (optionId) {
+                        this.selectOption(optionId)
+                    }
+                })
             })
-        })
+        }
 
         // Back button
         const backButton = this.element.querySelector('#back-btn')
@@ -619,6 +866,7 @@ export class InvestigationScreen extends BaseScreen {
             const startNode = this.caseData?.startNode || 'start'
             this.currentNodeId = startNode
             this.navigationHistory = []
+            this.resetRPGDisplayState()
             this.render()
         })
 
@@ -722,6 +970,9 @@ export class InvestigationScreen extends BaseScreen {
 
         // Record the title for the destination node as the selected question
         this.nodeTitleById[option.leadsTo] = option.text
+
+        // Reset RPG display state for new node
+        this.resetRPGDisplayState()
 
         // Move to next node
         this.currentNodeId = option.leadsTo
@@ -968,6 +1219,10 @@ export class InvestigationScreen extends BaseScreen {
 
         // Get the previous node from history
         const previousNodeId = this.navigationHistory.pop()!
+
+        // Reset RPG display state for previous node
+        this.resetRPGDisplayState()
+
         this.currentNodeId = previousNodeId
         this.render()
     }

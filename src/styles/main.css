@@ -780,6 +780,40 @@ body {
     }
 }
 
+/* RPG-style waiting for input indicator */
+#fact-description.waiting-for-input {
+    cursor: pointer;
+    position: relative;
+}
+
+#fact-description.waiting-for-input::after {
+    content: "▶";
+    display: inline-block;
+    margin-left: 8px;
+    color: #007bff;
+    animation: pulseArrow 1.5s ease-in-out infinite;
+    vertical-align: middle;
+    font-size: 0.8em;
+}
+
+@keyframes pulseArrow {
+
+    0%,
+    100% {
+        opacity: 0.5;
+        transform: translateX(0);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateX(4px);
+    }
+}
+
+#fact-description.waiting-for-input:hover {
+    opacity: 0.9;
+}
+
 .report-harm-btn {
     width: 100%;
 }
