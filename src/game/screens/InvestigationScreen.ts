@@ -46,6 +46,11 @@ export class InvestigationScreen extends BaseScreen {
             () => this.attachEventListeners(),
             () => this.updateReportStep2()
         )
+        // Set up draggable check function after reporting manager is created
+        this.evidenceManager.setDraggableCheck(() => {
+            const reportingState = this.reportingManager.getState()
+            return reportingState.isReportingMode && reportingState.reportingStep === 2
+        })
         this.rpgDisplay = new InvestigationScreenRPG(
             this.element,
             () => this.getCurrentNode(),
@@ -61,6 +66,11 @@ export class InvestigationScreen extends BaseScreen {
                     this.addEvidence(pendingEvidenceId)
                         ; (this.rpgDisplay as any).pendingEvidenceId = undefined
                 }
+            },
+            () => {
+                // Check if we should show back option
+                const isRoot = this.currentNodeId === (this.caseData?.startNode || 'start')
+                return !isRoot && this.navigationHistory.length > 0
             }
         )
 
@@ -100,14 +110,30 @@ export class InvestigationScreen extends BaseScreen {
         }, 0)
         const foundCount = reportingState.foundViolationInstances.size
         const reportAttempts = reportingState.reportAttempts
+        const evidenceCount = this.evidenceManager.getEvidence().length
 
         this.element.innerHTML = `
             <div class="main-layout-container">
                 <!-- Top Header Area -->
                 <div class="header-area">
-                    <div class="rpg-status-bar">
+                    <div class="rpg-status-bar" data-case-name="${headerTitle}">
                         <div class="status-bar-left">
-                            <h1 class="case-title">${headerTitle}</h1>
+                            <div class="status-item">
+                                <span class="status-label">Attempts:</span>
+                                <span class="status-value">${reportAttempts}</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Evidence:</span>
+                                <span class="status-value">${evidenceCount}</span>
+                            </div>
+                            ${totalViolations > 0 ? `
+                            <div class="status-item">
+                                <span class="status-label">Violations:</span>
+                                <span class="status-value">${foundCount}/${totalViolations}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div class="status-bar-right">
                             <div class="violation-progress-container">
                                 ${totalViolations > 0 ? `
                                 <div class="violation-progress-bar">
@@ -115,18 +141,6 @@ export class InvestigationScreen extends BaseScreen {
                                 </div>
                                 ` : ''}
                             </div>
-                        </div>
-                        <div class="status-bar-right">
-                            ${totalViolations > 0 ? `
-                            <div class="status-item">
-                                <span class="status-label">Violations:</span>
-                                <span class="status-value">${foundCount}/${totalViolations}</span>
-                            </div>
-                            <div class="status-item">
-                                <span class="status-label">Attempts:</span>
-                                <span class="status-value">${reportAttempts}</span>
-                            </div>
-                            ` : ''}
                         </div>
                     </div>
                     <button class="report-harm-btn" id="report-harm" ${reportingState.isReportingMode || reportingState.isShowingResult ? 'disabled' : ''}><span class="report-btn-text">Report<br>Violation</span></button>
@@ -143,16 +157,6 @@ export class InvestigationScreen extends BaseScreen {
                             ` : reportingState.isShowingResult ? `
                             ${this.reportingManager.renderReportResult()}
                             ` : `
-                            <div class="investigation-actions">
-                                <div class="nav-actions">
-                                    <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''} aria-label="Back">
-                                        ${this.renderLucideIcon('ArrowLeft')}
-                                    </button>
-                                    <button class="home-btn" id="home-btn" ${isRoot ? 'disabled' : ''} aria-label="Home">
-                                        ${this.renderLucideIcon('House')}
-                                    </button>
-                                </div>
-                            </div>
                             
                             ${currentNode.type === 'policy' ? `
                             <div class="current-facts">
@@ -178,7 +182,7 @@ export class InvestigationScreen extends BaseScreen {
                         ${!reportingState.isReportingMode && !reportingState.isShowingResult ? `
                         <div class="options-panel" id="options-panel">
                             <div class="investigation-options ${isRoot ? 'root-node' : ''}" id="investigation-options-container">
-                                ${this.renderers.renderInvestigationOptions(currentNode, (startNodeId: string) => this.isBranchFullyExplored(startNodeId))}
+                                ${this.renderers.renderInvestigationOptions(currentNode, (startNodeId: string) => this.isBranchFullyExplored(startNodeId), !isRoot && this.navigationHistory.length > 0)}
                             </div>
                         </div>
                         ` : ''}
@@ -218,7 +222,6 @@ export class InvestigationScreen extends BaseScreen {
             <div class="evidence-modal" id="report-modal">
                 <div class="evidence-modal-content">
                     <div class="evidence-modal-header">
-                        <h2>Report Privacy Violation</h2>
                         <button class="evidence-modal-close" id="report-modal-close">&times;</button>
                     </div>
                     <div class="evidence-modal-body" id="report-modal-body">
@@ -226,7 +229,6 @@ export class InvestigationScreen extends BaseScreen {
                     </div>
                     <div class="report-modal-actions" style="display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;">
                         <button id="report-back-btn" class="btn-secondary" style="display:${reportingState.reportingStep === 2 ? 'inline-block' : 'none'}">Back</button>
-                        <button id="report-next-btn" class="btn-primary" style="display:${reportingState.reportingStep === 1 ? 'inline-block' : 'none'}">Next</button>
                         <button id="report-submit-btn" class="btn-primary" style="display:${reportingState.reportingStep === 2 ? 'inline-block' : 'none'}">Submit</button>
                     </div>
                 </div>
@@ -302,21 +304,6 @@ export class InvestigationScreen extends BaseScreen {
         )
     }
 
-    private renderLucideIcon(iconName: 'ArrowLeft' | 'House'): string {
-        const icons: Record<'ArrowLeft' | 'House', { viewBox: string; path: string }> = {
-            ArrowLeft: {
-                viewBox: '0 0 24 24',
-                path: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>'
-            },
-            House: {
-                viewBox: '0 0 24 24',
-                path: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'
-            }
-        }
-
-        const icon = icons[iconName]
-        return `<svg class="btn-icon" viewBox="${icon.viewBox}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon.path}</svg>`
-    }
 
     private setFixedHeights(): void {
         // Set fixed height for root description
@@ -506,7 +493,11 @@ export class InvestigationScreen extends BaseScreen {
     private renderInvestigationOptions(): string {
         const node = this.getCurrentNode()
         if (!node) return ''
-        return this.renderers.renderInvestigationOptions(node, (startNodeId: string) => this.isBranchFullyExplored(startNodeId))
+        const isRoot = this.currentNodeId === (this.caseData?.startNode || 'start')
+        // Show back option if we have navigation history and we're not at root
+        // (leaf nodes will also show back option if they have navigation history)
+        const showBack = !isRoot && this.navigationHistory.length > 0
+        return this.renderers.renderInvestigationOptions(node, (startNodeId: string) => this.isBranchFullyExplored(startNodeId), showBack)
     }
 
     private isBranchFullyExplored(startNodeId: string): boolean {
@@ -560,21 +551,6 @@ export class InvestigationScreen extends BaseScreen {
             })
         }
 
-        // Back button
-        const backButton = this.element.querySelector('#back-btn')
-        backButton?.addEventListener('click', () => {
-            this.goBack()
-        })
-
-        // Home button → go to case root node
-        const homeButton = this.element.querySelector('#home-btn')
-        homeButton?.addEventListener('click', () => {
-            const startNode = this.caseData?.startNode || 'start'
-            this.currentNodeId = startNode
-            this.navigationHistory = []
-            this.rpgDisplay.reset()
-            this.render()
-        })
 
         // Report harm button (always enabled)
         const reportButton = this.element.querySelector('#report-harm')
@@ -654,6 +630,12 @@ export class InvestigationScreen extends BaseScreen {
 
 
     private selectOption(optionId: string): void {
+        // Handle back option
+        if (optionId === '__BACK__') {
+            this.goBack()
+            return
+        }
+
         const node = this.getCurrentNode()
         if (!node) return
 
@@ -762,6 +744,12 @@ export class InvestigationScreen extends BaseScreen {
         if (target && reportingState.reportingStep === 2) {
             target.innerHTML = this.reportingManager.renderReportModalBody()
             this.setupDropZone()
+            // Re-render evidence panel to enable dragging
+            const evidenceContainer = this.element.querySelector('#evidence-items-container')
+            if (evidenceContainer) {
+                evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                this.evidenceManager.setupDragAndDrop()
+            }
             if (reportingState.isReportingMode) {
                 this.attachReportingInterfaceListeners()
             }
@@ -828,14 +816,21 @@ export class InvestigationScreen extends BaseScreen {
                 const content = this.element.querySelector('#reporting-content')
                 if (content) {
                     content.innerHTML = this.reportingManager.renderReportModalBody()
-                    this.setupDropZone()
+                    // Use requestAnimationFrame to ensure DOM is updated before setting up drop zone
+                    this.requestAnimationFrame(() => {
+                        this.setupDropZone()
+                    })
                 }
-                const next = this.element.querySelector('#report-next-btn') as HTMLElement | null
                 const back = this.element.querySelector('#report-back-btn') as HTMLElement | null
                 const submit = this.element.querySelector('#report-submit-btn') as HTMLElement | null
-                if (next) next.style.display = 'none'
                 if (submit) submit.style.display = 'inline-block'
                 if (back) back.style.display = 'inline-block'
+                // Re-render evidence panel to enable dragging
+                const evidenceContainer = this.element.querySelector('#evidence-items-container')
+                if (evidenceContainer) {
+                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                    this.evidenceManager.setupDragAndDrop()
+                }
                 this.attachReportingInterfaceListeners()
             },
             () => {
@@ -845,12 +840,16 @@ export class InvestigationScreen extends BaseScreen {
                 if (content) {
                     content.innerHTML = this.reportingManager.renderReportModalBody()
                 }
-                const next = this.element.querySelector('#report-next-btn') as HTMLElement | null
                 const back = this.element.querySelector('#report-back-btn') as HTMLElement | null
                 const submit = this.element.querySelector('#report-submit-btn') as HTMLElement | null
-                if (next) next.style.display = 'inline-block'
                 if (submit) submit.style.display = 'none'
                 if (back) back.style.display = 'none'
+                // Re-render evidence panel to disable dragging
+                const evidenceContainer = this.element.querySelector('#evidence-items-container')
+                if (evidenceContainer) {
+                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                    this.evidenceManager.setupDragAndDrop()
+                }
                 this.attachReportingInterfaceListeners()
             },
             () => {
@@ -891,14 +890,22 @@ export class InvestigationScreen extends BaseScreen {
                 const body = this.element.querySelector('#report-modal-body') as HTMLElement | null
                 if (body) {
                     body.innerHTML = this.reportingManager.renderReportModalBody()
-                    this.setupDropZone()
+                    // Use requestAnimationFrame to ensure DOM is updated before setting up drop zone
+                    this.requestAnimationFrame(() => {
+                        this.setupDropZone()
+                    })
                 }
-                const nextBtn = this.element.querySelector('#report-next-btn') as HTMLElement | null
                 const backBtn = this.element.querySelector('#report-back-btn') as HTMLElement | null
                 const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLElement | null
-                if (nextBtn) nextBtn.style.display = 'none'
                 if (submitBtn) submitBtn.style.display = 'inline-block'
                 if (backBtn) backBtn.style.display = 'inline-block'
+                // Re-render evidence panel to enable dragging
+                const evidenceContainer = this.element.querySelector('#evidence-items-container')
+                if (evidenceContainer) {
+                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                    this.evidenceManager.setupDragAndDrop()
+                }
+                this.attachReportModalListeners()
             },
             () => {
                 this.reportingManager.setReportingStep(1)
@@ -907,12 +914,16 @@ export class InvestigationScreen extends BaseScreen {
                 if (body) {
                     body.innerHTML = this.reportingManager.renderReportModalBody()
                 }
-                const nextBtn = this.element.querySelector('#report-next-btn') as HTMLElement | null
                 const backBtn = this.element.querySelector('#report-back-btn') as HTMLElement | null
                 const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLElement | null
-                if (nextBtn) nextBtn.style.display = 'inline-block'
                 if (submitBtn) submitBtn.style.display = 'none'
                 if (backBtn) backBtn.style.display = 'none'
+                // Re-render evidence panel to disable dragging
+                const evidenceContainer = this.element.querySelector('#evidence-items-container')
+                if (evidenceContainer) {
+                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                    this.evidenceManager.setupDragAndDrop()
+                }
             },
             () => {
                 const result = this.reportingManager.submitReport()

@@ -40,10 +40,12 @@ export class InvestigationScreenRenderers {
 
     renderInvestigationOptions(
         node: InvestigationNode,
-        isBranchFullyExplored: (startNodeId: string) => boolean
+        isBranchFullyExplored: (startNodeId: string) => boolean,
+        showBack: boolean = false
     ): string {
         if (!node) return ''
-        return node.options.map(option => {
+        
+        const regularOptions = (node.options || []).map(option => {
             const leadsTo = option.leadsTo
             const explored = isBranchFullyExplored(leadsTo)
             return `
@@ -53,6 +55,22 @@ export class InvestigationScreenRenderers {
                 </button>
             `
         }).join('')
+        
+        // Add back option if requested (when not at root and has navigation history)
+        const isLeafNode = !node.options || node.options.length === 0
+        
+        const backOption = showBack ? `
+            <button class="investigation-option investigation-option-back" data-option-id="__BACK__">
+                <span class="option-text">← Go Back</span>
+            </button>
+        ` : ''
+        
+        // If it's a leaf node with no options and no back option, return empty
+        if (isLeafNode && !showBack) {
+            return ''
+        }
+        
+        return regularOptions + backOption
     }
 
     renderLucideIcon(iconName: 'ArrowLeft' | 'House'): string {

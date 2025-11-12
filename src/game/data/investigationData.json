@@ -2,7 +2,7 @@
     "cases": {
         "easyhealthcare": {
             "id": "easyhealthcare",
-            "title": "Case 1 - Easy Healthcare",
+            "title": "Easy Healthcare",
             "description": "Investigation of privacy practices in the Premom app by Easy Healthcare Corporation",
             "startNode": "start",
             "nodes": {
@@ -143,7 +143,7 @@
             "evidence": {
                 "POLICY_DATA_SHARING_PROMISES": {
                     "id": "POLICY_DATA_SHARING_PROMISES",
-                    "title": "Premom's privacy policy promised not to share users' health data with third parties without consent.",
+                    "title": "Premom promised not to share users' health data with third parties without consent.",
                     "category": "PRIVACY POLICY"
                 },
                 "POLICY_SDK_ANALYTICS_IP_ONLY": {
@@ -158,7 +158,7 @@
                 },
                 "HEALTH_INFO_COLLECTION_MULTISOURCE": {
                     "id": "HEALTH_INFO_COLLECTION_MULTISOURCE",
-                    "title": "Premom collected health data through user inputs, uploaded test strips, and Apple Health/Bluetooth thermometers imports.",
+                    "title": "Premom collected health data through user inputs, uploaded test strips, and Apple Health imports.",
                     "category": "DATA COLLECTION"
                 },
                 "PERMISSIONS_LOCATION_FOR_BLUETOOTH": {

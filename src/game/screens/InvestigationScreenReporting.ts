@@ -126,7 +126,6 @@ export class InvestigationScreenReporting {
         return `
             <div class="reporting-interface">
                 <div class="reporting-header">
-                    <h1 class="reporting-title">Report Privacy Violation</h1>
                     <button class="reporting-close-btn" id="reporting-cancel-btn" aria-label="Close">&times;</button>
                 </div>
                 <div class="reporting-content" id="reporting-content">
@@ -134,7 +133,6 @@ export class InvestigationScreenReporting {
                 </div>
                 <div class="reporting-actions">
                     <button id="report-back-btn" class="btn-secondary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}">Back</button>
-                    <button id="report-next-btn" class="btn-primary" style="display:${this.state.reportingStep === 1 ? 'inline-block' : 'none'}">Next</button>
                     <button id="report-submit-btn" class="btn-primary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}">Submit</button>
                 </div>
             </div>
@@ -166,7 +164,7 @@ export class InvestigationScreenReporting {
         if (pickedViolation?.fields && pickedViolation.fields.length > 0) {
             return `
                 <div class="report-step">
-                    <p>Drag and drop evidence from the evidence chest below to support: <strong>${pickedTitle}</strong></p>
+                    <p>Select evidence to support: <strong>${pickedTitle}</strong></p>
                     <div class="report-structured-fields">
                         ${pickedViolation.fields.map((field, index) => {
                 const evidenceId = this.state.selectedEvidenceByField.get(index)
@@ -251,17 +249,13 @@ export class InvestigationScreenReporting {
 
         return `
             <div class="report-result-container">
-                <div class="report-result-header">
-                    <h1 class="report-result-header-title">Report Result</h1>
-                    <button class="reporting-close-btn" id="report-result-close-btn" aria-label="Close">&times;</button>
-                </div>
                 <div class="report-result-content">
                     <div class="report-result-emoji">${emoji}</div>
                     <div class="report-result-title">${title}</div>
                     <div class="report-result-feedback" data-feedback-text="${this.escapeHtmlAttribute(feedback)}"></div>
                 </div>
                 <div class="report-result-actions" id="report-result-actions" style="display: none;">
-                    <button class="report-harm-btn" id="report-another-btn">Report Another Privacy Violation</button>
+                    <button class="report-harm-btn" id="report-another-btn">Report Another Violation</button>
                 </div>
             </div>
         `
@@ -736,14 +730,9 @@ export class InvestigationScreenReporting {
 
         if (!this.state.isReportingMode) return
 
-        const nextBtn = this.element.querySelector('#report-next-btn') as HTMLButtonElement | null
         const backBtn = this.element.querySelector('#report-back-btn') as HTMLButtonElement | null
         const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
 
-        if (nextBtn) {
-            const newNextBtn = nextBtn.cloneNode(true) as HTMLButtonElement
-            nextBtn.parentNode?.replaceChild(newNextBtn, nextBtn)
-        }
         if (backBtn) {
             const newBackBtn = backBtn.cloneNode(true) as HTMLButtonElement
             backBtn.parentNode?.replaceChild(newBackBtn, backBtn)
@@ -753,29 +742,41 @@ export class InvestigationScreenReporting {
             submitBtn.parentNode?.replaceChild(newSubmitBtn, submitBtn)
         }
 
-        const freshNextBtn = this.element.querySelector('#report-next-btn') as HTMLButtonElement | null
         const freshBackBtn = this.element.querySelector('#report-back-btn') as HTMLButtonElement | null
         const freshSubmitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
 
-        const violationButtons = this.element.querySelectorAll('[data-violation-id]')
+        // Find violation buttons within the reporting content
+        const reportingContentContainer = this.element.querySelector('#reporting-content')
+        const violationButtons = reportingContentContainer ? reportingContentContainer.querySelectorAll('[data-violation-id]') : this.element.querySelectorAll('[data-violation-id]')
+
         violationButtons.forEach(btn => {
             const newBtn = btn.cloneNode(true) as HTMLElement
             btn.parentNode?.replaceChild(newBtn, btn)
             newBtn.addEventListener('click', (e) => {
+                e.preventDefault()
+                e.stopPropagation()
                 const button = e.currentTarget as HTMLElement
                 const id = button.getAttribute('data-violation-id')
-                if (id) {
-                    this.selectViolation(id)
+                if (id && this.state.reportingStep === 1) {
+                    // Always select the violation (don't toggle)
+                    this.state.selectedViolationId = id
+                    // Update button visual state - query again to get the new buttons
                     const content = this.element.querySelector('#reporting-content')
-                    if (content) {
-                        content.innerHTML = this.renderReportModalBody()
-                        this.attachReportingInterfaceListeners(onCancel, onNext, onBack, onSubmit, onRemoveEvidence)
-                    }
+                    const allButtons = content ? content.querySelectorAll('[data-violation-id]') : this.element.querySelectorAll('[data-violation-id]')
+                    allButtons.forEach(b => {
+                        const btnEl = b as HTMLElement
+                        if (btnEl.getAttribute('data-violation-id') === id) {
+                            btnEl.classList.add('selected')
+                        } else {
+                            btnEl.classList.remove('selected')
+                        }
+                    })
+                    // Automatically advance to step 2 - onNext will handle UI updates
+                    onNext()
                 }
             })
         })
 
-        freshNextBtn?.addEventListener('click', onNext)
         freshBackBtn?.addEventListener('click', onBack)
         freshSubmitBtn?.addEventListener('click', onSubmit)
 
@@ -813,11 +814,9 @@ export class InvestigationScreenReporting {
 
         this.element.querySelector('#report-modal-close')?.addEventListener('click', close)
 
-        const nextBtn = this.element.querySelector('#report-next-btn') as HTMLButtonElement | null
         const backBtn = this.element.querySelector('#report-back-btn') as HTMLButtonElement | null
         const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
 
-        nextBtn?.addEventListener('click', onNext)
         backBtn?.addEventListener('click', onBack)
         submitBtn?.addEventListener('click', onSubmit)
 
@@ -833,11 +832,23 @@ export class InvestigationScreenReporting {
                 const target = ev.target as HTMLElement
                 const btn = target.closest('.violation-btn') as HTMLElement | null
                 if (!btn) return
+                ev.preventDefault()
+                ev.stopPropagation()
                 const id = btn.getAttribute('data-violation-id')
-                if (!id) return
-                this.selectViolation(id)
-                reportBody.querySelectorAll('.violation-btn').forEach(b => b.classList.remove('selected'))
-                btn.classList.add('selected')
+                if (!id || this.state.reportingStep !== 1) return
+                // Always select the violation (don't toggle)
+                this.state.selectedViolationId = id
+                // Update button visual state
+                reportBody.querySelectorAll('.violation-btn').forEach(b => {
+                    const btnEl = b as HTMLElement
+                    if (btnEl.getAttribute('data-violation-id') === id) {
+                        btnEl.classList.add('selected')
+                    } else {
+                        btnEl.classList.remove('selected')
+                    }
+                })
+                // Automatically advance to step 2 - onNext will handle UI updates
+                onNext()
             })
 
             if (this.state.reportingStep === 2) {

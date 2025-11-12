@@ -5,8 +5,13 @@ export class InvestigationScreenEvidence {
     private currentPage: number = 0
     private itemsPerPage: number = 5
     private selectedCategories: Set<string> = new Set()
+    private isDraggableEnabled: () => boolean = () => false
 
     constructor(private element: HTMLElement) {}
+
+    setDraggableCheck(checkFn: () => boolean): void {
+        this.isDraggableEnabled = checkFn
+    }
 
     getEvidence(): Evidence[] {
         return this.evidence
@@ -55,7 +60,20 @@ export class InvestigationScreenEvidence {
             sortedCategories.forEach(cat => this.selectedCategories.add(cat))
         }
 
-        return sortedCategories.map(cat => {
+        // Check if all categories are selected (for "All" button state)
+        const allSelected = sortedCategories.length > 0 && sortedCategories.every(cat => this.selectedCategories.has(cat))
+
+        // Render "All" button first
+        const allButton = `
+            <button class="evidence-filter-chip ${allSelected ? 'active' : ''}" 
+                    data-category="__ALL__">
+                All
+                <span class="evidence-filter-chip-count">${this.evidence.length}</span>
+            </button>
+        `
+
+        // Render individual category buttons
+        const categoryButtons = sortedCategories.map(cat => {
             const isActive = this.selectedCategories.has(cat)
             return `
                 <button class="evidence-filter-chip ${isActive ? 'active' : ''}" 
@@ -65,6 +83,8 @@ export class InvestigationScreenEvidence {
                 </button>
             `
         }).join('')
+
+        return allButton + categoryButtons
     }
 
     renderEvidenceChestItems(): string {
@@ -74,7 +94,7 @@ export class InvestigationScreenEvidence {
 
         // Filter evidence by selected categories (OR logic - show if matches any selected category)
         const filteredEvidence = this.selectedCategories.size === 0
-            ? this.evidence
+            ? []
             : this.evidence.filter(e => this.selectedCategories.has(this.getCategory(e)))
 
         if (filteredEvidence.length === 0) {
@@ -92,8 +112,9 @@ export class InvestigationScreenEvidence {
         const endIndex = startIndex + this.itemsPerPage
         const pageItems = filteredEvidence.slice(startIndex, endIndex)
 
+        const isDraggable = this.isDraggableEnabled()
         return pageItems.map((evidence) => `
-            <div class="evidence-chip" draggable="true" data-evidence-id="${evidence.id}">
+            <div class="evidence-chip" ${isDraggable ? 'draggable="true"' : ''} data-evidence-id="${evidence.id}">
                 <div class="evidence-chip-header">
                     <div class="evidence-chip-title">${evidence.title}</div>
                 </div>
@@ -105,7 +126,7 @@ export class InvestigationScreenEvidence {
     renderPagination(): string {
         // Filter evidence by selected categories
         const filteredEvidence = this.selectedCategories.size === 0
-            ? this.evidence
+            ? []
             : this.evidence.filter(e => this.selectedCategories.has(this.getCategory(e)))
 
         if (filteredEvidence.length <= this.itemsPerPage) {
@@ -138,7 +159,7 @@ export class InvestigationScreenEvidence {
 
     getTotalPages(): number {
         const filteredEvidence = this.selectedCategories.size === 0
-            ? this.evidence
+            ? []
             : this.evidence.filter(e => this.selectedCategories.has(this.getCategory(e)))
         return Math.ceil(filteredEvidence.length / this.itemsPerPage)
     }
@@ -213,20 +234,29 @@ export class InvestigationScreenEvidence {
     }
 
     setupDragAndDrop(): void {
+        // Only set up drag and drop if draggable is enabled
+        if (!this.isDraggableEnabled()) {
+            return
+        }
+        
         const evidenceChips = this.element.querySelectorAll('.evidence-chip[draggable="true"]')
         evidenceChips.forEach((chip) => {
-            chip.addEventListener('dragstart', (e) => {
-                const evidenceId = (chip as HTMLElement).getAttribute('data-evidence-id')
+            // Clone and replace to avoid duplicate listeners
+            const newChip = chip.cloneNode(true) as HTMLElement
+            chip.parentNode?.replaceChild(newChip, chip)
+            
+            newChip.addEventListener('dragstart', (e) => {
+                const evidenceId = newChip.getAttribute('data-evidence-id')
                 if (evidenceId) {
                     const dragEvent = e as DragEvent
                     dragEvent.dataTransfer!.setData('text/plain', evidenceId)
                     dragEvent.dataTransfer!.effectAllowed = 'copy'
-                    chip.classList.add('dragging')
+                    newChip.classList.add('dragging')
                 }
             })
 
-            chip.addEventListener('dragend', () => {
-                chip.classList.remove('dragging')
+            newChip.addEventListener('dragend', () => {
+                newChip.classList.remove('dragging')
             })
         })
     }
@@ -238,30 +268,86 @@ export class InvestigationScreenEvidence {
     ): void {
         const chips = this.element.querySelectorAll('.evidence-filter-chip')
         chips.forEach(chip => {
-            chip.addEventListener('click', (e) => {
+            // Clone and replace to ensure clean event listeners
+            const newChip = chip.cloneNode(true) as HTMLElement
+            chip.parentNode?.replaceChild(newChip, chip)
+            
+            newChip.addEventListener('click', (e) => {
                 const target = e.currentTarget as HTMLElement
                 const category = target.getAttribute('data-category')
                 
                 if (!category) return
 
-                // Toggle category selection
-                if (this.selectedCategories.has(category)) {
-                    this.selectedCategories.delete(category)
-                    target.classList.remove('active')
-                } else {
-                    this.selectedCategories.add(category)
-                    target.classList.add('active')
-                }
+                // Get all available categories
+                const categories = new Set<string>()
+                this.evidence.forEach(e => {
+                    categories.add(this.getCategory(e))
+                })
+                const sortedCategories = Array.from(categories).sort()
 
-                // If no categories are selected, select all
-                if (this.selectedCategories.size === 0) {
-                    chips.forEach(c => {
-                        const cat = c.getAttribute('data-category')
-                        if (cat) {
+                // Re-query chips after potential DOM updates
+                const allChips = this.element.querySelectorAll('.evidence-filter-chip')
+
+                // Handle "All" button
+                if (category === '__ALL__') {
+                    const allSelected = sortedCategories.length > 0 && sortedCategories.every(cat => this.selectedCategories.has(cat))
+                    
+                    if (allSelected) {
+                        // Turn all off
+                        this.selectedCategories.clear()
+                        allChips.forEach(c => {
+                            c.classList.remove('active')
+                        })
+                    } else {
+                        // Turn all on
+                        sortedCategories.forEach(cat => {
                             this.selectedCategories.add(cat)
-                            c.classList.add('active')
+                        })
+                        allChips.forEach(c => {
+                            const cat = c.getAttribute('data-category')
+                            if (cat && (cat === '__ALL__' || this.selectedCategories.has(cat))) {
+                                c.classList.add('active')
+                            } else {
+                                c.classList.remove('active')
+                            }
+                        })
+                    }
+                } else {
+                    // Handle individual category
+                    const allSelected = sortedCategories.length > 0 && sortedCategories.every(cat => this.selectedCategories.has(cat))
+                    
+                    if (allSelected) {
+                        // When "All" is active, clicking a category excludes it (turns it off)
+                        // Turn off "All" button and deselect the clicked category
+                        this.selectedCategories.delete(category)
+                        target.classList.remove('active')
+                        
+                        // Update "All" button
+                        const allButton = Array.from(allChips).find(c => c.getAttribute('data-category') === '__ALL__')
+                        if (allButton) {
+                            allButton.classList.remove('active')
                         }
-                    })
+                    } else {
+                        // Normal toggle behavior when "All" is not active
+                        if (this.selectedCategories.has(category)) {
+                            this.selectedCategories.delete(category)
+                            target.classList.remove('active')
+                        } else {
+                            this.selectedCategories.add(category)
+                            target.classList.add('active')
+                        }
+
+                        // Check if all are now selected, and update "All" button
+                        const nowAllSelected = sortedCategories.length > 0 && sortedCategories.every(cat => this.selectedCategories.has(cat))
+                        const allButton = Array.from(allChips).find(c => c.getAttribute('data-category') === '__ALL__')
+                        if (allButton) {
+                            if (nowAllSelected) {
+                                allButton.classList.add('active')
+                            } else {
+                                allButton.classList.remove('active')
+                            }
+                        }
+                    }
                 }
 
                 // Reset to first page when changing filters

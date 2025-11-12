@@ -25,7 +25,8 @@ export class InvestigationScreenRPG {
         private typeText: (element: HTMLElement, fullText: string, speed: number, onComplete?: () => void) => void,
         private renderInvestigationOptions: () => string,
         private onSelectOption: (optionId: string) => void,
-        private onAllFactsDisplayed?: () => void
+        private onAllFactsDisplayed?: () => void,
+        private shouldShowBackOption?: () => boolean
     ) { }
 
     reset(): void {
@@ -111,6 +112,27 @@ export class InvestigationScreenRPG {
     }
 
     private startPolicyDisplay(): void {
+        const currentNode = this.getCurrentNode()
+        const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
+        const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
+        
+        // Initialize choices container for policy nodes
+        this.state.choicesContainer = this.element.querySelector('#investigation-options-container') as HTMLElement | null
+        if (this.state.choicesContainer && currentNode.options && currentNode.options.length > 0) {
+            this.state.choicesContainer.innerHTML = ''
+            this.state.choicesContainer.style.display = 'none'
+        }
+        
+        // Hide options panel initially
+        const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
+        const investigationWrapper = this.element.querySelector('.investigation-wrapper') as HTMLElement | null
+        if (optionsPanel) {
+            optionsPanel.classList.remove('visible')
+        }
+        if (investigationWrapper) {
+            investigationWrapper.classList.remove('options-visible')
+        }
+        
         const policyQuotes = Array.from(this.element.querySelectorAll('.policy-quote[data-full-text]')) as HTMLElement[]
         if (policyQuotes.length === 0) return
 
@@ -158,8 +180,10 @@ export class InvestigationScreenRPG {
         if (!policyParts || currentPolicyPartIndex === undefined || currentPolicyPartIndex >= policyParts.length) {
             // All policy parts displayed, show choices if available
             const currentNode = this.getCurrentNode()
-            if (currentNode && currentNode.options && currentNode.options.length > 0) {
-                this.startDisplayingChoices()
+            const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
+            const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
+            if (hasChoices || showBack) {
+                this.displayAllChoices()
             } else {
                 this.state.isWaitingForInput = false
             }
@@ -209,8 +233,16 @@ export class InvestigationScreenRPG {
                     currentPart.element.classList.remove('waiting-for-input')
                     this.displayAllChoices()
                 } else {
-                    this.state.isWaitingForInput = false
-                    currentPart.element.classList.remove('waiting-for-input')
+                    // Check if we should show back option for leaf nodes
+                    const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
+                    if (showBack) {
+                        this.state.isWaitingForInput = false
+                        currentPart.element.classList.remove('waiting-for-input')
+                        this.displayAllChoices()
+                    } else {
+                        this.state.isWaitingForInput = false
+                        currentPart.element.classList.remove('waiting-for-input')
+                    }
                 }
             } else {
                 // For intermediate sentences, wait for user input
@@ -229,10 +261,11 @@ export class InvestigationScreenRPG {
 
         if (policyParts && currentPolicyPartIndex !== undefined) {
             // Policy mode: advance to next policy part
+            const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
             if (currentPolicyPartIndex >= policyParts.length - 1 &&
                 this.state.choicesContainer &&
-                this.state.choicesContainer.children.length === 0) {
-                // All policy parts displayed, show choices
+                (this.state.choicesContainer.children.length === 0 || showBack)) {
+                // All policy parts displayed, show choices (including back option if needed)
                 const currentPart = policyParts[currentPolicyPartIndex]
                 if (currentPart.element) {
                     currentPart.element.classList.remove('waiting-for-input')
@@ -252,9 +285,10 @@ export class InvestigationScreenRPG {
         }
 
         // Regular mode: advance to next fact part
+        const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
         if (this.state.currentFactPartIndex >= this.state.factParts.length - 1 &&
             this.state.choicesContainer &&
-            this.state.choicesContainer.children.length === 0) {
+            (this.state.choicesContainer.children.length === 0 || showBack)) {
             if (this.state.factDisplayElement) {
                 this.state.factDisplayElement.classList.remove('waiting-for-input')
             }
@@ -272,7 +306,9 @@ export class InvestigationScreenRPG {
     private displayNextFactPart(): void {
         if (!this.state.factDisplayElement || this.state.currentFactPartIndex >= this.state.factParts.length) {
             const currentNode = this.getCurrentNode()
-            if (currentNode && currentNode.options && currentNode.options.length > 0) {
+            const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
+            const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
+            if (hasChoices || showBack) {
                 this.startDisplayingChoices()
             } else {
                 this.state.isWaitingForInput = false
@@ -294,6 +330,7 @@ export class InvestigationScreenRPG {
         this.typeText(this.state.factDisplayElement, this.escapeHtmlAttribute(part), 22, () => {
             const currentNode = this.getCurrentNode()
             const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
+            const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
 
             if (isLastPart) {
                 // All fact parts are now displayed - trigger callback to add evidence
@@ -301,8 +338,9 @@ export class InvestigationScreenRPG {
                     this.onAllFactsDisplayed()
                 }
 
-                if (hasChoices) {
+                if (hasChoices || showBack) {
                     // Automatically show choices without waiting for input (last sentence)
+                    // Show choices if there are regular options OR if we should show back option
                     this.state.isWaitingForInput = false
                     this.state.factDisplayElement?.classList.remove('waiting-for-input')
                     this.displayAllChoices()
