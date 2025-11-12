@@ -103,83 +103,100 @@ export class InvestigationScreen extends BaseScreen {
 
         this.element.innerHTML = `
             <div class="main-layout-container">
-                <div class="investigation-container ${reportingState.isReportingMode ? 'reporting-mode' : ''}">
-                    ${reportingState.isReportingMode ? `
-                    <div class="reporting-overlay-backdrop"></div>
-                    <div class="reporting-overlay-container">
-                        ${this.reportingManager.renderReportingInterface()}
-                    </div>
-                    ` : reportingState.isShowingResult ? `
-                    ${this.reportingManager.renderReportResult()}
-                    ` : `
-                    <div class="case-header">
-                        <h1 class="case-title">${headerTitle}</h1>
-                    </div>
-                    
-                    <div class="investigation-actions">
-                        <div class="nav-actions">
-                            <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''} aria-label="Back">
-                                ${this.renderLucideIcon('ArrowLeft')}
-                            </button>
-                            <button class="home-btn" id="home-btn" ${isRoot ? 'disabled' : ''} aria-label="Home">
-                                ${this.renderLucideIcon('House')}
-                            </button>
-                        </div>
-                    </div>
-                    
-                    ${currentNode.type === 'policy' ? `
-                    <div class="current-facts">
-                        ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
-                        ${this.renderers.renderPolicyContainers(currentNode.description)}
-                    </div>
-                    ` : `
-                    <div class="current-facts">
-                        ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
-                        ${currentNode.imageSrc ? `
-                        <figure class="root-context-figure">
-                            <img class="root-context-image" src="${this.getImagePath(currentNode.imageSrc)}" alt="Case context image"/>
-                            ${currentNode.imageAttribution ? `<figcaption class="root-context-caption">${this.formatImageAttribution(currentNode.imageAttribution)}</figcaption>` : ''}
-                        </figure>
-                        ` : ''}
-                        <p id="fact-description" data-full-text="${this.escapeHtmlAttribute(currentNode.description)}" tabindex="0"></p>
-                    </div>
-                    `}
-                    
-                    <div class="investigation-options ${isRoot ? 'root-node' : ''}" id="investigation-options-container">
-                        ${this.renderers.renderInvestigationOptions(currentNode, (startNodeId: string) => this.isBranchFullyExplored(startNodeId))}
-                    </div>
-                    `}
-                </div>
-                
-                <!-- Evidence Chest Panel -->
-                <div class="evidence-chest-bar" id="evidence-chest-bar">
-                    <div class="evidence-chest-header">
-                        <span class="evidence-chest-title">Evidence Collected</span>
-                        <span class="evidence-count-badge-wrapper">
-                            <span class="evidence-count-badge" id="evidence-count-badge">${this.evidenceManager.getEvidence().length}</span>
-                            <span class="evidence-plus-indicator" id="evidence-plus-indicator">+1</span>
-                        </span>
-                    </div>
-                    <div class="evidence-tabs-container">
-                        ${this.evidenceManager.renderEvidenceTabs()}
-                    </div>
-                    <div class="evidence-items-container" id="evidence-items-container">
-                        ${this.evidenceManager.renderEvidenceChestItems()}
-                    </div>
-                    <div class="evidence-chest-actions">
-                        <button class="report-harm-btn" id="report-harm" ${reportingState.isReportingMode || reportingState.isShowingResult ? 'disabled' : ''}>Report Privacy Violation</button>
-                        ${totalViolations > 0 ? `
-                        <div class="violation-counter">
+                <!-- Top Header Area -->
+                <div class="header-area">
+                    <div class="rpg-status-bar">
+                        <div class="status-bar-left">
+                            <h1 class="case-title">${headerTitle}</h1>
                             <div class="violation-progress-container">
+                                ${totalViolations > 0 ? `
                                 <div class="violation-progress-bar">
                                     <div class="violation-progress-fill" style="width: ${(foundCount / totalViolations) * 100}%"></div>
                                 </div>
-                                <span class="violation-progress-text">${foundCount}/${totalViolations} violations</span>
-                                <span class="violation-progress-text">•</span>
-                                <span class="violation-progress-text">${reportAttempts} attempts</span>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="status-bar-right">
+                            ${totalViolations > 0 ? `
+                            <div class="status-item">
+                                <span class="status-label">Violations:</span>
+                                <span class="status-value">${foundCount}/${totalViolations}</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Attempts:</span>
+                                <span class="status-value">${reportAttempts}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <button class="report-harm-btn" id="report-harm" ${reportingState.isReportingMode || reportingState.isShowingResult ? 'disabled' : ''}><span class="report-btn-text">Report<br>Violation</span></button>
+                </div>
+
+                <div class="rpg-main-content">
+                    <div class="investigation-wrapper">
+                        <div class="investigation-container ${reportingState.isReportingMode ? 'reporting-mode' : ''}" id="investigation-container">
+                            ${reportingState.isReportingMode ? `
+                            <div class="reporting-overlay-backdrop"></div>
+                            <div class="reporting-overlay-container">
+                                ${this.reportingManager.renderReportingInterface()}
+                            </div>
+                            ` : reportingState.isShowingResult ? `
+                            ${this.reportingManager.renderReportResult()}
+                            ` : `
+                            <div class="investigation-actions">
+                                <div class="nav-actions">
+                                    <button class="back-btn" id="back-btn" ${this.navigationHistory.length === 0 ? 'disabled' : ''} aria-label="Back">
+                                        ${this.renderLucideIcon('ArrowLeft')}
+                                    </button>
+                                    <button class="home-btn" id="home-btn" ${isRoot ? 'disabled' : ''} aria-label="Home">
+                                        ${this.renderLucideIcon('House')}
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            ${currentNode.type === 'policy' ? `
+                            <div class="current-facts">
+                                ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
+                                ${this.renderers.renderPolicyContainers(currentNode.description)}
+                            </div>
+                            ` : `
+                            <div class="current-facts">
+                                ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
+                                ${currentNode.imageSrc ? `
+                                <figure class="root-context-figure">
+                                    <img class="root-context-image" src="${this.getImagePath(currentNode.imageSrc)}" alt="Case context image"/>
+                                    ${currentNode.imageAttribution ? `<figcaption class="root-context-caption">${this.formatImageAttribution(currentNode.imageAttribution)}</figcaption>` : ''}
+                                </figure>
+                                ` : ''}
+                                <p id="fact-description" data-full-text="${this.escapeHtmlAttribute(currentNode.description)}" tabindex="0"></p>
+                            </div>
+                            `}
+                            `}
+                        </div>
+                        
+                        <!-- Options Panel (initially hidden, appears when options are ready) -->
+                        ${!reportingState.isReportingMode && !reportingState.isShowingResult ? `
+                        <div class="options-panel" id="options-panel">
+                            <div class="investigation-options ${isRoot ? 'root-node' : ''}" id="investigation-options-container">
+                                ${this.renderers.renderInvestigationOptions(currentNode, (startNodeId: string) => this.isBranchFullyExplored(startNodeId))}
                             </div>
                         </div>
                         ` : ''}
+                    </div>
+                </div>
+
+                <!-- Evidence Panel at Bottom -->
+                <div class="evidence-panel-bottom" id="evidence-panel-bottom">
+                    <div class="evidence-chest-header">
+                        <div class="evidence-filter-chips">
+                            ${this.evidenceManager.renderEvidenceTabs()}
+                        </div>
+                        <div class="evidence-pagination-container" id="evidence-pagination-container">
+                            ${this.evidenceManager.renderPagination()}
+                        </div>
+                    </div>
+                    <div class="evidence-items-container" id="evidence-items-container">
+                        ${this.evidenceManager.renderEvidenceChestItems()}
                     </div>
                 </div>
             </div>
@@ -566,18 +583,7 @@ export class InvestigationScreen extends BaseScreen {
         })
 
         // Setup drag and drop for evidence chips
-        this.evidenceManager.setupDragAndDrop((evidenceId: string) => {
-            this.evidenceManager.toggleStar(evidenceId)
-            const activeTab = this.element.querySelector('.evidence-tab.active') as HTMLElement | null
-            const activeCategory = activeTab?.getAttribute('data-category') || 'all'
-            const evidenceContainer = this.element.querySelector('#evidence-items-container')
-            if (evidenceContainer) {
-                evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems(activeCategory)
-                this.evidenceManager.setupDragAndDrop((evidenceId: string) => {
-                    this.evidenceManager.toggleStar(evidenceId)
-                })
-            }
-        })
+        this.evidenceManager.setupDragAndDrop()
 
         // Evidence modal close (if still needed for viewing evidence details)
         const modalClose = this.element.querySelector('#evidence-modal-close')
@@ -595,21 +601,30 @@ export class InvestigationScreen extends BaseScreen {
 
         // Evidence tabs
         this.evidenceManager.attachTabListeners(
-            (category: string) => {
+            () => {
                 const evidenceContainer = this.element.querySelector('#evidence-items-container')
                 if (evidenceContainer) {
-                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems(category)
-                    this.evidenceManager.setupDragAndDrop((evidenceId: string) => {
-                        this.evidenceManager.toggleStar(evidenceId)
-                    })
+                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                    this.evidenceManager.setupDragAndDrop()
                 }
             },
             () => {
-                this.evidenceManager.setupDragAndDrop((evidenceId: string) => {
-                    this.evidenceManager.toggleStar(evidenceId)
-                })
+                this.evidenceManager.setupDragAndDrop()
+            },
+            () => {
+                const paginationContainer = this.element.querySelector('#evidence-pagination-container')
+                if (paginationContainer) {
+                    paginationContainer.innerHTML = this.evidenceManager.renderPagination()
+                    this.attachPaginationListenersRecursive()
+                }
             }
         )
+
+        // Evidence pagination
+        const paginationContainer = this.element.querySelector('#evidence-pagination-container')
+        if (paginationContainer) {
+            this.attachPaginationListenersRecursive()
+        }
 
         // Report result buttons
         const reportAnotherBtn = this.element.querySelector('#report-another-btn')
@@ -680,37 +695,44 @@ export class InvestigationScreen extends BaseScreen {
     private updateEvidenceDisplay(): void {
         this.evidenceManager.updateEvidenceDisplay(
             () => {
-                const tabsContainer = this.element.querySelector('.evidence-tabs-container')
-                if (tabsContainer) {
-                    tabsContainer.innerHTML = this.evidenceManager.renderEvidenceTabs()
+                const filterChipsContainer = this.element.querySelector('.evidence-filter-chips')
+                if (filterChipsContainer) {
+                    filterChipsContainer.innerHTML = this.evidenceManager.renderEvidenceTabs()
                     this.evidenceManager.attachTabListeners(
-                        (category: string) => {
+                        () => {
                             const evidenceContainer = this.element.querySelector('#evidence-items-container')
                             if (evidenceContainer) {
-                                evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems(category)
-                                this.evidenceManager.setupDragAndDrop((evidenceId: string) => {
-                                    this.evidenceManager.toggleStar(evidenceId)
-                                })
+                                evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                                this.evidenceManager.setupDragAndDrop()
                             }
                         },
                         () => {
-                            this.evidenceManager.setupDragAndDrop((evidenceId: string) => {
-                                this.evidenceManager.toggleStar(evidenceId)
-                            })
+                            this.evidenceManager.setupDragAndDrop()
+                        },
+                        () => {
+                            const paginationContainer = this.element.querySelector('#evidence-pagination-container')
+                            if (paginationContainer) {
+                                paginationContainer.innerHTML = this.evidenceManager.renderPagination()
+                                this.attachPaginationListenersRecursive()
+                            }
                         }
                     )
                 }
             },
-            (category: string) => {
+            () => {
                 const evidenceContainer = this.element.querySelector('#evidence-items-container')
                 if (evidenceContainer) {
-                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems(category)
+                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                }
+                const paginationContainer = this.element.querySelector('#evidence-pagination-container')
+                if (paginationContainer) {
+                    paginationContainer.innerHTML = this.evidenceManager.renderPagination()
+                    // Re-attach listeners after updating HTML
+                    this.attachPaginationListenersRecursive()
                 }
             },
             () => {
-                this.evidenceManager.setupDragAndDrop((evidenceId: string) => {
-                    this.evidenceManager.toggleStar(evidenceId)
-                })
+                this.evidenceManager.setupDragAndDrop()
             }
         )
 
@@ -761,6 +783,29 @@ export class InvestigationScreen extends BaseScreen {
 
 
 
+
+    private attachPaginationListenersRecursive(): void {
+        this.evidenceManager.attachPaginationListeners(
+            () => {
+                const evidenceContainer = this.element.querySelector('#evidence-items-container')
+                if (evidenceContainer) {
+                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                    this.evidenceManager.setupDragAndDrop()
+                }
+            },
+            () => {
+                this.evidenceManager.setupDragAndDrop()
+            },
+            () => {
+                const pagContainer = this.element.querySelector('#evidence-pagination-container')
+                if (pagContainer) {
+                    pagContainer.innerHTML = this.evidenceManager.renderPagination()
+                    // Re-attach listeners after updating HTML
+                    this.attachPaginationListenersRecursive()
+                }
+            }
+        )
+    }
 
     private closeEvidenceModal(): void {
         const modal = this.element.querySelector('#evidence-modal')

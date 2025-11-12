@@ -98,6 +98,16 @@ export class InvestigationScreenRPG {
             this.state.choicesContainer.innerHTML = ''
             this.state.choicesContainer.style.display = 'none'
         }
+        
+        // Hide options panel initially
+        const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
+        const investigationWrapper = this.element.querySelector('.investigation-wrapper') as HTMLElement | null
+        if (optionsPanel) {
+            optionsPanel.classList.remove('visible')
+        }
+        if (investigationWrapper) {
+            investigationWrapper.classList.remove('options-visible')
+        }
     }
 
     private startPolicyDisplay(): void {
@@ -194,14 +204,16 @@ export class InvestigationScreenRPG {
                 }
 
                 if (hasChoices) {
-                    this.state.isWaitingForInput = true
-                    currentPart.element.classList.add('waiting-for-input')
-                    this.startDisplayingChoices()
+                    // Automatically show choices without waiting for input (last sentence)
+                    this.state.isWaitingForInput = false
+                    currentPart.element.classList.remove('waiting-for-input')
+                    this.displayAllChoices()
                 } else {
                     this.state.isWaitingForInput = false
                     currentPart.element.classList.remove('waiting-for-input')
                 }
             } else {
+                // For intermediate sentences, wait for user input
                 this.state.isWaitingForInput = true
                 currentPart.element.classList.add('waiting-for-input')
             }
@@ -290,14 +302,16 @@ export class InvestigationScreenRPG {
                 }
 
                 if (hasChoices) {
-                    this.state.isWaitingForInput = true
-                    this.state.factDisplayElement?.classList.add('waiting-for-input')
-                    this.startDisplayingChoices()
+                    // Automatically show choices without waiting for input (last sentence)
+                    this.state.isWaitingForInput = false
+                    this.state.factDisplayElement?.classList.remove('waiting-for-input')
+                    this.displayAllChoices()
                 } else {
                     this.state.isWaitingForInput = false
                     this.state.factDisplayElement?.classList.remove('waiting-for-input')
                 }
             } else {
+                // For intermediate sentences, wait for user input
                 this.state.isWaitingForInput = true
                 this.state.factDisplayElement?.classList.add('waiting-for-input')
             }
@@ -308,6 +322,14 @@ export class InvestigationScreenRPG {
         if (!this.state.choicesContainer) return
         this.state.choicesContainer.style.removeProperty('display')
         this.state.isWaitingForInput = true
+        
+        // Show options panel
+        const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
+        const investigationWrapper = this.element.querySelector('.investigation-wrapper') as HTMLElement | null
+        if (optionsPanel && investigationWrapper) {
+            optionsPanel.classList.add('visible')
+            investigationWrapper.classList.add('options-visible')
+        }
     }
 
     displayAllChoices(): void {
@@ -319,6 +341,17 @@ export class InvestigationScreenRPG {
 
         if (this.state.factDisplayElement) {
             this.state.factDisplayElement.classList.remove('waiting-for-input')
+        }
+
+        // Show options panel with animation
+        const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
+        const investigationWrapper = this.element.querySelector('.investigation-wrapper') as HTMLElement | null
+        if (optionsPanel && investigationWrapper) {
+            // Use requestAnimationFrame to ensure the DOM is ready
+            requestAnimationFrame(() => {
+                optionsPanel.classList.add('visible')
+                investigationWrapper.classList.add('options-visible')
+            })
         }
 
         this.attachChoiceEventListeners()

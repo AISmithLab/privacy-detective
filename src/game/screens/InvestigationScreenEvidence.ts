@@ -2,7 +2,9 @@ import { Evidence } from '../services/InvestigationDataLoader'
 
 export class InvestigationScreenEvidence {
     private evidence: Evidence[] = []
-    private starredEvidenceIds: Set<string> = new Set()
+    private currentPage: number = 0
+    private itemsPerPage: number = 5
+    private selectedCategories: Set<string> = new Set()
 
     constructor(private element: HTMLElement) {}
 
@@ -13,12 +15,16 @@ export class InvestigationScreenEvidence {
     addEvidence(evidence: Evidence): void {
         if (!this.evidence.find(e => e.id === evidence.id)) {
             this.evidence.push(evidence)
+            // Automatically enable the category for new evidence
+            const category = this.getCategory(evidence)
+            this.selectedCategories.add(category)
         }
     }
 
     clearEvidence(): void {
         this.evidence = []
-        this.starredEvidenceIds.clear()
+        this.selectedCategories.clear()
+        this.currentPage = 0
     }
 
     getCategory(e: Evidence): string {
@@ -34,62 +40,107 @@ export class InvestigationScreenEvidence {
     }
 
     renderEvidenceTabs(): string {
-        const tabs = [{ id: 'all', label: 'All', count: this.evidence.length }]
-
-        if (this.evidence.length > 0) {
-            const categories = new Set<string>()
-            this.evidence.forEach(e => {
-                categories.add(this.getCategory(e))
-            })
-            const sortedCategories = Array.from(categories).sort()
-
-            tabs.push(...sortedCategories.map(cat => ({
-                id: cat.toLowerCase().replace(/\s+/g, '-').replace(/\//g, '-'),
-                label: cat,
-                count: this.evidence.filter(e => this.getCategory(e) === cat).length
-            })))
+        if (this.evidence.length === 0) {
+            return ''
         }
 
-        return `
-            <div class="evidence-tabs">
-                ${tabs.map((tab, index) => `
-                    <button class="evidence-tab ${index === 0 ? 'active' : ''}" 
-                            data-tab="${tab.id}" 
-                            data-category="${tab.id === 'all' ? 'all' : tab.label}">
-                        ${tab.label}
-                        <span class="evidence-tab-count">${tab.count}</span>
-                    </button>
-                `).join('')}
-            </div>
-        `
+        const categories = new Set<string>()
+        this.evidence.forEach(e => {
+            categories.add(this.getCategory(e))
+        })
+        const sortedCategories = Array.from(categories).sort()
+
+        // If no categories are selected, select all by default
+        if (this.selectedCategories.size === 0) {
+            sortedCategories.forEach(cat => this.selectedCategories.add(cat))
+        }
+
+        return sortedCategories.map(cat => {
+            const isActive = this.selectedCategories.has(cat)
+            return `
+                <button class="evidence-filter-chip ${isActive ? 'active' : ''}" 
+                        data-category="${cat}">
+                    ${cat}
+                    <span class="evidence-filter-chip-count">${this.evidence.filter(e => this.getCategory(e) === cat).length}</span>
+                </button>
+            `
+        }).join('')
     }
 
-    renderEvidenceChestItems(category: string = 'all'): string {
+    renderEvidenceChestItems(): string {
         if (this.evidence.length === 0) {
             return `<div class="no-evidence-in-chest">Investigate the case to collect evidence.</div>`
         }
 
-        const filteredEvidence = category === 'all'
+        // Filter evidence by selected categories (OR logic - show if matches any selected category)
+        const filteredEvidence = this.selectedCategories.size === 0
             ? this.evidence
-            : this.evidence.filter(e => this.getCategory(e) === category)
+            : this.evidence.filter(e => this.selectedCategories.has(this.getCategory(e)))
 
         if (filteredEvidence.length === 0) {
-            return `<div class="no-evidence-in-chest">No evidence in this category.</div>`
+            return `<div class="no-evidence-in-chest">No evidence matches the selected categories.</div>`
         }
 
-        return filteredEvidence.map((evidence) => `
+        // Reset to first page if current page is out of bounds
+        const totalPages = Math.ceil(filteredEvidence.length / this.itemsPerPage)
+        if (this.currentPage >= totalPages) {
+            this.currentPage = 0
+        }
+
+        // Get items for current page
+        const startIndex = this.currentPage * this.itemsPerPage
+        const endIndex = startIndex + this.itemsPerPage
+        const pageItems = filteredEvidence.slice(startIndex, endIndex)
+
+        return pageItems.map((evidence) => `
             <div class="evidence-chip" draggable="true" data-evidence-id="${evidence.id}">
                 <div class="evidence-chip-header">
                     <div class="evidence-chip-title">${evidence.title}</div>
-                    <button class="evidence-star-btn ${this.starredEvidenceIds.has(evidence.id) ? 'starred' : ''}" 
-                            data-evidence-id="${evidence.id}" 
-                            aria-label="${this.starredEvidenceIds.has(evidence.id) ? 'Unstar' : 'Star'}">
-                        <span class="star-icon">${this.starredEvidenceIds.has(evidence.id) ? '★' : '☆'}</span>
-                    </button>
                 </div>
                 <div class="evidence-chip-badge">${this.getCategory(evidence)}</div>
             </div>
         `).join('')
+    }
+
+    renderPagination(): string {
+        // Filter evidence by selected categories
+        const filteredEvidence = this.selectedCategories.size === 0
+            ? this.evidence
+            : this.evidence.filter(e => this.selectedCategories.has(this.getCategory(e)))
+
+        if (filteredEvidence.length <= this.itemsPerPage) {
+            return ''
+        }
+
+        const totalPages = Math.ceil(filteredEvidence.length / this.itemsPerPage)
+        const currentPage = this.currentPage + 1
+
+        return `
+            <div class="evidence-pagination">
+                <button class="evidence-pagination-btn" id="evidence-prev-btn" ${this.currentPage === 0 ? 'disabled' : ''} aria-label="Previous page">
+                    <span>‹</span>
+                </button>
+                <span class="evidence-pagination-info">${currentPage} / ${totalPages}</span>
+                <button class="evidence-pagination-btn" id="evidence-next-btn" ${this.currentPage >= totalPages - 1 ? 'disabled' : ''} aria-label="Next page">
+                    <span>›</span>
+                </button>
+            </div>
+        `
+    }
+
+    getCurrentPage(): number {
+        return this.currentPage
+    }
+
+    setCurrentPage(page: number): void {
+        this.currentPage = page
+    }
+
+    getTotalPages(): number {
+        const filteredEvidence = this.selectedCategories.size === 0
+            ? this.evidence
+            : this.evidence.filter(e => this.selectedCategories.has(this.getCategory(e)))
+        return Math.ceil(filteredEvidence.length / this.itemsPerPage)
     }
 
     renderEvidenceModal(): string {
@@ -112,21 +163,9 @@ export class InvestigationScreenEvidence {
         `).join('')
     }
 
-    toggleStar(evidenceId: string): void {
-        if (this.starredEvidenceIds.has(evidenceId)) {
-            this.starredEvidenceIds.delete(evidenceId)
-        } else {
-            this.starredEvidenceIds.add(evidenceId)
-        }
-    }
-
-    isStarred(evidenceId: string): boolean {
-        return this.starredEvidenceIds.has(evidenceId)
-    }
-
     updateEvidenceDisplay(
         onUpdateTabs: () => void,
-        onUpdateItems: (category: string) => void,
+        onUpdateItems: () => void,
         onSetupDragAndDrop: () => void
     ): void {
         const evidenceCountBadge = this.element.querySelector('#evidence-count-badge')
@@ -135,14 +174,12 @@ export class InvestigationScreenEvidence {
         }
 
         const evidenceContainer = this.element.querySelector('#evidence-items-container')
-        const tabsContainer = this.element.querySelector('.evidence-tabs-container')
+        const filterChipsContainer = this.element.querySelector('.evidence-filter-chips')
         if (evidenceContainer) {
-            const activeTab = this.element.querySelector('.evidence-tab.active') as HTMLElement | null
-            const activeCategory = activeTab?.getAttribute('data-category') || 'all'
-            onUpdateItems(activeCategory)
+            onUpdateItems()
             onSetupDragAndDrop()
         }
-        if (tabsContainer) {
+        if (filterChipsContainer) {
             onUpdateTabs()
         }
     }
@@ -175,9 +212,7 @@ export class InvestigationScreenEvidence {
         })
     }
 
-    setupDragAndDrop(
-        onToggleStar: (evidenceId: string) => void
-    ): void {
+    setupDragAndDrop(): void {
         const evidenceChips = this.element.querySelectorAll('.evidence-chip[draggable="true"]')
         evidenceChips.forEach((chip) => {
             chip.addEventListener('dragstart', (e) => {
@@ -194,44 +229,89 @@ export class InvestigationScreenEvidence {
                 chip.classList.remove('dragging')
             })
         })
+    }
 
-        const starButtons = this.element.querySelectorAll('.evidence-star-btn')
-        starButtons.forEach(btn => {
-            const newBtn = btn.cloneNode(true) as HTMLElement
-            btn.parentNode?.replaceChild(newBtn, btn)
+    attachTabListeners(
+        onUpdateItems: () => void,
+        onSetupDragAndDrop: () => void,
+        onUpdatePagination: () => void
+    ): void {
+        const chips = this.element.querySelectorAll('.evidence-filter-chip')
+        chips.forEach(chip => {
+            chip.addEventListener('click', (e) => {
+                const target = e.currentTarget as HTMLElement
+                const category = target.getAttribute('data-category')
+                
+                if (!category) return
 
-            newBtn.addEventListener('click', (e) => {
-                e.stopPropagation()
-                e.preventDefault()
-                const button = e.currentTarget as HTMLElement
-                const evidenceId = button.getAttribute('data-evidence-id')
-                if (evidenceId) {
-                    onToggleStar(evidenceId)
+                // Toggle category selection
+                if (this.selectedCategories.has(category)) {
+                    this.selectedCategories.delete(category)
+                    target.classList.remove('active')
+                } else {
+                    this.selectedCategories.add(category)
+                    target.classList.add('active')
+                }
+
+                // If no categories are selected, select all
+                if (this.selectedCategories.size === 0) {
+                    chips.forEach(c => {
+                        const cat = c.getAttribute('data-category')
+                        if (cat) {
+                            this.selectedCategories.add(cat)
+                            c.classList.add('active')
+                        }
+                    })
+                }
+
+                // Reset to first page when changing filters
+                this.currentPage = 0
+
+                const evidenceContainer = this.element.querySelector('#evidence-items-container')
+                if (evidenceContainer) {
+                    onUpdateItems()
+                    onUpdatePagination()
+                    onSetupDragAndDrop()
                 }
             })
         })
     }
 
-    attachTabListeners(
-        onUpdateItems: (category: string) => void,
-        onSetupDragAndDrop: () => void
+    attachPaginationListeners(
+        onUpdateItems: () => void,
+        onSetupDragAndDrop: () => void,
+        onUpdatePagination: () => void
     ): void {
-        const tabs = this.element.querySelectorAll('.evidence-tab')
-        tabs.forEach(tab => {
-            tab.addEventListener('click', (e) => {
-                const target = e.currentTarget as HTMLElement
-                const category = target.getAttribute('data-category') || 'all'
+        const prevBtn = this.element.querySelector('#evidence-prev-btn')
+        const nextBtn = this.element.querySelector('#evidence-next-btn')
 
-                tabs.forEach(t => t.classList.remove('active'))
-                target.classList.add('active')
-
-                const evidenceContainer = this.element.querySelector('#evidence-items-container')
-                if (evidenceContainer) {
-                    onUpdateItems(category)
+        // Clone and replace to avoid duplicate listeners
+        if (prevBtn) {
+            const newPrevBtn = prevBtn.cloneNode(true) as HTMLElement
+            prevBtn.parentNode?.replaceChild(newPrevBtn, prevBtn)
+            newPrevBtn.addEventListener('click', () => {
+                if (this.currentPage > 0) {
+                    this.currentPage--
+                    onUpdateItems()
+                    onUpdatePagination()
                     onSetupDragAndDrop()
                 }
             })
-        })
+        }
+
+        if (nextBtn) {
+            const newNextBtn = nextBtn.cloneNode(true) as HTMLElement
+            nextBtn.parentNode?.replaceChild(newNextBtn, nextBtn)
+            newNextBtn.addEventListener('click', () => {
+                const totalPages = this.getTotalPages()
+                if (this.currentPage < totalPages - 1) {
+                    this.currentPage++
+                    onUpdateItems()
+                    onUpdatePagination()
+                    onSetupDragAndDrop()
+                }
+            })
+        }
     }
 }
 
