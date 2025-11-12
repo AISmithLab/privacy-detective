@@ -19,7 +19,7 @@ npm run preview
 
 # Run tests
 npm test
-
+```
 
 ## Development
 
