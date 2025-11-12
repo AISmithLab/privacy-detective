@@ -38,8 +38,8 @@ export class InvestigationScreen extends BaseScreen {
         this.evidenceManager = new InvestigationScreenEvidence(this.element)
         this.reportingManager = new InvestigationScreenReporting(
             this.element,
-            this.caseData,
             () => this.evidenceManager.getEvidence(),
+            () => this.dataLoader.getViolationsForCase(this.caseId),
             (e: Evidence) => this.evidenceManager.getCategory(e),
             this.escapeHtmlAttribute.bind(this),
             () => this.render(),
@@ -92,8 +92,9 @@ export class InvestigationScreen extends BaseScreen {
         this.visitedNodeIds.add(this.currentNodeId)
 
         const reportingState = this.reportingManager.getState()
-        const totalViolations = (this.caseData?.violations || []).reduce((sum, v) => {
-            const fieldSets = (v as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+        const violations = this.dataLoader.getViolationsForCase(this.caseId)
+        const totalViolations = violations.reduce((sum, v) => {
+            const fieldSets = v.acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
             const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
             return sum + setsCount
         }, 0)

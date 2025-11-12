@@ -16,11 +16,14 @@ npm run build
 
 # Preview production build
 npm run preview
-```
+
+# Run tests
+npm test
+
 
 ## Development
 
-### Modern Development Stack
+### Development Stack
 
 - **Vite** - Fast build tool and dev server
 - **TypeScript** - Type-safe JavaScript

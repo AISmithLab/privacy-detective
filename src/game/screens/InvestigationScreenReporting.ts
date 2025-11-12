@@ -1,4 +1,4 @@
-import { CaseData, Evidence } from '../services/InvestigationDataLoader'
+import { Evidence, ViolationType, InvestigationDataLoader } from '../services/InvestigationDataLoader'
 
 export interface ReportingState {
     isReportingMode: boolean
@@ -14,6 +14,20 @@ export interface ReportingState {
     foundViolations: Set<string>
     foundViolationInstances: Set<string>
 }
+
+type ViolationInstance = {
+    violationId: string
+    evidenceArray: string[]
+    violationIndex?: number
+    feedback?: string
+    fieldDescription?: string
+}
+
+type ReportOutcome =
+    | { type: 'correct'; violation: ViolationInstance }
+    | { type: 'near_match'; violation: ViolationInstance; wrongFieldIndex: number }
+    | { type: 'reasoning_misalignment'; violation: ViolationInstance }
+    | { type: 'no_match'; suggestion: ViolationInstance }
 
 export class InvestigationScreenReporting {
     private state: ReportingState = {
@@ -31,16 +45,20 @@ export class InvestigationScreenReporting {
         foundViolationInstances: new Set()
     }
 
+    private dataLoader: InvestigationDataLoader
+
     constructor(
         private element: HTMLElement,
-        private caseData: CaseData | null,
         private getEvidence: () => Evidence[],
+        private getViolations: () => ViolationType[],
         private getCategory: (e: Evidence) => string,
         private escapeHtmlAttribute: (text: string) => string,
         private onRender: () => void,
         private onAttachEventListeners: () => void,
         private onUpdateReportStep2: () => void
-    ) { }
+    ) {
+        this.dataLoader = InvestigationDataLoader.getInstance()
+    }
 
     getState(): ReportingState {
         return this.state
@@ -85,7 +103,7 @@ export class InvestigationScreenReporting {
             return
         }
 
-        const violations = this.caseData?.violations || []
+        const violations = this.getViolations()
         if (violations.length === 0) {
             alert('No violation types configured for this case yet.')
             return
@@ -124,7 +142,7 @@ export class InvestigationScreenReporting {
     }
 
     renderReportModalBody(): string {
-        const violations = this.caseData?.violations || []
+        const violations = this.getViolations()
         if (this.state.reportingStep === 1) {
             return `
                 <div class="report-step">
@@ -141,7 +159,7 @@ export class InvestigationScreenReporting {
             `
         }
 
-        const pickedViolation = (this.caseData?.violations || []).find(v => v.id === this.state.selectedViolationId || '')
+        const pickedViolation = this.getViolations().find(v => v.id === this.state.selectedViolationId || '')
         const pickedTitle = pickedViolation ? pickedViolation.title : 'this violation'
         const evidence = this.getEvidence()
 
@@ -228,7 +246,7 @@ export class InvestigationScreenReporting {
         } else {
             emoji = '❌'
             title = 'Incorrect'
-            feedback = 'Your report didn\'t match the required evidence pattern. Review the evidence and try again.'
+            feedback = this.state.matchedFeedback || 'Your report didn\'t match the required evidence pattern. Review the evidence and try again.'
         }
 
         return `
@@ -289,80 +307,290 @@ export class InvestigationScreenReporting {
         this.state.selectedEvidenceByField = new Map()
     }
 
+    private normalizeKey(s: string): string {
+        return s.trim().toLowerCase().replace(/\s+/g, '_')
+    }
+
+    private buildAcceptableViolationSet(): ViolationInstance[] {
+        const violations = this.getViolations()
+        const acceptableViolations: ViolationInstance[] = []
+
+        violations.forEach(violation => {
+            if (!violation.fields || violation.fields.length === 0) return
+            if (!violation.acceptableFieldEvidenceSets) return
+
+            const normalizeKey = this.normalizeKey
+            const fields = violation.fields
+
+            violation.acceptableFieldEvidenceSets.forEach((setObj, index) => {
+                const evidenceArray: string[] = []
+                fields.forEach((field) => {
+                    const fieldKey = normalizeKey(field.label)
+                    const evidenceId = setObj[fieldKey]
+                    if (evidenceId) {
+                        evidenceArray.push(evidenceId)
+                    }
+                })
+
+                if (evidenceArray.length === fields.length) {
+                    acceptableViolations.push({
+                        violationId: violation.id,
+                        evidenceArray,
+                        violationIndex: index,
+                        feedback: (setObj as any).correctReportFeedback || (setObj as any).feedback,
+                        fieldDescription: (setObj as any).fieldDescription
+                    })
+                }
+            })
+        })
+
+        return acceptableViolations
+    }
+
+    private buildIdentifiedViolationSet(): Set<string> {
+        const identified = new Set<string>()
+
+        this.state.foundViolationInstances.forEach(instanceKey => {
+            const [violationId, indexStr] = instanceKey.split(':')
+            const index = parseInt(indexStr, 10)
+
+            const violation = this.getViolations().find(v => v.id === violationId)
+            if (!violation || !violation.fields || !violation.acceptableFieldEvidenceSets) return
+
+            const setObj = violation.acceptableFieldEvidenceSets[index]
+            if (!setObj) return
+
+            const normalizeKey = this.normalizeKey
+            const evidenceArray: string[] = []
+            violation.fields.forEach((field) => {
+                const fieldKey = normalizeKey(field.label)
+                const evidenceId = setObj[fieldKey]
+                if (evidenceId) {
+                    evidenceArray.push(evidenceId)
+                }
+            })
+
+            if (evidenceArray.length === violation.fields.length) {
+                const key = this.violationInstanceKey(violationId, evidenceArray)
+                identified.add(key)
+            }
+        })
+
+        return identified
+    }
+
+    private violationInstanceKey(violationId: string, evidenceArray: string[]): string {
+        return `${violationId}:${evidenceArray.join(',')}`
+    }
+
+    private violationsEqual(v1: ViolationInstance, v2: ViolationInstance): boolean {
+        if (v1.violationId !== v2.violationId) return false
+        if (v1.evidenceArray.length !== v2.evidenceArray.length) return false
+        return v1.evidenceArray.every((id, idx) => id === v2.evidenceArray[idx])
+    }
+
+    private countOrderedDifferences(arr1: string[], arr2: string[]): number {
+        if (arr1.length !== arr2.length) return Math.max(arr1.length, arr2.length)
+        let differences = 0
+        for (let i = 0; i < arr1.length; i++) {
+            if (arr1[i] !== arr2[i]) differences++
+        }
+        return differences
+    }
+
+    private evidenceSetsEqual(arr1: string[], arr2: string[]): boolean {
+        if (arr1.length !== arr2.length) return false
+        const set1 = new Set(arr1)
+        const set2 = new Set(arr2)
+        if (set1.size !== set2.size) return false
+        return Array.from(set1).every(id => set2.has(id))
+    }
+
+    private evaluateSubmission(
+        submitted: ViolationInstance,
+        unfoundViolations: ViolationInstance[]
+    ): ReportOutcome {
+        // Category 1: Correct
+        for (const unfound of unfoundViolations) {
+            if (this.violationsEqual(submitted, unfound)) {
+                return { type: 'correct', violation: unfound }
+            }
+        }
+
+        // Category 2: Near match
+        for (const unfound of unfoundViolations) {
+            if (submitted.violationId === unfound.violationId) {
+                const differences = this.countOrderedDifferences(submitted.evidenceArray, unfound.evidenceArray)
+                if (differences === 1) {
+                    let wrongFieldIndex = -1
+                    for (let i = 0; i < submitted.evidenceArray.length; i++) {
+                        if (submitted.evidenceArray[i] !== unfound.evidenceArray[i]) {
+                            wrongFieldIndex = i
+                            break
+                        }
+                    }
+                    if (wrongFieldIndex >= 0) {
+                        return { type: 'near_match', violation: unfound, wrongFieldIndex }
+                    }
+                }
+            }
+        }
+
+        // Category 3: Reasoning misalignment
+        for (const unfound of unfoundViolations) {
+            if (this.evidenceSetsEqual(submitted.evidenceArray, unfound.evidenceArray)) {
+                return { type: 'reasoning_misalignment', violation: unfound }
+            }
+        }
+
+        // Category 4: No match
+        if (unfoundViolations.length > 0) {
+            const randomIndex = Math.floor(Math.random() * unfoundViolations.length)
+            return { type: 'no_match', suggestion: unfoundViolations[randomIndex] }
+        }
+
+        const fallback: ViolationInstance = {
+            violationId: '',
+            evidenceArray: []
+        }
+        return { type: 'no_match', suggestion: fallback }
+    }
+
+    private generateFeedbackForOutcome(
+        outcome: ReportOutcome,
+        submittedViolation: ViolationType
+    ): string {
+        const feedbackTemplates = this.dataLoader.getFeedbackTemplates()
+        if (!feedbackTemplates) {
+            return 'Your report didn\'t match the required evidence pattern. Review the evidence and try again.'
+        }
+
+        if (outcome.type === 'correct') {
+            return outcome.violation.feedback || 'Your report is correct.'
+        }
+
+        if (outcome.type === 'near_match') {
+            const violationTemplates = feedbackTemplates[submittedViolation.id] as any
+            const violationDefinition = this.dataLoader.getViolationDefinition(submittedViolation.id)
+            const violationTitle = violationDefinition?.title || 'this violation'
+            const fieldDescription = outcome.violation.fieldDescription || 'this practice'
+
+            if (violationTemplates?.near_match?.message) {
+                return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. ${violationTemplates.near_match.message.replace(/{fieldDescription}/g, fieldDescription)}`
+            }
+
+            return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. Review what the company promised about ${fieldDescription} in their privacy policy or permission requests, and compare it with what actually happened with user data transmitted to third parties.`
+        }
+
+        if (outcome.type === 'reasoning_misalignment') {
+            return 'You\'ve got the pieces. You\'ve collected the right clues, but some roles don\'t fit. Rethink about how the evidences connect to each other.'
+        }
+
+        if (outcome.type === 'no_match') {
+            if (outcome.suggestion.violationId) {
+                const suggestedViolationDef = this.dataLoader.getViolationDefinition(outcome.suggestion.violationId)
+                const violationTemplates = feedbackTemplates[outcome.suggestion.violationId] as any
+
+                if (suggestedViolationDef?.fields && suggestedViolationDef.fields.length > 0 && violationTemplates?.no_match) {
+                    const firstField = suggestedViolationDef.fields[0]
+                    const fieldLabel = firstField.label.toLowerCase()
+                    const template = violationTemplates.no_match
+
+                    if (template?.messageTemplate) {
+                        return template.messageTemplate.replace(/{field}/g, fieldLabel)
+                    }
+                }
+            }
+
+            const violationTemplates = feedbackTemplates[submittedViolation.id] as any
+            if (violationTemplates?.no_match) {
+                const template = violationTemplates.no_match
+                if (template?.messageTemplate) {
+                    return template.messageTemplate.replace(/{field}/g, 'this area')
+                }
+                if (template?.message) {
+                    return template.message
+                }
+            }
+        }
+
+        return 'Your report didn\'t match the required evidence pattern. Review the evidence and try again.'
+    }
+
     submitReport(): { success: boolean; matchedIndex: number | null } {
         if (!this.state.selectedViolationId) {
             return { success: false, matchedIndex: null }
         }
 
-        const violation = (this.caseData?.violations || []).find(v => v.id === this.state.selectedViolationId)
+        const violation = this.getViolations().find(v => v.id === this.state.selectedViolationId)
         if (!violation) {
             return { success: false, matchedIndex: null }
         }
 
-        if (violation.fields && violation.fields.length > 0) {
-            const allFieldsFilled = violation.fields.every((_, index) => {
-                return this.state.selectedEvidenceByField.has(index)
-            })
+        if (!violation.fields || violation.fields.length === 0) {
+            alert('This violation type is not properly configured.')
+            return { success: false, matchedIndex: null }
+        }
 
-            if (!allFieldsFilled) {
-                alert(`Please provide evidence for all required fields: ${violation.fields.map(f => f.label).join(', ')}`)
-                return { success: false, matchedIndex: null }
-            }
+        const allFieldsFilled = violation.fields.every((_, index) => {
+            return this.state.selectedEvidenceByField.has(index)
+        })
 
-            const acceptableFieldSets = (violation as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
-            if (!acceptableFieldSets || acceptableFieldSets.length === 0) {
-                alert('No acceptable evidence sets configured for this violation.')
-                return { success: false, matchedIndex: null }
-            }
+        if (!allFieldsFilled) {
+            alert(`Please provide evidence for all required fields: ${violation.fields.map(f => f.label).join(', ')}`)
+            return { success: false, matchedIndex: null }
+        }
 
-            const normalizeKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, '_')
-            const selectedByKey: Record<string, string> = {}
-            const requiredKeys = new Set<string>()
-            violation.fields.forEach((f, idx) => {
-                const key = normalizeKey(f.label)
-                requiredKeys.add(key)
-                const val = this.state.selectedEvidenceByField.get(idx)
-                if (val) selectedByKey[key] = val
-            })
-
-            let matchedIndex: number | null = null
-            acceptableFieldSets.forEach((setObj, idx) => {
-                if (matchedIndex !== null) return
-                const evidenceEntries = Object.entries(setObj).filter(([k]) => normalizeKey(k) !== 'feedback')
-                const acceptableKeys = new Set(evidenceEntries.map(([k]) => normalizeKey(k)))
-                const hasAllFields = Array.from(requiredKeys).every(key => acceptableKeys.has(key))
-                if (!hasAllFields) return
-
-                const ok = evidenceEntries.every(([k, v]) => {
-                    const key = normalizeKey(k)
-                    return selectedByKey[key] === v
-                })
-                if (ok) matchedIndex = idx
-            })
-
-            this.state.reportAttempts += 1
-
-            if (matchedIndex !== null) {
-                const instanceKey = `${violation.id}:${matchedIndex}`
-                if (this.state.foundViolationInstances.has(instanceKey)) {
-                    this.state.isDuplicateSubmission = true
-                    this.state.matchedFeedback = null
-                } else {
-                    this.state.isDuplicateSubmission = false
-                    this.state.foundViolations.add(violation.id)
-                    this.state.foundViolationInstances.add(instanceKey)
-                    const matchedSet = acceptableFieldSets[matchedIndex]
-                    const setFeedback = (matchedSet as any)?.feedback as string | undefined
-                    this.state.matchedFeedback = setFeedback || null
-                }
-                return { success: true, matchedIndex }
-            } else {
-                this.state.matchedFeedback = null
-                return { success: false, matchedIndex: null }
+        const submittedEvidenceArray: string[] = []
+        for (let i = 0; i < violation.fields.length; i++) {
+            const evidenceId = this.state.selectedEvidenceByField.get(i)
+            if (evidenceId) {
+                submittedEvidenceArray.push(evidenceId)
             }
         }
 
-        alert('This violation type is not properly configured.')
+        if (submittedEvidenceArray.length !== violation.fields.length) {
+            return { success: false, matchedIndex: null }
+        }
+
+        const submittedViolation: ViolationInstance = {
+            violationId: violation.id,
+            evidenceArray: submittedEvidenceArray
+        }
+
+        const acceptableViolations = this.buildAcceptableViolationSet()
+        const identifiedKeys = this.buildIdentifiedViolationSet()
+
+        const submittedKey = this.violationInstanceKey(submittedViolation.violationId, submittedViolation.evidenceArray)
+        if (identifiedKeys.has(submittedKey)) {
+            this.state.reportAttempts += 1
+            this.state.isDuplicateSubmission = true
+            this.state.matchedFeedback = null
+            return { success: false, matchedIndex: null }
+        }
+
+        const unfoundViolations = acceptableViolations.filter(v => {
+            const key = this.violationInstanceKey(v.violationId, v.evidenceArray)
+            return !identifiedKeys.has(key)
+        })
+
+        const outcome = this.evaluateSubmission(submittedViolation, unfoundViolations)
+
+        this.state.reportAttempts += 1
+
+        if (outcome.type === 'correct') {
+            const matchedViolation = outcome.violation
+            const instanceKey = `${matchedViolation.violationId}:${matchedViolation.violationIndex}`
+
+            this.state.isDuplicateSubmission = false
+            this.state.foundViolations.add(matchedViolation.violationId)
+            this.state.foundViolationInstances.add(instanceKey)
+            this.state.matchedFeedback = this.generateFeedbackForOutcome(outcome, violation)
+            return { success: true, matchedIndex: matchedViolation.violationIndex !== undefined ? matchedViolation.violationIndex : null }
+        }
+
+        this.state.isDuplicateSubmission = false
+        this.state.matchedFeedback = this.generateFeedbackForOutcome(outcome, violation)
         return { success: false, matchedIndex: null }
     }
 
@@ -373,8 +601,8 @@ export class InvestigationScreenReporting {
     }
 
     maybeShowCongratulations(): void {
-        const total = (this.caseData?.violations || []).reduce((sum, v) => {
-            const fieldSets = (v as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+        const total = this.getViolations().reduce((sum, v) => {
+            const fieldSets = v.acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
             const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
             return sum + setsCount
         }, 0)
@@ -396,8 +624,8 @@ export class InvestigationScreenReporting {
     }
 
     updateViolationCounter(): void {
-        const total = (this.caseData?.violations || []).reduce((sum, v) => {
-            const fieldSets = (v as any).acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+        const total = this.getViolations().reduce((sum, v) => {
+            const fieldSets = v.acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
             const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
             return sum + setsCount
         }, 0)
@@ -674,4 +902,5 @@ export class InvestigationScreenReporting {
         })
     }
 }
+
 

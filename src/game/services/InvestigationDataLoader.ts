@@ -45,6 +45,11 @@ export interface ViolationType {
     requiredEvidenceIds?: string[]
 }
 
+export interface CaseViolation {
+    violationId: string
+    acceptableFieldEvidenceSets?: Array<Record<string, string>>
+}
+
 export interface CaseData {
     id: string
     title: string
@@ -52,10 +57,42 @@ export interface CaseData {
     startNode: string
     nodes: Record<string, InvestigationNode>
     evidence: Record<string, Evidence>
-    violations?: ViolationType[]
+    violations?: CaseViolation[]
+}
+
+export interface ViolationDefinition {
+    id: string
+    title: string
+    description: string
+    fields?: ViolationField[]
+    category3aGuidance?: string
+}
+
+export interface ViolationFeedbackTemplate {
+    category1_oneFieldWrong?: {
+        [fieldKey: string]: {
+            message: string
+        }
+    }
+    category2_multipleFieldsWrong?: {
+        message: string
+    }
+    category3a_evidencePointsToDifferentViolation?: {
+        messageTemplate: string
+    }
+}
+
+export interface FeedbackTemplates {
+    [violationId: string]: ViolationFeedbackTemplate | {
+        [violationId: string]: {
+            message: string
+        }
+    }
 }
 
 export interface InvestigationData {
+    violationDefinitions?: Record<string, ViolationDefinition>
+    feedbackTemplates?: FeedbackTemplates
     cases: Record<string, CaseData>
 }
 
@@ -98,5 +135,37 @@ export class InvestigationDataLoader {
         const caseData = this.getCase(caseId)
         if (!caseData) return null
         return this.getNode(caseId, caseData.startNode)
+    }
+
+    public getViolationsForCase(caseId: string): ViolationType[] {
+        const caseData = this.getCase(caseId)
+        if (!caseData || !caseData.violations) return []
+
+        const violationDefinitions = this.data.violationDefinitions || {}
+
+        return caseData.violations.map(caseViolation => {
+            const definition = violationDefinitions[caseViolation.violationId]
+            if (!definition) {
+                console.warn(`Violation definition not found for: ${caseViolation.violationId}`)
+                return null
+            }
+
+            return {
+                id: definition.id,
+                title: definition.title,
+                description: definition.description,
+                fields: definition.fields,
+                acceptableFieldEvidenceSets: caseViolation.acceptableFieldEvidenceSets || []
+            } as ViolationType
+        }).filter((v): v is ViolationType => v !== null)
+    }
+
+    public getViolationDefinition(violationId: string): ViolationDefinition | null {
+        const violationDefinitions = this.data.violationDefinitions || {}
+        return violationDefinitions[violationId] || null
+    }
+
+    public getFeedbackTemplates(): FeedbackTemplates | null {
+        return this.data.feedbackTemplates || null
     }
 }
