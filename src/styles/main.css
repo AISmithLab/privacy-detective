@@ -1016,14 +1016,22 @@ body::before {
     position: relative;
 }
 
+/* Hide arrow for explored options */
+.investigation-option.explored::after {
+    display: none;
+}
+
 .investigation-option .option-text {
     flex: 1;
 }
 
 .investigation-option .option-explored-indicator {
-    margin-left: 10px;
-    color: #ffffff;
+    position: absolute;
+    right: 16px;
+    font-size: 18px;
+    color: #6b9b8a;
     font-weight: 700;
+    opacity: 0.6;
 }
 
 .investigation-option:hover {
@@ -1039,6 +1047,11 @@ body::before {
 .investigation-option:hover::after {
     opacity: 1;
     transform: translateX(2px);
+}
+
+.investigation-option.explored:hover .option-explored-indicator {
+    opacity: 1;
+    transform: scale(1.1);
 }
 
 .investigation-option:active {
@@ -1059,8 +1072,7 @@ body::before {
 }
 
 .investigation-option-back::after {
-    content: '←';
-    opacity: 0.8;
+    display: none;
 }
 
 .report-harm-btn {
