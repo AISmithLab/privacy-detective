@@ -76,33 +76,6 @@ export class InvestigationScreenReporting {
     }
 
     handleReportViolation(): void {
-        const evidence = this.getEvidence()
-        if (evidence.length === 0) {
-            const guidance = document.createElement('div')
-            guidance.className = 'evidence-guidance-message'
-            guidance.innerHTML = `
-                <div class="guidance-content">
-                    <div class="guidance-icon">ℹ️</div>
-                    <div class="guidance-text">
-                        <strong>No evidence collected yet</strong>
-                        <p>Explore the investigation options above to gather evidence (privacy policy excerpts, logs, SDK behaviors, etc.) before reporting a violation.</p>
-                    </div>
-                    <button class="guidance-close">×</button>
-                </div>
-            `
-            this.element.appendChild(guidance)
-
-            setTimeout(() => {
-                guidance.remove()
-            }, 5000)
-
-            guidance.querySelector('.guidance-close')?.addEventListener('click', () => {
-                guidance.remove()
-            })
-
-            return
-        }
-
         const violations = this.getViolations()
         if (violations.length === 0) {
             alert('No violation types configured for this case yet.')
