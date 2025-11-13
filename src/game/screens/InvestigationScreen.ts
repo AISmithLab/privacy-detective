@@ -66,11 +66,19 @@ export class InvestigationScreen extends BaseScreen {
                     this.addEvidence(pendingEvidenceId)
                         ; (this.rpgDisplay as any).pendingEvidenceId = undefined
                 }
+                // Mark node as visited only after all facts are fully displayed
+                // This ensures animation plays on first visit
+                this.visitedNodeIds.add(this.currentNodeId)
             },
             () => {
                 // Check if we should show back option
                 const isRoot = this.currentNodeId === (this.caseData?.startNode || 'start')
                 return !isRoot && this.navigationHistory.length > 0
+            },
+            () => {
+                // Check if current node was visited before this render
+                // This is set in render() before RPG display starts
+                return (this as any).__currentNodeWasVisited || false
             }
         )
 
@@ -98,8 +106,16 @@ export class InvestigationScreen extends BaseScreen {
         const questionTitle = !isRoot ? (this.nodeTitleById[this.currentNodeId] || '') : ''
         const headerTitle = this.caseData?.title || 'Case'
 
-        // Mark current node as visited
-        this.visitedNodeIds.add(this.currentNodeId)
+        // Check if node was visited before this render (for animation skipping)
+        // This must be checked BEFORE we add it to visitedNodeIds
+        // For root node on first load, visitedNodeIds should be empty, so wasAlreadyVisited will be false
+        const wasAlreadyVisited = this.visitedNodeIds.has(this.currentNodeId)
+
+            // Store this state for RPG display to check (must be set before rpgDisplay.start() is called)
+            ; (this as any).__currentNodeWasVisited = wasAlreadyVisited
+
+        // DO NOT mark node as visited here - it will be marked after all facts are displayed
+        // This ensures the animation plays on first visit
 
         const reportingState = this.reportingManager.getState()
         const violations = this.dataLoader.getViolationsForCase(this.caseId)

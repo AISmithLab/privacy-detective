@@ -26,7 +26,8 @@ export class InvestigationScreenRPG {
         private renderInvestigationOptions: () => string,
         private onSelectOption: (optionId: string) => void,
         private onAllFactsDisplayed?: () => void,
-        private shouldShowBackOption?: () => boolean
+        private shouldShowBackOption?: () => boolean,
+        private isCurrentNodeVisited?: () => boolean
     ) { }
 
     reset(): void {
@@ -99,7 +100,7 @@ export class InvestigationScreenRPG {
             this.state.choicesContainer.innerHTML = ''
             this.state.choicesContainer.style.display = 'none'
         }
-        
+
         // Hide options panel initially
         const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
         const investigationWrapper = this.element.querySelector('.investigation-wrapper') as HTMLElement | null
@@ -113,16 +114,14 @@ export class InvestigationScreenRPG {
 
     private startPolicyDisplay(): void {
         const currentNode = this.getCurrentNode()
-        const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
-        const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
-        
+
         // Initialize choices container for policy nodes
         this.state.choicesContainer = this.element.querySelector('#investigation-options-container') as HTMLElement | null
-        if (this.state.choicesContainer && currentNode.options && currentNode.options.length > 0) {
+        if (this.state.choicesContainer && currentNode && currentNode.options && currentNode.options.length > 0) {
             this.state.choicesContainer.innerHTML = ''
             this.state.choicesContainer.style.display = 'none'
         }
-        
+
         // Hide options panel initially
         const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
         const investigationWrapper = this.element.querySelector('.investigation-wrapper') as HTMLElement | null
@@ -132,7 +131,7 @@ export class InvestigationScreenRPG {
         if (investigationWrapper) {
             investigationWrapper.classList.remove('options-visible')
         }
-        
+
         const policyQuotes = Array.from(this.element.querySelectorAll('.policy-quote[data-full-text]')) as HTMLElement[]
         if (policyQuotes.length === 0) return
 
@@ -216,8 +215,13 @@ export class InvestigationScreenRPG {
         currentPart.element.dataset.animating = 'false'
         currentPart.element.dataset.animated = 'false'
 
-        // Type the current part
-        this.typeText(currentPart.element, this.escapeHtmlAttribute(currentPart.part), 22, () => {
+        const isVisited = this.isCurrentNodeVisited ? this.isCurrentNodeVisited() : false
+        const onComplete = () => {
+            // Ensure choices container is initialized
+            if (!this.state.choicesContainer) {
+                this.state.choicesContainer = this.element.querySelector('#investigation-options-container') as HTMLElement | null
+            }
+
             const currentNode = this.getCurrentNode()
             const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
 
@@ -231,14 +235,18 @@ export class InvestigationScreenRPG {
                     // Automatically show choices without waiting for input (last sentence)
                     this.state.isWaitingForInput = false
                     currentPart.element.classList.remove('waiting-for-input')
-                    this.displayAllChoices()
+                    requestAnimationFrame(() => {
+                        this.displayAllChoices()
+                    })
                 } else {
                     // Check if we should show back option for leaf nodes
                     const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
                     if (showBack) {
                         this.state.isWaitingForInput = false
                         currentPart.element.classList.remove('waiting-for-input')
-                        this.displayAllChoices()
+                        requestAnimationFrame(() => {
+                            this.displayAllChoices()
+                        })
                     } else {
                         this.state.isWaitingForInput = false
                         currentPart.element.classList.remove('waiting-for-input')
@@ -249,7 +257,17 @@ export class InvestigationScreenRPG {
                 this.state.isWaitingForInput = true
                 currentPart.element.classList.add('waiting-for-input')
             }
-        })
+        }
+
+        // Display text immediately if node is visited, otherwise animate
+        if (isVisited) {
+            this.displayTextImmediately(currentPart.element, this.escapeHtmlAttribute(currentPart.part))
+            requestAnimationFrame(() => {
+                onComplete()
+            })
+        } else {
+            this.typeText(currentPart.element, this.escapeHtmlAttribute(currentPart.part), 22, onComplete)
+        }
     }
 
     advanceToNextPart(): void {
@@ -303,6 +321,22 @@ export class InvestigationScreenRPG {
         }
     }
 
+    private displayTextImmediately(element: HTMLElement, text: string): void {
+        const decodedText = this.decodeHtml(text)
+        // Escape HTML and convert newlines to breaks
+        const escapedText = decodedText
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\n/g, '<br>')
+        element.innerHTML = escapedText
+        element.dataset.animating = 'false'
+        element.dataset.animated = 'true'
+        // Keep typewriter font but remove cursor
+        element.classList.add('typewriter-font')
+        element.classList.remove('typewriter-cursor')
+    }
+
     private displayNextFactPart(): void {
         if (!this.state.factDisplayElement || this.state.currentFactPartIndex >= this.state.factParts.length) {
             const currentNode = this.getCurrentNode()
@@ -327,7 +361,13 @@ export class InvestigationScreenRPG {
         this.state.factDisplayElement.dataset.animating = 'false'
         this.state.factDisplayElement.dataset.animated = 'false'
 
-        this.typeText(this.state.factDisplayElement, this.escapeHtmlAttribute(part), 22, () => {
+        const isVisited = this.isCurrentNodeVisited ? this.isCurrentNodeVisited() : false
+        const onComplete = () => {
+            // Ensure choices container is initialized
+            if (!this.state.choicesContainer) {
+                this.state.choicesContainer = this.element.querySelector('#investigation-options-container') as HTMLElement | null
+            }
+
             const currentNode = this.getCurrentNode()
             const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
             const showBack = this.shouldShowBackOption ? this.shouldShowBackOption() : false
@@ -343,7 +383,10 @@ export class InvestigationScreenRPG {
                     // Show choices if there are regular options OR if we should show back option
                     this.state.isWaitingForInput = false
                     this.state.factDisplayElement?.classList.remove('waiting-for-input')
-                    this.displayAllChoices()
+                    // Use requestAnimationFrame to ensure DOM is ready
+                    requestAnimationFrame(() => {
+                        this.displayAllChoices()
+                    })
                 } else {
                     this.state.isWaitingForInput = false
                     this.state.factDisplayElement?.classList.remove('waiting-for-input')
@@ -353,14 +396,26 @@ export class InvestigationScreenRPG {
                 this.state.isWaitingForInput = true
                 this.state.factDisplayElement?.classList.add('waiting-for-input')
             }
-        })
+        }
+
+        if (isVisited) {
+            // Skip animation for visited nodes
+            this.displayTextImmediately(this.state.factDisplayElement, this.escapeHtmlAttribute(part))
+            // Use requestAnimationFrame to ensure DOM is ready before showing choices
+            requestAnimationFrame(() => {
+                onComplete()
+            })
+        } else {
+            // Animate for new nodes
+            this.typeText(this.state.factDisplayElement, this.escapeHtmlAttribute(part), 22, onComplete)
+        }
     }
 
     private startDisplayingChoices(): void {
         if (!this.state.choicesContainer) return
         this.state.choicesContainer.style.removeProperty('display')
         this.state.isWaitingForInput = true
-        
+
         // Show options panel
         const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
         const investigationWrapper = this.element.querySelector('.investigation-wrapper') as HTMLElement | null
