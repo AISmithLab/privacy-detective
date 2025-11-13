@@ -295,6 +295,7 @@ export class InvestigationScreenReporting {
     clearEvidenceSelection(): void {
         this.state.selectedEvidenceIds = new Set()
         this.state.selectedEvidenceByField = new Map()
+        this.state.selectedViolationId = null
     }
 
     private normalizeKey(s: string): string {
