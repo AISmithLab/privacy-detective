@@ -163,7 +163,7 @@
                 },
                 "PERMISSIONS_LOCATION_FOR_BLUETOOTH": {
                     "id": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
-                    "title": "Premom required location and GPS permissions to find Bluetooth thermometers.",
+                    "title": "Premom required location and GPS permissions so that the app could locate Bluetooth thermometers.",
                     "category": "APP PERMISSIONS"
                 },
                 "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER": {
@@ -211,9 +211,9 @@
                         },
                         {
                             "claim": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
-                            "actual_behavior": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
+                            "actual_behavior": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
                             "fieldDescription": "location access",
-                            "correctReportFeedback": "Premom claimed location access was needed to connect Bluetooth thermometers, yet Easy Healthcare allowed Umeng and Jiguang to use this location data for their own advertising and share it with their partners. This violated FTC Act Section 5(a) as a deceptive practice that materially misrepresented the purpose of collecting location data."
+                            "correctReportFeedback": "Premom claimed location access was needed to connect Bluetooth thermometers, yet they shared it with their partners. This violated FTC Act Section 5(a) as a deceptive practice that materially misrepresented the purpose of collecting location data."
                         }
                     ]
                 },
