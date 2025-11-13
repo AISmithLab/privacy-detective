@@ -476,11 +476,17 @@ export class InvestigationScreen extends BaseScreen {
     private animateFeedbackTyping(element: HTMLElement, encodedText: string): void {
         // Decode the HTML-encoded text from the attribute
         const decodedText = this.decodeHtml(encodedText)
-        // Show the button after typing completes
-        const actionsDiv = this.element.querySelector('#report-result-actions') as HTMLElement | null
+        // Enable buttons after typing completes
         const onComplete = () => {
-            if (actionsDiv) {
-                actionsDiv.style.display = 'flex'
+            // Enable close button
+            const closeBtn = this.element.querySelector('#report-result-close-btn') as HTMLButtonElement | null
+            if (closeBtn) {
+                closeBtn.disabled = false
+            }
+            // Enable main "Report Violation" button
+            const reportHarmBtn = this.element.querySelector('#report-harm') as HTMLButtonElement | null
+            if (reportHarmBtn) {
+                reportHarmBtn.disabled = false
             }
         }
         // Use typeText with a reasonable speed (30ms per character)
@@ -618,18 +624,14 @@ export class InvestigationScreen extends BaseScreen {
             this.attachPaginationListenersRecursive()
         }
 
-        // Report result buttons
-        const reportAnotherBtn = this.element.querySelector('#report-another-btn')
-        reportAnotherBtn?.addEventListener('click', () => {
-            this.reportingManager.reset()
-            this.reportingManager.handleReportViolation()
-        })
-
-        const reportResultCloseBtn = this.element.querySelector('#report-result-close-btn')
+        // Report result close button
+        const reportResultCloseBtn = this.element.querySelector('#report-result-close-btn') as HTMLButtonElement | null
         reportResultCloseBtn?.addEventListener('click', () => {
-            this.reportingManager.reset()
-            this.render()
-            this.attachEventListeners()
+            if (reportResultCloseBtn && !reportResultCloseBtn.disabled) {
+                this.reportingManager.reset()
+                this.render()
+                this.attachEventListeners()
+            }
         })
 
         // Animate feedback typing effect

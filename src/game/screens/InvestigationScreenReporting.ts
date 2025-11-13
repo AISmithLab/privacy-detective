@@ -125,7 +125,7 @@ export class InvestigationScreenReporting {
     renderReportingInterface(): string {
         return `
             <div class="reporting-interface">
-                <button class="reporting-close-btn" id="reporting-cancel-btn" aria-label="Close">&times;</button>
+                <button class="reporting-close-btn" id="reporting-close-btn" aria-label="Close">&times;</button>
                 <div class="reporting-content" id="reporting-content">
                     ${this.renderReportModalBody()}
                 </div>
@@ -247,13 +247,11 @@ export class InvestigationScreenReporting {
 
         return `
             <div class="report-result-container">
+                <button class="reporting-close-btn" id="report-result-close-btn" aria-label="Close" disabled>&times;</button>
                 <div class="report-result-content">
                     <div class="report-result-emoji">${emoji}</div>
                     <div class="report-result-title">${title}</div>
                     <div class="report-result-feedback" data-feedback-text="${this.escapeHtmlAttribute(feedback)}"></div>
-                </div>
-                <div class="report-result-actions" id="report-result-actions" style="display: none;">
-                    <button class="report-harm-btn" id="report-another-btn">Report Another Violation</button>
                 </div>
             </div>
         `
@@ -730,17 +728,17 @@ export class InvestigationScreenReporting {
     }
 
     attachReportingInterfaceListeners(
-        onCancel: () => void,
+        onClose: () => void,
         onNext: () => void,
         onBack: () => void,
         onSubmit: () => void,
         onRemoveEvidence: (fieldIndex: number) => void
     ): void {
-        const cancelBtn = this.element.querySelector('#reporting-cancel-btn') as HTMLElement | null
-        if (cancelBtn) {
-            const newCancelBtn = cancelBtn.cloneNode(true) as HTMLElement
-            cancelBtn.parentNode?.replaceChild(newCancelBtn, cancelBtn)
-            newCancelBtn.addEventListener('click', onCancel)
+        const closeBtn = this.element.querySelector('#reporting-close-btn') as HTMLElement | null
+        if (closeBtn) {
+            const newCloseBtn = closeBtn.cloneNode(true) as HTMLElement
+            closeBtn.parentNode?.replaceChild(newCloseBtn, closeBtn)
+            newCloseBtn.addEventListener('click', onClose)
         }
 
         if (!this.state.isReportingMode) return
@@ -892,12 +890,16 @@ export class InvestigationScreenReporting {
 
     attachReportResultListeners(
         onClose: () => void,
-        onReportAnother: () => void
+        _onReportAnother: () => void
     ): void {
         const resultModal = this.element.querySelector('#report-result-modal') as HTMLElement | null
         if (!resultModal) return
 
         const close = () => {
+            const closeBtn = this.element.querySelector('#report-result-close-btn') as HTMLButtonElement | null
+            if (closeBtn && closeBtn.disabled) {
+                return // Don't close if button is disabled
+            }
             resultModal.classList.remove('active')
             const reportModal = this.element.querySelector('#report-modal') as HTMLElement | null
             if (reportModal) reportModal.classList.remove('active')
@@ -905,12 +907,10 @@ export class InvestigationScreenReporting {
         }
 
         this.element.querySelector('#report-result-close')?.addEventListener('click', close)
+        this.element.querySelector('#report-result-close-btn')?.addEventListener('click', close)
         resultModal.addEventListener('click', (e) => {
             if (e.target === resultModal) close()
         })
-
-        const reportAnotherBtn = this.element.querySelector('#report-another-btn')
-        reportAnotherBtn?.addEventListener('click', onReportAnother)
     }
 
     attachCongratsListeners(

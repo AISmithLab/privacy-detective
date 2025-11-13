@@ -800,6 +800,7 @@ body::before {
     height: 100%;
     padding: 0;
     gap: 0;
+    position: relative;
 }
 
 .report-result-header {
@@ -841,18 +842,18 @@ body::before {
 }
 
 .report-result-emoji {
-    font-size: 64px;
+    font-size: 56px;
     line-height: 1;
     margin-bottom: 10px;
     flex-shrink: 0;
-    height: 80px;
+    height: 70px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .report-result-title {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 700;
     color: #2d2a1e;
     margin: 0;
@@ -1797,6 +1798,12 @@ body::before {
 .reporting-close-btn:active {
     transform: translateY(4px);
     box-shadow: none;
+}
+
+.reporting-close-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
 }
 
 .reporting-content {
