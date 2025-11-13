@@ -49,11 +49,6 @@ export class ScreenManager {
         return this.container
     }
 
-    // Development helpers
-    getAvailableScreens(): string[] {
-        return Array.from(this.screens.keys())
-    }
-
     getEventBus(): EventBus {
         return this.eventBus
     }

@@ -525,10 +525,6 @@ body::before {
     position: relative;
 }
 
-/* RPG Dialog Box - Bottom (deprecated, keeping for compatibility) */
-.rpg-dialog-box {
-    display: none;
-}
 
 /* Investigation Screen - Document Form Style */
 .investigation-container {
@@ -681,9 +677,6 @@ body::before {
     letter-spacing: -0.5px;
 }
 
-.violation-counter {
-    margin-top: 0;
-}
 
 .violation-progress-container {
     display: flex;

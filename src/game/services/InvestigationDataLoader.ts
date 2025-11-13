@@ -38,10 +38,6 @@ export interface ViolationType {
     // Acceptable answers keyed by field name (normalized keys recommended)
     // Each set can include a "feedback" field for success feedback
     acceptableFieldEvidenceSets?: Array<Record<string, string>>
-    // Deprecated: Use acceptableFieldEvidenceSets instead
-    acceptableEvidenceSets?: string[][]
-    // Deprecated: Use acceptableFieldEvidenceSets instead
-    requiredEvidenceIds?: string[]
 }
 
 export interface CaseViolation {
@@ -67,25 +63,22 @@ export interface ViolationDefinition {
 }
 
 export interface ViolationFeedbackTemplate {
-    category1_oneFieldWrong?: {
-        [fieldKey: string]: {
-            message: string
+    near_match?: {
+        message?: string
+        byField?: {
+            [fieldKey: string]: {
+                message: string
+            }
         }
     }
-    category2_multipleFieldsWrong?: {
-        message: string
-    }
-    category3a_evidencePointsToDifferentViolation?: {
-        messageTemplate: string
+    no_match?: {
+        message?: string
+        messageTemplate?: string
     }
 }
 
 export interface FeedbackTemplates {
-    [violationId: string]: ViolationFeedbackTemplate | {
-        [violationId: string]: {
-            message: string
-        }
-    }
+    [violationId: string]: ViolationFeedbackTemplate
 }
 
 export interface InvestigationData {

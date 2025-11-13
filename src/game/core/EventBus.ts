@@ -26,9 +26,4 @@ export class EventBus {
             callbacks.forEach(callback => callback(...args))
         }
     }
-
-    // Development helper
-    getEventNames(): string[] {
-        return Array.from(this.events.keys())
-    }
 }
