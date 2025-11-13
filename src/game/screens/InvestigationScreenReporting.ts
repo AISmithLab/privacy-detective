@@ -125,9 +125,7 @@ export class InvestigationScreenReporting {
     renderReportingInterface(): string {
         return `
             <div class="reporting-interface">
-                <div class="reporting-header">
-                    <button class="reporting-close-btn" id="reporting-cancel-btn" aria-label="Close">&times;</button>
-                </div>
+                <button class="reporting-close-btn" id="reporting-cancel-btn" aria-label="Close">&times;</button>
                 <div class="reporting-content" id="reporting-content">
                     ${this.renderReportModalBody()}
                 </div>

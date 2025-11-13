@@ -268,8 +268,8 @@
         },
         "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
             "id": "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT",
-            "title": "Failure to Obtain Verifiable Parental Consent",
-            "description": "Collecting or using personal information from children under 13 without obtaining verifiable parental consent.",
+            "title": "Failure to Obtain Parental Consent",
+            "description": "Collecting or using personal information from children under 13 without obtaining parental consent.",
             "fields": [
                 {
                     "label": "Child Data Collection",
@@ -277,7 +277,7 @@
                 },
                 {
                     "label": "Consent Failure",
-                    "description": "Failure to obtain verifiable parental consent before collecting, using, or sharing the child's information."
+                    "description": "Failure to obtain parental consent before collecting, using, or sharing the child's information."
                 }
             ]
         }
