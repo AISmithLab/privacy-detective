@@ -14,7 +14,6 @@ export interface InvestigationNode {
     isEndNode?: boolean
     isHarmNode?: boolean
     type?: 'policy' | 'default'
-    // Optional visual context
     imageSrc?: string
     imageAttribution?: string
 }
@@ -65,7 +64,6 @@ export interface ViolationDefinition {
     title: string
     description: string
     fields?: ViolationField[]
-    category3aGuidance?: string
 }
 
 export interface ViolationFeedbackTemplate {

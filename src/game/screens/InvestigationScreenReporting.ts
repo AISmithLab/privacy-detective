@@ -469,8 +469,25 @@ export class InvestigationScreenReporting {
             const violationTitle = violationDefinition?.title || 'this violation'
             const fieldDescription = outcome.violation.fieldDescription || 'this practice'
 
-            if (violationTemplates?.near_match?.message) {
-                return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. ${violationTemplates.near_match.message.replace(/{fieldDescription}/g, fieldDescription)}`
+            // Try field-specific template under near_match for the single wrong field
+            const fields = violationDefinition?.fields || []
+            const wrongFieldLabel = fields[outcome.wrongFieldIndex]?.label || ''
+            const wrongFieldKey = this.normalizeKey(wrongFieldLabel)
+            const nearMatchTemplates = violationTemplates?.near_match
+            const fieldSpecific =
+                nearMatchTemplates?.byField?.[wrongFieldKey]?.message
+                || nearMatchTemplates?.[wrongFieldKey]?.message
+
+            if (fieldSpecific) {
+                const filled = fieldSpecific
+                    .replace(/{fieldDescription}/g, fieldDescription)
+                    .replace(/{fieldLabel}/g, wrongFieldLabel.toLowerCase())
+                return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. ${filled}`
+            }
+
+            // Fall back to generic near-match template, if provided
+            if (nearMatchTemplates?.message) {
+                return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. ${nearMatchTemplates.message.replace(/{fieldDescription}/g, fieldDescription)}`
             }
 
             return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. Review what the company promised about ${fieldDescription} in their privacy policy or permission requests, and compare it with what actually happened with user data transmitted to third parties.`

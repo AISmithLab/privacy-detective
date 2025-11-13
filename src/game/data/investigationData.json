@@ -85,12 +85,12 @@
                 },
                 "D1": {
                     "id": "D1",
-                    "description": "When users connected a Bluetooth thermometer, the app displayed: \"Please allow Premom to access your location and turn on the GPS for Bluetooth so it can find your thermometer\" and \"Allow Premom to access this device’s location?\"",
+                    "description": "When users connected a Bluetooth thermometer, the app displayed: \"Please allow Premom to access your location and turn on the GPS for Bluetooth so it can find your thermometer\" and \"Allow Premom to access this device's location?\"",
                     "options": []
                 },
                 "E1": {
                     "id": "E1",
-                    "description": "Premom integrated SDKs, including Google Analytics, AppsFlyers, JPush, and U-Share, to track and analyze the users’ interaction with the app.",
+                    "description": "Premom integrated SDKs, including Google Analytics, AppsFlyers, JPush, and U-Share, to track and analyze the users' interaction with the app.",
                     "options": [
                         {
                             "id": "q-E1",
@@ -126,12 +126,12 @@
                 },
                 "E2a": {
                     "id": "E2a",
-                    "description": "Through U-Share and JPush SDKs, the app transmitted users’ social media account information, precise GPS coordinates, and various device identifiers (e.g., Android ID, IMEI, and MAC addresses).",
+                    "description": "Through U-Share and JPush SDKs, the app transmitted users' social media account information, precise GPS coordinates, and various device identifiers (e.g., Android ID, IMEI, and MAC addresses).",
                     "options": []
                 },
                 "E3a": {
                     "id": "E3a",
-                    "description": "Umeng’s privacy policies stated that Umeng has the right to use data collected through U-Share for advertising purposes and transfer the data to its advertising and media partners.\n\nJiguang’s privacy policies stated that Jiguang may share data collected through JPush SDK with third parties.\n\nEasy Healthcare reviewed and agreed to both companies’ terms of services and privacy policies.",
+                    "description": "Umeng's privacy policies stated that Umeng has the right to use data collected through U-Share for advertising purposes and transfer the data to its advertising and media partners.\n\nJiguang's privacy policies stated that Jiguang may share data collected through JPush SDK with third parties.\n\nEasy Healthcare reviewed and agreed to both companies' terms of services and privacy policies.",
                     "options": []
                 },
                 "E2b": {
@@ -195,13 +195,13 @@
                             "claim": "POLICY_DATA_SHARING_PROMISES",
                             "actual_behavior": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
                             "fieldDescription": "data sharing",
-                            "correctReportFeedback": "Premom's privacy policy promised never to share health data with third parties without user consent, yet the app transmitted user interaction events with descriptive titles like \"Log period-save\" to Google and AppsFlyer in plain text.\n\nThis violated FTC Act Section 5(a) by constituting a deceptive act or practice that materially misrepresented how users' sensitive health information was being shared."
+                            "correctReportFeedback": "Despite promising not to share health data without consent, Premom transmitted plain-text events with descriptive titles such as \"Log period-save\" to Google and AppsFlyer. This violated FTC Act § 5(a), which prohibits deceptive practices that mislead consumers."
                         },
                         {
                             "claim": "POLICY_SDK_ANALYTICS_IP_ONLY",
                             "actual_behavior": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
                             "fieldDescription": "how third parties identify users",
-                            "correctReportFeedback": "Premom claimed third parties identify users solely by IP address, yet the app transmitted social media accounts, GPS coordinates, and device identifiers through U-Share and JPush SDKs. This violated FTC Act Section 5(a) as a deceptive practice that materially misrepresented the identifying information shared with third parties."
+                            "correctReportFeedback": "Premom claimed third parties identified users only by IP address, yet it shared identifiable data such as social media accounts and device IDs. This violated FTC Act § 5(a), which prohibits deceptive practices that mislead consumers."
                         },
                         {
                             "claim": "POLICY_DATA_USAGE_ADS",
@@ -249,8 +249,7 @@
                     "label": "Actual Behavior",
                     "description": "The actual behavior that contradicts the claim"
                 }
-            ],
-            "category3aGuidance": "These evidence pieces show a gap between what was promised and what actually happened."
+            ]
         },
         "VIOLATION_HBNR": {
             "id": "VIOLATION_HBNR",
@@ -265,8 +264,7 @@
                     "label": "Notification Failure",
                     "description": "Failure to notify affected individuals, the FTC, or media (for breaches affecting 500+ individuals)"
                 }
-            ],
-            "category3aGuidance": "These evidence pieces show unauthorized health information disclosure without notification."
+            ]
         },
         "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
             "id": "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT",
@@ -281,13 +279,20 @@
                     "label": "Consent Failure",
                     "description": "Failure to obtain verifiable parental consent before collecting, using, or sharing the child's information."
                 }
-            ],
-            "category3aGuidance": "These evidence pieces show collection of children's data without parents'consent."
+            ]
         }
     },
     "feedbackTemplates": {
         "VIOLATION_UNFAIR_OR_DECEPTIVE": {
             "near_match": {
+                "byField": {
+                    "claim": {
+                        "message": "Rethink your Claim: what was promised about {fieldDescription}."
+                    },
+                    "actual_behavior": {
+                        "message": "Rethink your Actual Behavior: what happened in {fieldDescription} that contradicts the claim."
+                    }
+                },
                 "message": "You've correctly identified that there's an unfair or deceptive practice violation here. Review what the company promised about {fieldDescription} in their privacy policy or permission requests, and compare it with what actually happened with user data transmitted to third parties."
             },
             "no_match": {
@@ -296,6 +301,14 @@
         },
         "VIOLATION_HBNR": {
             "near_match": {
+                "byField": {
+                    "unauthorized_disclosure": {
+                        "message": "Rethink the Unauthorized Disclosure: what health information was disclosed to third parties."
+                    },
+                    "notification_failure": {
+                        "message": "Rethink the Notification Failure: whether required notifications were provided."
+                    }
+                },
                 "message": "You've correctly identified this as a Health Breach Notification Rule violation. Review what health information was disclosed to third parties and whether the company provided required notifications to users, the FTC, or media."
             },
             "no_match": {
@@ -304,6 +317,14 @@
         },
         "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
             "near_match": {
+                "byField": {
+                    "child_data_collection": {
+                        "message": "Rethink Child Data Collection: what information from children under 13 was collected."
+                    },
+                    "consent_failure": {
+                        "message": "Rethink Consent Failure: whether verifiable parental consent was obtained first."
+                    }
+                },
                 "message": "You've correctly identified this as a COPPA violation. Review evidence about who uses this app and their ages, what personal information was collected from children, and whether any parental consent mechanism existed."
             },
             "no_match": {
