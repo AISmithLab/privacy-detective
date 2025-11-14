@@ -22,6 +22,7 @@ export interface Evidence {
     id: string
     title: string
     category?: string
+    key?: string
 }
 
 export interface ViolationField {

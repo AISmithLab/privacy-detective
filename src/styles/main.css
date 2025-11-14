@@ -1644,7 +1644,7 @@ body::before {
     border: 2px solid #2d2a1e;
     border-top: 4px solid #ffd93d;
     border-radius: 0;
-    padding: 14px 16px;
+    padding: 12px 14px;
     cursor: grab;
     transition: all 0.2s ease;
     display: flex;
@@ -1661,18 +1661,6 @@ body::before {
     font-family: 'Inter', sans-serif;
 }
 
-.evidence-chip::before {
-    content: 'EVIDENCE';
-    position: absolute;
-    top: 4px;
-    right: 8px;
-    font-size: 8px;
-    font-weight: 700;
-    color: #8b7d5f;
-    letter-spacing: 1px;
-    font-family: 'Courier Prime', monospace;
-    opacity: 0.6;
-}
 
 .evidence-chip-header {
     display: flex;
@@ -1704,9 +1692,23 @@ body::before {
 }
 
 .evidence-chip-badge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.evidence-chip-category {
     font-size: 0.7rem;
     font-weight: 600;
     color: #10b981;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.evidence-chip-key {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #6b9b8a;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }

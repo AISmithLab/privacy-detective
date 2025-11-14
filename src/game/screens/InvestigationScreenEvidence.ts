@@ -113,14 +113,20 @@ export class InvestigationScreenEvidence {
         const pageItems = filteredEvidence.slice(startIndex, endIndex)
 
         const isDraggable = this.isDraggableEnabled()
-        return pageItems.map((evidence) => `
+        return pageItems.map((evidence) => {
+            const key = evidence.key || evidence.id
+            return `
             <div class="evidence-chip" ${isDraggable ? 'draggable="true"' : ''} data-evidence-id="${evidence.id}">
+                <div class="evidence-chip-badge">
+                    <span class="evidence-chip-key">${key}</span>
+                    <span class="evidence-chip-category">${this.getCategory(evidence)}</span>
+                </div>
                 <div class="evidence-chip-header">
                     <div class="evidence-chip-title">${evidence.title}</div>
                 </div>
-                <div class="evidence-chip-badge">${this.getCategory(evidence)}</div>
             </div>
-        `).join('')
+        `
+        }).join('')
     }
 
     renderPagination(): string {
