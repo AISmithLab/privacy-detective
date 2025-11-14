@@ -32,6 +32,10 @@ export class InvestigationScreenEvidence {
         this.currentPage = 0
     }
 
+    getCategoryForEvidence(e: Evidence): string {
+        return this.getCategory(e)
+    }
+
     getCategory(e: Evidence): string {
         if (e.category && e.category.trim().length > 0) return e.category.toUpperCase()
         const id = (e.id || '').toUpperCase()
@@ -161,6 +165,14 @@ export class InvestigationScreenEvidence {
 
     setCurrentPage(page: number): void {
         this.currentPage = page
+    }
+
+    getFilteredEvidence(): Evidence[] {
+        // Same logic as renderEvidenceChestItems
+        if (this.selectedCategories.size === 0) {
+            return []
+        }
+        return this.evidence.filter(e => this.selectedCategories.has(this.getCategory(e)))
     }
 
     getTotalPages(): number {

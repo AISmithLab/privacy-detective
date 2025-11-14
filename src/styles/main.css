@@ -1713,6 +1713,16 @@ body::before {
     letter-spacing: 0.5px;
 }
 
+.evidence-chip-animating {
+    box-shadow: 0 8px 16px rgba(45, 42, 30, 0.3) !important;
+}
+
+.evidence-chip-hiding {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
 .evidence-chest-actions {
     display: flex;
     flex-direction: column;

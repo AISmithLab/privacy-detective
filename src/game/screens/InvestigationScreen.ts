@@ -686,10 +686,160 @@ export class InvestigationScreen extends BaseScreen {
     private addEvidence(evidenceId: string): void {
         const evidence = this.dataLoader.getEvidence(this.caseId, evidenceId)
         if (evidence) {
+            // Check if evidence is already collected
+            const existingEvidence = this.evidenceManager.getEvidence()
+            const isAlreadyCollected = existingEvidence.some(e => e.id === evidence.id)
+
+            if (isAlreadyCollected) {
+                // Evidence already collected, just update display without animation
+                this.updateEvidenceDisplay()
+                return
+            }
+
+            // Add evidence to manager first (but don't update display yet)
             this.evidenceManager.addEvidence(evidence)
-            this.updateEvidenceDisplay()
-            this.evidenceManager.flashEvidenceAdded()
+
+            // Calculate which page the new evidence will appear on
+            // addEvidence() auto-selects the new evidence's category
+            // Use the same filtering logic as renderEvidenceChestItems
+            const filteredEvidence = this.evidenceManager.getFilteredEvidence()
+
+            const evidenceIndex = filteredEvidence.findIndex(e => e.id === evidence.id)
+            const itemsPerPage = 5 // Should match InvestigationScreenEvidence.itemsPerPage
+            const targetPage = evidenceIndex >= 0 ? Math.floor(evidenceIndex / itemsPerPage) : 0
+            const currentPage = this.evidenceManager.getCurrentPage()
+
+            // If evidence is on a different page, switch to that page first
+            if (targetPage !== currentPage && evidenceIndex >= 0) {
+                this.evidenceManager.setCurrentPage(targetPage)
+                // Update display to show the new page, then animate
+                this.updateEvidenceDisplay()
+                // Wait for page switch to complete, then animate
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        this.animateEvidenceToChest(evidence, () => {
+                            this.evidenceManager.flashEvidenceAdded()
+                        })
+                    })
+                })
+            } else {
+                // Evidence is on current page, animate directly
+                this.animateEvidenceToChest(evidence, () => {
+                    this.evidenceManager.flashEvidenceAdded()
+                })
+            }
         }
+    }
+
+    private animateEvidenceToChest(evidence: Evidence, onComplete: () => void): void {
+        // Get source position (investigation panel area)
+        const investigationContainer = this.element.querySelector('#investigation-container') as HTMLElement | null
+        const targetContainer = this.element.querySelector('#evidence-items-container') as HTMLElement | null
+
+        if (!investigationContainer || !targetContainer) {
+            // If containers not found, just update display immediately
+            onComplete()
+            return
+        }
+
+        const sourceRect = investigationContainer.getBoundingClientRect()
+        const animatingEvidenceId = evidence.id
+
+        // Add a mutation observer to hide the card as soon as it's added to DOM
+        const observer = new MutationObserver(() => {
+            const newCard = targetContainer.querySelector(`[data-evidence-id="${animatingEvidenceId}"]`) as HTMLElement | null
+            if (newCard) {
+                // Hide immediately when found
+                newCard.classList.add('evidence-chip-hiding')
+                observer.disconnect()
+            }
+        })
+        observer.observe(targetContainer, { childList: true, subtree: true })
+
+        // Update display first to get accurate target position
+        this.updateEvidenceDisplay()
+
+        // Wait for DOM to update, then find the new card
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                // Find the newly added evidence card
+                const newCard = targetContainer.querySelector(`[data-evidence-id="${animatingEvidenceId}"]`) as HTMLElement | null
+
+                if (!newCard) {
+                    observer.disconnect()
+                    onComplete()
+                    return
+                }
+
+                // Ensure it's hidden
+                newCard.classList.add('evidence-chip-hiding')
+
+                // Get the actual position where the card appears
+                // Temporarily remove hiding class to get accurate position
+                newCard.classList.remove('evidence-chip-hiding')
+                const newCardRect = newCard.getBoundingClientRect()
+                const targetX = newCardRect.left + newCardRect.width / 2
+                const targetY = newCardRect.top + newCardRect.height / 2
+                // Hide again immediately
+                newCard.classList.add('evidence-chip-hiding')
+
+                // Create temporary evidence card element for animation
+                const key = evidence.key || evidence.id
+                const category = this.evidenceManager.getCategoryForEvidence(evidence)
+                const animatedCard = document.createElement('div')
+                animatedCard.className = 'evidence-chip evidence-chip-animating'
+                animatedCard.innerHTML = `
+                    <div class="evidence-chip-badge">
+                        <span class="evidence-chip-key">${key}</span>
+                        <span class="evidence-chip-category">${category}</span>
+                    </div>
+                    <div class="evidence-chip-header">
+                        <div class="evidence-chip-title">${evidence.title}</div>
+                    </div>
+                `
+
+                // Position at source
+                const sourceX = sourceRect.left + sourceRect.width / 2
+                const sourceY = sourceRect.top + sourceRect.height / 2
+
+                animatedCard.style.position = 'fixed'
+                animatedCard.style.left = `${sourceX}px`
+                animatedCard.style.top = `${sourceY}px`
+                animatedCard.style.transform = 'translate(-50%, -50%) scale(0.8)'
+                animatedCard.style.opacity = '0'
+                animatedCard.style.zIndex = '10000'
+                animatedCard.style.pointerEvents = 'none'
+                animatedCard.style.width = '200px'
+
+                document.body.appendChild(animatedCard)
+
+                // Calculate direct path from source to target
+                const deltaX = targetX - sourceX
+                const deltaY = targetY - sourceY
+
+                // Trigger animation
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        animatedCard.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
+                        animatedCard.style.opacity = '1'
+                        // Direct translation to target position
+                        animatedCard.style.transform = `translate(${deltaX}px, ${deltaY}px) translate(-50%, -50%) scale(1)`
+                    })
+                })
+
+                // Clean up after animation and show the actual card
+                setTimeout(() => {
+                    animatedCard.remove()
+                    newCard.classList.remove('evidence-chip-hiding')
+                    newCard.style.transition = 'opacity 0.2s ease'
+                    // Force a reflow to ensure styles are applied
+                    void newCard.offsetHeight
+                    newCard.style.opacity = '1'
+                    observer.disconnect()
+                    onComplete()
+                }, 500)
+            })
+        })
     }
 
     private updateEvidenceDisplay(): void {
