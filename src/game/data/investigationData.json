@@ -247,12 +247,14 @@
         "amazonalexa": {
             "id": "amazonalexa",
             "title": "Amazon Alexa",
-            "description": "Investigation of privacy practices in Amazon’s Alexa \n virtual assistant, integrated into Echo devices and the Alexa mobile app.",
+            "description": "Investigation of privacy practices in Amazon’s Alexa virtual assistant, integrated into Echo devices and the Alexa mobile app.",
             "startNode": "start",
             "nodes": {
                 "start": {
                     "id": "start",
-                    "description": "You are investigating Alexa, Amazon's virtual \n assistant built into their Echo devices and the Alexa App. \n Through Alexa, users can interact with devices (e.g., smart TV) and services \n (e.g., Amazon.com website) through voice commands.",
+                    "description": "You are investigating Alexa, Amazon's virtual assistant built into their Echo devices and the Alexa App. Through Alexa, users can interact with devices (e.g., smart TV) and services (e.g., Amazon.com website) through voice commands.",
+                    "imageSrc": "assets/amazonalexa.png",
+                    "imageAttribution": "Feature image of one of Amazon's Alexa products",
                     "options": [
                         {
                             "id": "q-children",
@@ -457,19 +459,19 @@
                             "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
                             "actual_behavior": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
                             "fieldDescription": "voice recording deletion",
-                            "correctReportFeedback": "Amazon's Children's Privacy Disclosure promised users could delete voice recordings at any time, yet Amazon retained written transcripts of deleted recordings for product improvement.\n\nThis violated FTC Act Section 5(a) by constituting a deceptive act or practice that materially misrepresented the completeness of data deletion when users exercised their deletion rights."
+                            "correctReportFeedback": "Amazon promised users could delete voice recordings at any time. However, Amazon kept written transcripts after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that misled users about data deletion."
                         },
                         {
                             "claim": "CLAIM_CAN_DELETE_GEOLOCATION",
                             "actual_behavior": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",
                             "fieldDescription": "geolocation data deletion",
-                            "correctReportFeedback": "Amazon told users they could delete geolocation information through the \"Manage Your Content and Devices\" feature, yet Amazon retained geolocation data in secondary storage locations after deletion requests.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that materially misrepresented users' ability to fully delete their geolocation data."
+                            "correctReportFeedback": "Amazon told users they could delete geolocation data via \"Manage Your Content and Devices.\" However, Amazon kept this data in secondary storage after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice about data deletion capabilities."
                         },
                         {
                             "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
                             "actual_behavior": "UI_HIDES_DELETED_RECORDINGS",
                             "fieldDescription": "deletion confirmation",
-                            "correctReportFeedback": "Amazon's interface showed deleted recordings by hiding the play button and text, creating the false impression that data was fully deleted, while transcripts were actually retained.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that misled users about the status of their data deletion requests."
+                            "correctReportFeedback": "Amazon's interface hid the play button and text when users deleted recordings. This made it seem like data was fully deleted, but transcripts remained.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that misled users about deletion status."
                         }
                     ]
                 },
@@ -480,7 +482,7 @@
                             "children_service": "CHILDREN_SERVICES_UNDER_13",
                             "indefinite_retention": "DEFAULT_INDEFINITE_RETENTION",
                             "fieldDescription": "children's voice recording retention",
-                            "correctReportFeedback": "Amazon offered services specifically designed for children under 13 (Echo Dot Kids, FreeTime) while setting default retention of voice recordings to indefinite.\n\nThis violated COPPA's requirement to retain children's personal information only as long as necessary to fulfill the purpose for which it was collected, constituting excessive retention of children's data."
+                            "correctReportFeedback": "Amazon offered services for children under 13 (Echo Dot Kids, FreeTime). Amazon set voice recordings to be kept indefinitely by default.\n\nThis violated COPPA's requirement to keep children's data only as long as necessary."
                         }
                     ]
                 },
@@ -492,7 +494,7 @@
                             "deletion_claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
                             "actual_retention": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
                             "fieldDescription": "parental deletion rights",
-                            "correctReportFeedback": "Amazon provided services for children under 13 and told parents they could delete voice recordings, but continued to retain transcripts after deletion requests.\n\nThis violated COPPA's requirement to provide parents the ability to review and delete their children's personal information, as the deletion mechanism did not fully remove the children's data."
+                            "correctReportFeedback": "Amazon told parents they could delete children's voice recordings. However, Amazon kept transcripts after deletion.\n\nThis violated COPPA's requirement to let parents fully delete their children's personal information."
                         }
                     ]
                 },
@@ -503,7 +505,7 @@
                             "children_service": "CHILDREN_SERVICES_UNDER_13",
                             "employee_access": "EMPLOYEE_ACCESS_30K_NO_BUSINESS_NEED",
                             "fieldDescription": "employee access disclosure",
-                             "correctReportFeedback": "Amazon offered services for children under 13, with voice recordings accessible to 30,000 employees (15,000 without business need), but failed to adequately disclose this broad internal access to parents.\n\nThis violated COPPA's requirement to provide clear notice to parents about what information is collected from children and how it is used and disclosed, including internal access practices."
+                             "correctReportFeedback": "Amazon gave 30,000 employees access to children's voice recordings (15,000 without business need). Amazon did not disclose this broad access to parents.\n\nThis violated COPPA's requirement to clearly inform parents about how children's data is accessed and used."
                         }
                     ]
                 }
