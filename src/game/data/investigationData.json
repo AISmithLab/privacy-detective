@@ -252,7 +252,7 @@
             "nodes": {
                 "start": {
                     "id": "start",
-                    "description": "You are investigating Alexa, Amazon's virtual assistant built into their Echo devices and the Alexa App. Through Alexa, users can interact with devices (e.g., smart TV) and services (e.g., Amazon.com website) through voice commands.",
+                    "description": "You are investigating Alexa, Amazon's virtual assistant\nbuilt into their Echo devices and the Alexa App. Through Alexa, users can interact with\ndevices like smart TVs and services like Amazon.com through voice commands.",
                     "imageSrc": "assets/amazonalexa.png",
                     "imageAttribution": "Feature image of one of Amazon's Alexa products",
                     "options": [
