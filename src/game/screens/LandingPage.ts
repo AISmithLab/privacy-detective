@@ -39,10 +39,10 @@ export class LandingPage extends BaseScreen {
         available: true
       },
       {
-        id: 'level2',
-        title: 'Case Study 2',
-        description: 'Coming soon',
-        available: false
+        id: 'amazonalexa',
+        title: 'Amazon Alexa Case',
+        description: 'Investigation of Amazon\'s virtual assistant and children\'s privacy practices.',
+        available: true
       },
       {
         id: 'level3',
