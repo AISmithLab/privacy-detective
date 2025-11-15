@@ -247,12 +247,12 @@
         "amazonalexa": {
             "id": "amazonalexa",
             "title": "Amazon Alexa",
-            "description": "Investigation of privacy practices in Amazon’s Alexa virtual assistant, integrated into Echo devices and the Alexa mobile app.",
+            "description": "Investigation of privacy practices in Amazon’s Alexa \n virtual assistant, integrated into Echo devices and the Alexa mobile app.",
             "startNode": "start",
             "nodes": {
                 "start": {
                     "id": "start",
-                    "description": "You are investigating Alexa, Amazon's virtual assistant built into their Echo devices and the Alexa App. Through Alexa, users can interact with devices (e.g., smart TV) and services (e.g., Amazon.com website) through voice commands.",
+                    "description": "You are investigating Alexa, Amazon's virtual \n assistant built into their Echo devices and the Alexa App. \n Through Alexa, users can interact with devices (e.g., smart TV) and services \n (e.g., Amazon.com website) through voice commands.",
                     "options": [
                         {
                             "id": "q-children",
