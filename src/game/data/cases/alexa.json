@@ -179,13 +179,13 @@
             "acceptableFieldEvidenceSets": [
                 {
                     "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
-                    "actual_behavior": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
+                    "actual_practice": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
                     "fieldDescription": "voice recording deletion",
                     "correctReportFeedback": "Amazon promised users could delete voice recordings at any time. However, Amazon kept written transcripts after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that misled users about data deletion."
                 },
                 {
                     "claim": "CLAIM_CAN_DELETE_GEOLOCATION",
-                    "actual_behavior": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",
+                    "actual_practice": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",
                     "fieldDescription": "geolocation data deletion",
                     "correctReportFeedback": "Amazon told users they could delete geolocation data via \"Manage Your Content and Devices.\" However, Amazon kept this data in secondary storage after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice about data deletion capabilities."
                 }
