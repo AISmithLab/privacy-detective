@@ -1,7 +1,6 @@
 {
     "violationDefinitions": {
         "VIOLATION_MISREPRESENTATION_OF_PRACTICES": {
-            "id": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
             "title": "Misrepresentation of Practices",
             "description": "Occurs when a company makes a consumer-facing claim that is inconsistent with its actual practices (FTC Act §5(a))",
             "fields": [
@@ -16,7 +15,6 @@
             ]
         },
         "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES": {
-            "id": "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES",
             "title": "Failure to Disclose Practices",
             "description": "Occurs when a company omits or incompletely discloses information about its products or data practices (FTC Act §5(a))",
             "fields": [
@@ -31,7 +29,6 @@
             ]
         },
         "VIOLATION_HBNR": {
-            "id": "VIOLATION_HBNR",
             "title": "Health Breach Notification Failure",
             "description": "Occurs when a company fails to notify users that their health information was shared with third parties (Health Breach Notification Rule)",
             "fields": [
@@ -46,7 +43,6 @@
             ]
         },
         "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {
-            "id": "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA",
             "title": "Excessive Retention of Children's Data",
             "description": "Occurs when a company keeps children's personal information longer than reasonably needed for the purpose it was collected (COPPA §312.10)",
             "fields": [
@@ -60,9 +56,8 @@
                 }
             ]
         },
-        "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL": {
-            "id": "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL",
-            "title": "Failure of Parental Data Control Rights",
+        "VIOLATION_FAILURE_TO_RESPECT_PARENTS_DATA_RIGHTS": {
+            "title": "Failure to Respect Parents' Data Rights",
             "description": "Occurs when a company does not honor parents' rights to review, delete, or refuse further collection or use of their children's personal information (COPPA §312.6(a)(2))",
             "fields": [
                 {
@@ -76,7 +71,6 @@
             ]
         },
         "VIOLATION_DEFICIENT_PARENTAL_NOTICE": {
-            "id": "VIOLATION_DEFICIENT_PARENTAL_NOTICE",
             "title": "Deficient Parental Notice",
             "description": "Occurs when a company fails to provide clear, complete, and accurate notice to parents about its collection, use, or disclosure of children's personal information (COPPA §312.4)",
             "fields": [
@@ -91,28 +85,12 @@
             ]
         },
         "VIOLATION_NEGATIVE_OPTION_MARKETING": {
-            "id": "VIOLATION_NEGATIVE_OPTION_MARKETING",
             "title": "Negative Option Marketing",
             "description": "Occurs when a company use a negative option feature where consumer's silence or inaction is treated as acceptance (ROSCA §4)",
             "fields": [
                 {
                     "label": "Negative Option Design",
                     "description": "Design that treats consumer silence or inaction as acceptance of goods or services"
-                }
-            ]
-        },
-        "VIOLATION_UNFAIR_OR_DECEPTIVE": {
-            "id": "VIOLATION_UNFAIR_OR_DECEPTIVE",
-            "title": "Unfair or Deceptive Practice",
-            "description": "Occurs when a company engages in unfair or deceptive acts or practices (FTC Act §5(a))",
-            "fields": [
-                {
-                    "label": "Claim",
-                    "description": "The consumer-facing statement, promise, or impression created by the company"
-                },
-                {
-                    "label": "Actual Behavior",
-                    "description": "The company's actual behavior that differs from the claim"
                 }
             ]
         }
@@ -182,7 +160,7 @@
                 "messageTemplate": "Not a match yet. There's an unidentified issue with how long children's personal information is kept. Re-examine the {field} to show that the service targets or collects data from children and that their data is retained longer than reasonably necessary."
             }
         },
-        "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL": {
+        "VIOLATION_FAILURE_TO_RESPECT_PARENTS_DATA_RIGHTS": {
             "near_match": {
                 "byField": {
                     "child_user_base": {
@@ -226,23 +204,6 @@
             "no_match": {
                 "messageTemplate": "Not a match yet. There is still a negative option design you haven't captured. Review the {field} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
             }
-        },
-        "VIOLATION_UNFAIR_OR_DECEPTIVE": {
-            "near_match": {
-                "byField": {
-                    "claim": {
-                        "message": "Rethink your Claim: what was promised about {fieldDescription} in the company's consumer-facing statements."
-                    },
-                    "actual_behavior": {
-                        "message": "Rethink your Actual Behavior: what actually happened in {fieldDescription} that conflicts with the claim."
-                    }
-                },
-                "message": "You've correctly identified an Unfair or Deceptive Practice violation. Compare what the company promised about {fieldDescription} with what actually happened in practice."
-            },
-            "no_match": {
-                "messageTemplate": "Not a match yet. There's an unidentified gap between the company's claims and its actual behavior. Re-examine the {field} to see whether any consumer-facing promises conflict with what actually happened."
-            }
         }
     }
 }
-

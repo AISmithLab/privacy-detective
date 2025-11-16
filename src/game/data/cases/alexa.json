@@ -203,7 +203,7 @@
             ]
         },
         {
-            "violationId": "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL",
+            "violationId": "VIOLATION_FAILURE_TO_RESPECT_PARENTS_DATA_RIGHTS",
             "acceptableFieldEvidenceSets": [
                 {
                     "child_user_base": "CHILDREN_SERVICES_UNDER_13",

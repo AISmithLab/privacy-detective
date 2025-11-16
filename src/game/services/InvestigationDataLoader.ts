@@ -56,7 +56,6 @@ export interface CaseData {
 }
 
 export interface ViolationDefinition {
-    id: string
     title: string
     description: string
     fields?: ViolationField[]
@@ -155,7 +154,7 @@ export class InvestigationDataLoader {
             }
 
             return {
-                id: definition.id,
+                id: caseViolation.violationId,
                 title: definition.title,
                 description: definition.description,
                 fields: definition.fields,
