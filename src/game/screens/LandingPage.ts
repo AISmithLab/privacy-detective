@@ -10,18 +10,11 @@ export class LandingPage extends BaseScreen {
   render(): void {
     this.element.innerHTML = `
       <div class="landing-container">
-        <div class="landing-content">
-          <h1 class="game-title">Ace Privacy Detective</h1>
-          <button id="start-game" class="btn-primary">Start Investigation</button>
-        </div>
-        
-        <div class="levels-section" id="levels-section">
-          <div class="levels-list">
-            ${this.renderLevelCards()}
-          </div>
-          
-          <div class="level-selection-actions">
-            <button id="back-to-top" class="btn-secondary">Back to Top</button>
+        <div class="landing-title-container" data-title="Ace Privacy Detective">
+          <div class="levels-section" id="levels-section">
+            <div class="levels-list">
+              ${this.renderLevelCards()}
+            </div>
           </div>
         </div>
       </div>
@@ -34,19 +27,19 @@ export class LandingPage extends BaseScreen {
     const levels = [
       {
         id: 'easyhealthcare',
-        title: 'EasyHealthcare Case',
+        title: 'Easy Healthcare',
         description: 'A top-selling fertility app helping hundreds of thousands of families turn their baby dreams into reality.',
         available: true
       },
       {
         id: 'alexa',
-        title: 'Alexa Case',
+        title: 'Alexa',
         description: 'A family-friendly voice assistant that lets people manage their day, stay entertained, and run their smart home hands-free.',
         available: true
       },
       {
         id: 'level3',
-        title: 'Case Study 3',
+        title: 'TBD',
         description: 'Coming soon',
         available: false
       },
@@ -65,7 +58,7 @@ export class LandingPage extends BaseScreen {
           <p class="level-description">${level.description}</p>
           ${level.available ?
         '<button class="level-play-btn">Start Investigation</button>' :
-        '<div class="level-locked">Locked</div>'
+        '<button class="level-play-btn level-locked-btn" disabled>Locked</button>'
       }
         </div>
       </div>
@@ -73,19 +66,6 @@ export class LandingPage extends BaseScreen {
   }
 
   private attachEventListeners(): void {
-    const startButton = this.element.querySelector('#start-game')
-    const backToTopButton = this.element.querySelector('#back-to-top')
-
-    startButton?.addEventListener('click', () => {
-      console.log('Scrolling to levels...')
-      this.scrollToLevels()
-    })
-
-    backToTopButton?.addEventListener('click', () => {
-      console.log('Scrolling to first case...')
-      this.scrollToFirstCase()
-    })
-
     // Level selection buttons
     const levelCards = this.element.querySelectorAll('.level-card.available')
     levelCards.forEach(card => {
@@ -97,26 +77,6 @@ export class LandingPage extends BaseScreen {
         this.eventBus.emit('game:start-level', levelId)
       })
     })
-  }
-
-  private scrollToLevels(): void {
-    const levelsSection = this.element.querySelector('#levels-section')
-    if (levelsSection) {
-      levelsSection.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      })
-    }
-  }
-
-  private scrollToFirstCase(): void {
-    const firstCase = this.element.querySelector('.level-card[data-level-id="easyhealthcare"]')
-    if (firstCase) {
-      firstCase.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      })
-    }
   }
 
   protected onShow(): void {
