@@ -175,7 +175,7 @@
     },
     "violations": [
         {
-            "violationId": "VIOLATION_UNFAIR_OR_DECEPTIVE",
+            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
             "acceptableFieldEvidenceSets": [
                 {
                     "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
