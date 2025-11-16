@@ -1,4 +1,4 @@
-import investigationData from '../data/investigationData.json'
+import violationsData from '../data/violations.json'
 
 export interface InvestigationOption {
     id: string
@@ -8,7 +8,6 @@ export interface InvestigationOption {
 }
 
 export interface InvestigationNode {
-    id: string
     description: string
     options: InvestigationOption[]
     isEndNode?: boolean
@@ -88,12 +87,25 @@ export interface InvestigationData {
     cases: Record<string, CaseData>
 }
 
+const caseModules = (import.meta as any).glob('../data/cases/*.json', { eager: true }) as Record<string, { default: CaseData }>
+
 export class InvestigationDataLoader {
     private static instance: InvestigationDataLoader
     private data: InvestigationData
 
     private constructor() {
-        this.data = investigationData as InvestigationData
+        const cases: Record<string, CaseData> = {}
+
+        for (const path in caseModules) {
+            const caseData = caseModules[path].default
+            cases[caseData.id] = caseData
+        }
+
+        this.data = {
+            violationDefinitions: violationsData.violationDefinitions,
+            feedbackTemplates: violationsData.feedbackTemplates,
+            cases
+        }
     }
 
     public static getInstance(): InvestigationDataLoader {

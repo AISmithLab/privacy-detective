@@ -1,0 +1,232 @@
+{
+    "id": "easyhealthcare",
+    "title": "Easy Healthcare",
+    "description": "Investigation of privacy practices in the Premom app by Easy Healthcare Corporation",
+    "startNode": "start",
+    "nodes": {
+        "start": {
+            "description": "You are investigating Premom, a mobile app developed by Easy Healthcare Corporation.\nPremom is an ovulation tracker and fertility app. It helps people trying to conceive track their menstrual cycles, predict ovulation, and monitor pregnancy-related information.",
+            "imageSrc": "assets/premom.png",
+            "imageAttribution": "Screenshot from Premom app website",
+            "options": [
+                {
+                    "id": "q-policy",
+                    "text": "Check if Premom has a published privacy policy",
+                    "leadsTo": "1"
+                },
+                {
+                    "id": "q-collection",
+                    "text": "Review how Premom collects health information from users",
+                    "leadsTo": "2",
+                    "evidence": "HEALTH_INFO_COLLECTION_MULTISOURCE"
+                },
+                {
+                    "id": "q-permissions",
+                    "text": "Check what device permissions the app requests from users at runtime",
+                    "leadsTo": "3",
+                    "evidence": "PERMISSIONS_LOCATION_FOR_BLUETOOTH"
+                },
+                {
+                    "id": "q-sdks",
+                    "text": "Check if there are any third-party SDKs integrated",
+                    "leadsTo": "4"
+                }
+            ]
+        },
+        "1": {
+            "description": "Both the website of Premom and the app itself included a privacy policy.",
+            "options": [
+                {
+                    "id": "q-B2",
+                    "text": "Review the privacy policy to see what it says about data sharing",
+                    "leadsTo": "1.1",
+                    "evidence": "POLICY_DATA_SHARING_PROMISES"
+                },
+                {
+                    "id": "q-B3",
+                    "text": "Review the privacy policy to see what it says about third-party SDKs",
+                    "leadsTo": "1.2",
+                    "evidence": "POLICY_SDK_ANALYTICS_IP_ONLY"
+                },
+                {
+                    "id": "q-B4",
+                    "text": "Review the privacy policy to see what it says about using user data",
+                    "leadsTo": "1.3",
+                    "evidence": "POLICY_DATA_USAGE_ADS"
+                }
+            ]
+        },
+        "1.1": {
+            "type": "policy",
+            "description": "WE PROMISE WE WILL NEVER SHARE YOUR EXACT AGE OR ANY DATA RELATED TO YOUR HEALTH WITH ANY THIRD PARTIES WITHOUT YOUR CONSENT OR KNOWLEDGE.\nPremom uses AppsFlyer, a mobile marketing platform based in the United States, to handle non-health Personal Data and third-party services do not have access to your health information through the Service unless shared directly.",
+            "options": []
+        },
+        "1.2": {
+            "type": "policy",
+            "description": "[We collect] non-identifiable information for purposes of tracking analytics of the usage of [the] application.\nThird-party analytics [and SDKs] identify a user solely by IP address.",
+            "options": []
+        },
+        "1.3": {
+            "type": "policy",
+            "description": "Data was used to [customize, measure and analyze] our services, content and advertising.\nWe may evaluate your use, preferences and interests for our own internal statistical and analytical purposes which we may use for general marketing purposes.\nWe do not use your personal information for purposes other than those outlined in [the privacy policy or terms of service].",
+            "options": []
+        },
+        "2": {
+            "description": "The app collected health information from multiple sources including user-inputted data (menstrual cycles, temperatures, pregnancy status, weight, hormone results), uploaded ovulation test strip pictures that the app analyzed, and imported body temperature data from Apple Health and Bluetooth thermometers.",
+            "options": []
+        },
+        "3": {
+            "description": "When users connected a Bluetooth thermometer, the app displayed: \"Please allow Premom to access your location and turn on the GPS for Bluetooth so it can find your thermometer\" and \"Allow Premom to access this device's location?\"",
+            "options": []
+        },
+        "4": {
+            "description": "Premom integrated SDKs, including Google Analytics, AppsFlyers, JPush, and U-Share, to track and analyze the users' interaction with the app.",
+            "options": [
+                {
+                    "id": "q-E1",
+                    "text": "Check how the interactions are logged",
+                    "leadsTo": "4.1",
+                    "evidence": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER"
+                },
+                {
+                    "id": "q-E2",
+                    "text": "Check how these SDK analytics track users",
+                    "leadsTo": "4.2",
+                    "evidence": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS"
+                },
+                {
+                    "id": "q-E3",
+                    "text": "Review the privacy policies of the third parties to see what they say about sharing data",
+                    "leadsTo": "4.3",
+                    "evidence": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS"
+                }
+            ]
+        },
+        "4.1": {
+            "description": "The app recorded user interactions as Custom App Events with titles such as \"Calendar/Report/LogFertility\", \"Log period-save\", which were transmitted to Google and AppsFlyer in plain text.",
+            "options": [
+                {
+                    "id": "q-notifications",
+                    "text": "Check if Easy Healthcare provided notifications about disclosure of health information to third parties",
+                    "leadsTo": "4.1.1",
+                    "evidence": "NO_NOTIFICATION_OF_DISCLOSURE"
+                }
+            ]
+        },
+        "4.1.1": {
+            "description": "Easy Healthcare did not provide notification to users, the Federal Trade Commission, or media outlets about disclosure of health information to Google and AppsFlyer.",
+            "options": []
+        },
+        "4.2": {
+            "description": "Through U-Share and JPush SDKs, the app transmitted users' social media account information, precise GPS coordinates, and various device identifiers (e.g., Android ID, IMEI, and MAC addresses).",
+            "options": []
+        },
+        "4.3": {
+            "description": "Umeng's privacy policies stated that Umeng has the right to use data collected through U-Share for advertising purposes and transfer the data to its advertising and media partners.\n\nJiguang's privacy policies stated that Jiguang may share data collected through JPush SDK with third parties.\n\nEasy Healthcare reviewed and agreed to both companies' terms of services and privacy policies.",
+            "options": []
+        }
+    },
+    "evidence": {
+        "POLICY_DATA_SHARING_PROMISES": {
+            "id": "POLICY_DATA_SHARING_PROMISES",
+            "title": "Premom promised not to share users' health data with third parties without consent.",
+            "category": "PRIVACY POLICY",
+            "key": "PP-1"
+        },
+        "POLICY_SDK_ANALYTICS_IP_ONLY": {
+            "id": "POLICY_SDK_ANALYTICS_IP_ONLY",
+            "title": "Premom promised to collect only non-identifiable data for analytics, with third parties able to identify users solely by IP address.",
+            "category": "PRIVACY POLICY",
+            "key": "PP-2"
+        },
+        "POLICY_DATA_USAGE_ADS": {
+            "id": "POLICY_DATA_USAGE_ADS",
+            "title": "Premom promised to use users' data only to customize, measure, and analyze the service.",
+            "category": "PRIVACY POLICY",
+            "key": "PP-3"
+        },
+        "HEALTH_INFO_COLLECTION_MULTISOURCE": {
+            "id": "HEALTH_INFO_COLLECTION_MULTISOURCE",
+            "title": "Premom collected health data through user inputs, uploaded test strips, and Apple Health imports.",
+            "category": "DATA COLLECTION",
+            "key": "DC-1"
+        },
+        "PERMISSIONS_LOCATION_FOR_BLUETOOTH": {
+            "id": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
+            "title": "Premom required location and GPS permissions so that the app could locate Bluetooth thermometers.",
+            "category": "APP PERMISSIONS",
+            "key": "AP-1"
+        },
+        "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER": {
+            "id": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
+            "title": "Premom transmitted events like \"Calendar/Report/LogFertility\" to third parties in plain text.",
+            "category": "DATA SHARING",
+            "key": "DS-1"
+        },
+        "SDKS_TRACKING_SENSITIVE_IDENTIFIERS": {
+            "id": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
+            "title": "Premom sent social media accounts, GPS coordinates, and device identifiers to U-Share and JPush SDKs.",
+            "category": "DATA SHARING",
+            "key": "DS-2"
+        },
+        "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS": {
+            "id": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
+            "title": "Easy Healthcare accepted policies allowing Umeng and Jiguang to share collected data with their third-party partners.",
+            "category": "PRIVACY POLICY",
+            "key": "PP-4"
+        },
+        "NO_NOTIFICATION_OF_DISCLOSURE": {
+            "id": "NO_NOTIFICATION_OF_DISCLOSURE",
+            "title": "Easy Healthcare did not notify users, the FTC, or media about disclosing health information to Google and AppsFlyer.",
+            "category": "NOTIFICATION",
+            "key": "N-1"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "claim": "POLICY_DATA_SHARING_PROMISES",
+                    "actual_practice": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
+                    "fieldDescription": "data sharing",
+                    "correctReportFeedback": "Despite promising not to share health data without consent, Premom transmitted plain-text events with descriptive titles such as \"Log period-save\" to Google and AppsFlyer. This violated FTC Act § 5(a), which prohibits deceptive practices that mislead consumers."
+                },
+                {
+                    "claim": "POLICY_SDK_ANALYTICS_IP_ONLY",
+                    "actual_practice": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
+                    "fieldDescription": "how third parties identify users",
+                    "correctReportFeedback": "Premom claimed third parties identified users only by IP address, yet it shared identifiable data such as social media accounts and device IDs. This violated FTC Act § 5(a), which prohibits deceptive practices that mislead consumers."
+                },
+                {
+                    "claim": "POLICY_DATA_USAGE_ADS",
+                    "actual_practice": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
+                    "fieldDescription": "data usage",
+                    "correctReportFeedback": "Premom claimed data would only be used for service customization, analytics, and marketing, yet Easy Healthcare allowed Umeng and Jiguang to use the data for their own advertising and share it with their partners. This violated FTC Act Section 5(a) as a deceptive practice that materially misrepresented data usages."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "deficient_disclosure": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
+                    "undisclosed_practice": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
+                    "fieldDescription": "location access",
+                    "correctReportFeedback": "Premom claimed location access was needed to connect Bluetooth thermometers, yet they shared it with their partners. This violated FTC Act Section 5(a) as a deceptive practice that materially misrepresented the purpose of collecting location data."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_HBNR",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "unauthorized_disclosure": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
+                    "notification_failure": "NO_NOTIFICATION_OF_DISCLOSURE",
+                    "fieldDescription": "health information disclosure",
+                    "correctReportFeedback": "Premom transmitted health-related events like \"Log period-save\" to Google and AppsFlyer in plain text, constituting a breach of unsecured health information. Easy Healthcare failed to notify users, the FTC, or media about this breach, violating Health Breach Notification Rule's (HBNR) notification requirements."
+                }
+            ]
+        }
+    ]
+}
