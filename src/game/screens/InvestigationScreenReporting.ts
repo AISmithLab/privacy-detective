@@ -455,12 +455,7 @@ export class InvestigationScreenReporting {
                 return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. ${filled}`
             }
 
-            // Fall back to generic near-match template, if provided
-            if (nearMatchTemplates?.message) {
-                return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. ${nearMatchTemplates.message.replace(/{fieldDescription}/g, fieldDescription)}`
-            }
-
-            return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. Review what the company promised about ${fieldDescription} in their privacy policy or permission requests, and compare it with what actually happened with user data transmitted to third parties.`
+            return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here.`
         }
 
         if (outcome.type === 'reasoning_misalignment') {

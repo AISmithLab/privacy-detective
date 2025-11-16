@@ -181,13 +181,13 @@
                     "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
                     "actual_practice": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
                     "fieldDescription": "voice recording deletion",
-                    "correctReportFeedback": "Amazon promised users could delete voice recordings at any time. However, Amazon kept written transcripts after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that misled users about data deletion."
+                    "correctReportFeedback": "Amazon promised users could delete voice recordings at any time. However, Amazon kept written transcripts after deletion. This misrepresentation of practices is a deceptive practice prohibited under FTC Act §5(a)."
                 },
                 {
                     "claim": "CLAIM_CAN_DELETE_GEOLOCATION",
                     "actual_practice": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",
                     "fieldDescription": "geolocation data deletion",
-                    "correctReportFeedback": "Amazon told users they could delete geolocation data via \"Manage Your Content and Devices.\" However, Amazon kept this data in secondary storage after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice about data deletion capabilities."
+                    "correctReportFeedback": "Amazon told users they could delete geolocation data via \"Manage Your Content and Devices.\" However, Amazon kept this data in secondary storage after deletion. This failure to disclose practices is a deceptive practice prohibited under FTC Act §5(a)."
                 }
             ]
         },
@@ -198,7 +198,7 @@
                     "child_user_base": "CHILDREN_SERVICES_UNDER_13",
                     "retention_duration": "DEFAULT_INDEFINITE_RETENTION",
                     "fieldDescription": "children's data retention",
-                    "correctReportFeedback": "Amazon offered services for children under 13 (Echo Dot Kids, FreeTime). Amazon set voice recordings to be kept indefinitely by default.\n\nThis violated COPPA's requirement to keep children's data only as long as necessary."
+                    "correctReportFeedback": "Amazon offered child-directed services for children under 13, such as Echo Dot Kids and FreeTime, but set users' voice recordings to be kept indefinitely by default. Keeping children's data longer than reasonably necessary violated COPPA's data retention rule."
                 }
             ]
         },
@@ -209,7 +209,7 @@
                     "child_user_base": "CHILDREN_SERVICES_UNDER_13",
                     "parental_control_failure": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
                     "fieldDescription": "parents' right to delete children's data",
-                    "correctReportFeedback": ""
+                    "correctReportFeedback": "Amazon offered child-directed services for children under 13 but did not provide parents an effective way to delete their children's voice recordings. Failing to give parents meaningful control over their children's data violates COPPA's parental data rights."
                 }
             ]
         },
@@ -220,7 +220,7 @@
                     "child_user_base": "CHILDREN_SERVICES_UNDER_13",
                     "undisclosed_practice": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
                     "fieldDescription": "failure to inform parents about retention of children's data",
-                    "correctReportFeedback": ""
+                    "correctReportFeedback": "Amazon offered child-directed services for children under 13 but failed to clearly tell parents that they retained transcripts of children's voice recordings even after deletion. This deficient parental notice violated COPPA's parental notice requirements."
                 }
             ]
         }

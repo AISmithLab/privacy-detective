@@ -63,7 +63,6 @@ export interface ViolationDefinition {
 
 export interface ViolationFeedbackTemplate {
     near_match?: {
-        message?: string
         byField?: {
             [fieldKey: string]: {
                 message: string

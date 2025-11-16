@@ -103,13 +103,12 @@
                         "message": "Rethink your Claim: what was promised about {fieldDescription} in the company's consumer-facing statements."
                     },
                     "actual_practice": {
-                        "message": "Rethink your Actual Practice: what actually happened in {fieldDescription} that conflicts with the claim."
+                        "message": "Rethink your Actual Practice: what actually happened in {fieldDescription}."
                     }
-                },
-                "message": "You've correctly identified a Misrepresentation of Practices violation. Compare what the company promised about {fieldDescription} in its privacy policy, UI text, or permission requests with what actually happened in practice."
+                }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's an unidentified gap between the company's claims and its actual practices. Re-examine the {field} to see whether any consumer-facing promises conflict with what actually happened."
+                "messageTemplate": "Not a match yet. There's a misrepresentation of practices you haven't captured. Review the {field} to see whether any consumer-facing promises conflict with what actually happened."
             }
         },
         "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES": {
@@ -121,11 +120,10 @@
                     "undisclosed_practice": {
                         "message": "Rethink the Undisclosed Practice: what the company actually did in {fieldDescription} that was not clearly disclosed."
                     }
-                },
-                "message": "You've correctly identified a Failure to Disclose Practices violation. Focus on what the company failed to tell users about its data practices and how that hidden or obscured practice affects consumers."
+                }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There is still an undisclosed practice or deficient disclosure you're missing. Review the {field} to see whether the company omitted or obscured important information about its actual data practices."
+                "messageTemplate": "Not a match yet. There is still a failure to disclose practices you haven't captured. Review the {field} to see whether the company omitted or obscured information about its actual data practices."
             }
         },
         "VIOLATION_HBNR": {
@@ -135,13 +133,12 @@
                         "message": "Rethink the Unauthorized Disclosure: what health information was disclosed to third parties."
                     },
                     "notification_failure": {
-                        "message": "Rethink the Notification Failure: whether required notifications were provided."
+                        "message": "Rethink the Notification Failure: did the company fail to notify users, the FTC, or media about the unauthorized disclosure of health information?"
                     }
-                },
-                "message": "You've correctly identified this as a Health Breach Notification Rule violation. Review what health information was disclosed to third parties and whether the company provided required notifications to users, the FTC, or media."
+                }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's an unidentified health information breach notification violation. Review what health information was disclosed regarding {field} and whether the company provided required notifications to users, the FTC, or media."
+                "messageTemplate": "Not a match yet. There's a health breach notification failure you haven't captured. Review what health information was disclosed regarding {field} and whether the company provided required notifications to users, the FTC, or media."
             }
         },
         "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {
@@ -151,13 +148,12 @@
                         "message": "Rethink the Child User Base: what evidence shows that the service collects personal information from children under 13."
                     },
                     "retention_duration": {
-                        "message": "Rethink the Retention Duration: how long children's personal information is actually kept and whether that exceeds what is reasonably necessary."
+                        "message": "Rethink the Retention Duration: are children's personal information kept longer than reasonably necessary?"
                     }
-                },
-                "message": "You've correctly identified an Excessive Retention of Children's Data violation. Make sure you show both that the service collects data from children under 13 and that their personal information is kept longer than reasonably needed for the stated purpose."
+                }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's an unidentified issue with how long children's personal information is kept. Re-examine the {field} to show that the service targets or collects data from children and that their data is retained longer than reasonably necessary."
+                "messageTemplate": "Not a match yet. There's an excessive retention of children's data you haven't captured. Review the {field} to show that the service targets children and that their data is retained longer than reasonably necessary."
             }
         },
         "VIOLATION_FAILURE_TO_RESPECT_PARENTS_DATA_RIGHTS": {
@@ -169,11 +165,10 @@
                     "parental_control_failure": {
                         "message": "Rethink the Parental Control Failure: how the company failed to let parents review, delete, or refuse further collection or use of their children's personal information."
                     }
-                },
-                "message": "You've correctly identified a Failure of Parental Data Control Rights violation. Connect evidence that the service collects children's data with how the company did not honor parents' rights to review, delete, or limit that data."
+                }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There is an unidentified problem with how parents can control their children's data. Revisit the {field} to see whether the service both collects children's information and fails to let parents exercise their COPPA control rights."
+                "messageTemplate": "Not a match yet. There is a failure to respect parents' data rights you haven't captured. Review the {field} to see whether the service both collects children's information and fails to let parents control their children's data."
             }
         },
         "VIOLATION_DEFICIENT_PARENTAL_NOTICE": {
@@ -185,11 +180,10 @@
                     "undisclosed_practice": {
                         "message": "Rethink the Undisclosed Practice: what the company did with children's personal information that was not clearly or fully disclosed to parents."
                     }
-                },
-                "message": "You've correctly identified a Deficient Parental Notice violation. Show that the service collects children's data and that parents were not given clear, complete, and accurate notice about how that information would be collected, used, or disclosed."
+                }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's still a gap in how the company notified parents about children's data practices. Re-examine the {field} to see whether the service targets children and fails to provide clear, complete notice to parents."
+                "messageTemplate": "Not a match yet. There's still a deficient parental notice you haven't captured. Review the {field} to see whether the service targets children and fails to provide clear, complete notice to parents."
             }
         },
         "VIOLATION_NEGATIVE_OPTION_MARKETING": {
@@ -198,11 +192,10 @@
                     "negative_option_design": {
                         "message": "Rethink the Negative Option Design: how the interface treats consumer silence or inaction as consent to be charged or enrolled."
                     }
-                },
-                "message": "You've correctly identified a Negative Option Marketing violation. Focus on how the design treats a user's silence, failure to cancel, or default selection as agreement to be charged or to continue receiving goods or services."
+                }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There is still a negative option design you haven't captured. Review the {field} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
+                "messageTemplate": "Not a match yet. There is still a negative option marketing you haven't captured. Review the {field} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
             }
         }
     }

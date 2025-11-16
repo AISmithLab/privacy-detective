@@ -145,7 +145,11 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
             const feedbackTemplates = {
                 VIOLATION_UNFAIR_OR_DECEPTIVE: {
                     near_match: {
-                        message: 'You\'ve correctly identified that there\'s an unfair or deceptive practice violation here. Review what the company promised about {fieldDescription} in their privacy policy or permission requests, and compare it with what actually happened with user data transmitted to third parties.',
+                        byField: {
+                            claim: {
+                                message: 'Rethink your Claim: what was promised about {fieldDescription} in the company\'s consumer-facing statements.',
+                            },
+                        },
                     },
                 },
             }
@@ -155,6 +159,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
             mockDataLoader.getViolationDefinition.mockReturnValue({
                 id: 'VIOLATION_UNFAIR_OR_DECEPTIVE',
                 title: 'Unfair or Deceptive Practices',
+                fields: [{ label: 'Claim', description: 'The promise' }, { label: 'Actual Behavior', description: 'The behavior' }],
             })
 
                 ; (reporting as any).state.selectedViolationId = 'VIOLATION_UNFAIR_OR_DECEPTIVE'
@@ -167,7 +172,54 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
 
             expect(result.success).toBe(false)
             expect((reporting as any).state.matchedFeedback).toContain('So close!')
+            expect((reporting as any).state.matchedFeedback).toContain('Rethink your Claim')
             expect((reporting as any).state.matchedFeedback).toContain('data sharing')
+        })
+
+        it('should use hardcoded fallback when no field-specific message exists', () => {
+            const violation: ViolationType = {
+                id: 'VIOLATION_UNFAIR_OR_DECEPTIVE',
+                title: 'Unfair or Deceptive Practices',
+                description: 'Test violation',
+                fields: [
+                    { label: 'Claim', description: 'The promise' },
+                    { label: 'Actual Behavior', description: 'The behavior' },
+                ],
+                acceptableFieldEvidenceSets: [
+                    {
+                        claim: 'CORRECT_CLAIM',
+                        actual_behavior: 'CORRECT_BEHAVIOR',
+                        fieldDescription: 'data sharing',
+                    },
+                ],
+            }
+
+            const feedbackTemplates = {
+                VIOLATION_UNFAIR_OR_DECEPTIVE: {
+                    near_match: {
+                        byField: {},
+                    },
+                },
+            }
+
+            mockGetViolations.mockReturnValue([violation])
+            mockDataLoader.getFeedbackTemplates.mockReturnValue(feedbackTemplates)
+            mockDataLoader.getViolationDefinition.mockReturnValue({
+                id: 'VIOLATION_UNFAIR_OR_DECEPTIVE',
+                title: 'Unfair or Deceptive Practices',
+                fields: [{ label: 'Claim', description: 'The promise' }, { label: 'Actual Behavior', description: 'The behavior' }],
+            })
+
+                ; (reporting as any).state.selectedViolationId = 'VIOLATION_UNFAIR_OR_DECEPTIVE'
+                ; (reporting as any).state.selectedEvidenceByField = new Map([
+                    [0, 'WRONG_CLAIM'],
+                    [1, 'CORRECT_BEHAVIOR'],
+                ])
+
+            const result = reporting.submitReport()
+
+            expect(result.success).toBe(false)
+            expect((reporting as any).state.matchedFeedback).toBe('So close! You\'ve correctly identified that there\'s a unfair or deceptive practices violation here.')
         })
 
         it('should not match near_match when differences are more than one', () => {
@@ -467,7 +519,11 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
             const feedbackTemplates = {
                 VIOLATION_UNFAIR_OR_DECEPTIVE: {
                     near_match: {
-                        message: 'You\'ve correctly identified that there\'s an unfair or deceptive practice violation here. Review what the company promised about {fieldDescription} in their privacy policy or permission requests, and compare it with what actually happened with user data transmitted to third parties.',
+                        byField: {
+                            claim: {
+                                message: 'Rethink your Claim: what was promised about {fieldDescription} in the company\'s consumer-facing statements.',
+                            },
+                        },
                     },
                 },
             }
@@ -477,6 +533,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
             mockDataLoader.getViolationDefinition.mockReturnValue({
                 id: 'VIOLATION_UNFAIR_OR_DECEPTIVE',
                 title: 'Unfair or Deceptive Practices',
+                fields: [{ label: 'Claim', description: 'The promise' }, { label: 'Actual Behavior', description: 'The behavior' }],
             })
 
                 ; (reporting as any).state.selectedViolationId = 'VIOLATION_UNFAIR_OR_DECEPTIVE'
@@ -490,6 +547,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
 
             expect(result.success).toBe(false)
             expect((reporting as any).state.matchedFeedback).toContain('So close!')
+            expect((reporting as any).state.matchedFeedback).toContain('Rethink your Claim')
             expect((reporting as any).state.matchedFeedback).toContain('location access')
         })
 
