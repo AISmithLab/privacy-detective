@@ -198,29 +198,34 @@
             },
             "violations": [
                 {
-                    "violationId": "VIOLATION_UNFAIR_OR_DECEPTIVE",
+                    "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
                     "acceptableFieldEvidenceSets": [
                         {
                             "claim": "POLICY_DATA_SHARING_PROMISES",
-                            "actual_behavior": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
+                            "actual_practice": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
                             "fieldDescription": "data sharing",
                             "correctReportFeedback": "Despite promising not to share health data without consent, Premom transmitted plain-text events with descriptive titles such as \"Log period-save\" to Google and AppsFlyer. This violated FTC Act § 5(a), which prohibits deceptive practices that mislead consumers."
                         },
                         {
                             "claim": "POLICY_SDK_ANALYTICS_IP_ONLY",
-                            "actual_behavior": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
+                            "actual_practice": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
                             "fieldDescription": "how third parties identify users",
                             "correctReportFeedback": "Premom claimed third parties identified users only by IP address, yet it shared identifiable data such as social media accounts and device IDs. This violated FTC Act § 5(a), which prohibits deceptive practices that mislead consumers."
                         },
                         {
                             "claim": "POLICY_DATA_USAGE_ADS",
-                            "actual_behavior": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
+                            "actual_practice": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
                             "fieldDescription": "data usage",
                             "correctReportFeedback": "Premom claimed data would only be used for service customization, analytics, and marketing, yet Easy Healthcare allowed Umeng and Jiguang to use the data for their own advertising and share it with their partners. This violated FTC Act Section 5(a) as a deceptive practice that materially misrepresented data usages."
-                        },
+                        }
+                    ]
+                },
+                {
+                    "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES",
+                    "acceptableFieldEvidenceSets": [
                         {
-                            "claim": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
-                            "actual_behavior": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
+                            "deficient_disclosure": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
+                            "undisclosed_practice": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
                             "fieldDescription": "location access",
                             "correctReportFeedback": "Premom claimed location access was needed to connect Bluetooth thermometers, yet they shared it with their partners. This violated FTC Act Section 5(a) as a deceptive practice that materially misrepresented the purpose of collecting location data."
                         }
@@ -236,18 +241,13 @@
                             "correctReportFeedback": "Premom transmitted health-related events like \"Log period-save\" to Google and AppsFlyer in plain text, constituting a breach of unsecured health information. Easy Healthcare failed to notify users, the FTC, or media about this breach, violating Health Breach Notification Rule's (HBNR) notification requirements."
                         }
                     ]
-                },
-                {
-                    "violationId": "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT",
-                    "acceptableFieldEvidenceSets": []
                 }
             ]
         },
-
-        "amazonalexa": {
-            "id": "amazonalexa",
-            "title": "Amazon Alexa",
-            "description": "Investigation of privacy practices in Amazon’s Alexa virtual assistant, integrated into Echo devices and the Alexa mobile app.",
+        "alexa": {
+            "id": "alexa",
+            "title": "Alexa",
+            "description": "Investigation of privacy practices in Amazon's Alexa virtual assistant, integrated into Echo devices and the Alexa mobile app.",
             "startNode": "start",
             "nodes": {
                 "start": {
@@ -283,13 +283,13 @@
                             "id": "q-voice-commands",
                             "text": "Check how Alexa handle the users' voice commands",
                             "leadsTo": "A4",
-                            "evidence": "VOICE_RECORDING_AUDIO_TEXT_FORMAT" 
+                            "evidence": "VOICE_RECORDING_AUDIO_TEXT_FORMAT"
                         },
-                        { 
-                            "id": "q-retention", 
+                        {
+                            "id": "q-retention",
                             "text": "Check how long are the users' voice recordings retained",
                             "leadsTo": "A6",
-                            "evidence": "DEFAULT_INDEFINITE_RETENTION" 
+                            "evidence": "DEFAULT_INDEFINITE_RETENTION"
                         }
                     ]
                 },
@@ -298,12 +298,11 @@
                     "description": "To use the product, parents create profiles for their children. Children's profile are linked to their parent's.",
                     "options": [
                         {
-                          "id": "q-privacy-disclosure",
-                          "text": "Check if Amazon provides privacy disclosures to the users and their parents",
-                          "leadsTo": "A3",
-                          "evidence": "CHILDREN_PRIVACY_DISCLOSURE_DELETE"
+                            "id": "q-privacy-disclosure",
+                            "text": "Check if Amazon provides privacy disclosures to the users and their parents",
+                            "leadsTo": "A3",
+                            "evidence": "CHILDREN_PRIVACY_DISCLOSURE_DELETE"
                         }
-
                     ]
                 },
                 "A3": {
@@ -318,7 +317,7 @@
                     "options": [
                         {
                             "id": "q-access",
-                            "text": "Check who has access to these voice recordings",
+                            "text": "Check who has access to these data",
                             "leadsTo": "A5",
                             "evidence": "EMPLOYEE_ACCESS_30K_NO_BUSINESS_NEED"
                         }
@@ -334,12 +333,17 @@
                     "description": "Amazon set its default settings to retain users' voice recordings indefinitely.",
                     "options": [
                         {
-                            "id": "q-delete-ui",
-                            "text": "Check what would users see when they request to delete their or their children's voice recordings",
-                            "leadsTo": "A7",
-                            "evidence": "UI_HIDES_DELETED_RECORDINGS"
+                            "id": "q-voice-data-deletion",
+                            "text": "Check what happens when users request to delete their or their children's voice recordings",
+                            "leadsTo": "B7",
+                            "evidence": "RETAINED_TRANSCRIPTS_AFTER_DELETE"
                         }
                     ]
+                },
+                "A7": {
+                    "id": "A7",
+                    "description": "Amazon deleted the voice recordings but retained written transcripts for product improvement.",
+                    "options": []
                 },
                 "B1": {
                     "id": "B1",
@@ -354,7 +358,7 @@
                         {
                             "id": "q-geolocation-delete",
                             "text": "Check what happens when users requested to delete their geolocation data",
-                            "leadsTo": "B4",
+                            "leadsTo": "B3",
                             "evidence": "RETAINED_GEOLOCATION_SECONDARY_STORAGE"
                         }
                     ]
@@ -362,45 +366,26 @@
                 "B2": {
                     "id": "B2",
                     "description": "Amazon tells users that they can delete their geolocation information at any time using its \"Manage Your Content and Devices\" feature.",
-                     "options": [
-                        {
-                            "id": "q-delete-voice",
-                            "text": "Check what happened to the data when users request to delete their or their children's voice recordings",
-                            "leadsTo": "B3",
-                            "evidence": "RETAINED_TRANSCRIPTS_AFTER_DELETE"
-                        }
-                    ]
-                },
-                "B3": {
-                    "id": "B3",
-                    "description": "Alexa deleted the voice recordings but retained written transcripts for product improvement.",
                     "options": []
                 },
                 "B4": {
-                    "id": "B4",
+                    "id": "B3",
                     "description": "Amazon retained Alexa App users' geolocation information in secondary data storage locations.",
                     "options": []
                 }
             },
-
             "evidence": {
                 "CHILDREN_SERVICES_UNDER_13": {
                     "id": "CHILDREN_SERVICES_UNDER_13",
                     "title": "Echo Dot Kids and FreeTime services are aimed at children under 13 years old.",
-                    "category": "SYSTEM DESIGN",
-                    "key": "SD-1"
-                },
-                "PARENT_CHILD_PROFILE_LINKING": {
-                    "id": "PARENT_CHILD_PROFILE_LINKING",
-                    "title": "Parents create profiles for children, and children's profiles are linked to parent accounts.",
-                    "category": "USER ACCOUNTS",
-                    "key": "UA-1"
+                    "category": "USER BASE",
+                    "key": "UB-1"
                 },
                 "CHILDREN_PRIVACY_DISCLOSURE_DELETE": {
                     "id": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
                     "title": "Amazon's Children's Privacy Disclosure states users can delete voice recordings at any time.",
-                    "category": "PRIVACY DISCLOSURE",
-                    "key": "PD-1"
+                    "category": "PRIVACY POLICY",
+                    "key": "PP-1"
                 },
                 "VOICE_RECORDING_AUDIO_TEXT_FORMAT": {
                     "id": "VOICE_RECORDING_AUDIO_TEXT_FORMAT",
@@ -420,23 +405,17 @@
                     "category": "DATA RETENTION",
                     "key": "DR-1"
                 },
-                "UI_HIDES_DELETED_RECORDINGS": {
-                    "id": "UI_HIDES_DELETED_RECORDINGS",
-                    "title": "When users deleted recordings, the play button and text disappeared from the UI.",
-                    "category": "USER INTERFACE",
-                    "key": "UI-1"
-                },
                 "GEOLOCATION_PROMPT_ACCURACY": {
                     "id": "GEOLOCATION_PROMPT_ACCURACY",
-                    "title": "Alexa App requested geolocation access to respond more accurately to user requests.",
+                    "title": "The Alexa App requested geolocation access to respond more accurately to user requests.",
                     "category": "APP PERMISSIONS",
                     "key": "AP-1"
                 },
                 "CLAIM_CAN_DELETE_GEOLOCATION": {
                     "id": "CLAIM_CAN_DELETE_GEOLOCATION",
                     "title": "Amazon told users they can delete geolocation data via \"Manage Your Content and Devices\".",
-                    "category": "PRIVACY DISCLOSURE",
-                    "key": "PD-2"
+                    "category": "PRIVACY POLICY",
+                    "key": "PP-2"
                 },
                 "RETAINED_TRANSCRIPTS_AFTER_DELETE": {
                     "id": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
@@ -450,89 +429,96 @@
                     "category": "DATA RETENTION",
                     "key": "DR-3"
                 }
+            }
+        },
+        "violations": [
+            {
+                "violationId": "VIOLATION_UNFAIR_OR_DECEPTIVE",
+                "acceptableFieldEvidenceSets": [
+                    {
+                        "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
+                        "actual_behavior": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
+                        "fieldDescription": "voice recording deletion",
+                        "correctReportFeedback": "Amazon promised users could delete voice recordings at any time. However, Amazon kept written transcripts after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that misled users about data deletion."
+                    },
+                    {
+                        "claim": "CLAIM_CAN_DELETE_GEOLOCATION",
+                        "actual_behavior": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",
+                        "fieldDescription": "geolocation data deletion",
+                        "correctReportFeedback": "Amazon told users they could delete geolocation data via \"Manage Your Content and Devices.\" However, Amazon kept this data in secondary storage after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice about data deletion capabilities."
+                    }
+                ]
             },
-            "violations": [ 
-                {
-                    "violationId": "VIOLATION_UNFAIR_OR_DECEPTIVE",
-                    "acceptableFieldEvidenceSets": [
-                        {
-                            "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
-                            "actual_behavior": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
-                            "fieldDescription": "voice recording deletion",
-                            "correctReportFeedback": "Amazon promised users could delete voice recordings at any time. However, Amazon kept written transcripts after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that misled users about data deletion."
-                        },
-                        {
-                            "claim": "CLAIM_CAN_DELETE_GEOLOCATION",
-                            "actual_behavior": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",
-                            "fieldDescription": "geolocation data deletion",
-                            "correctReportFeedback": "Amazon told users they could delete geolocation data via \"Manage Your Content and Devices.\" However, Amazon kept this data in secondary storage after deletion.\n\nThis violated FTC Act Section 5(a) as a deceptive practice about data deletion capabilities."
-                        },
-                        {
-                            "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
-                            "actual_behavior": "UI_HIDES_DELETED_RECORDINGS",
-                            "fieldDescription": "deletion confirmation",
-                            "correctReportFeedback": "Amazon's interface hid the play button and text when users deleted recordings. This made it seem like data was fully deleted, but transcripts remained.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that misled users about deletion status."
-                        }
-                    ]
-                },
-                {
-                    "violationId": "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA",
-                    "acceptableFieldEvidenceSets": [
-                        {
-                            "children_service": "CHILDREN_SERVICES_UNDER_13",
-                            "indefinite_retention": "DEFAULT_INDEFINITE_RETENTION",
-                            "fieldDescription": "children's voice recording retention",
-                            "correctReportFeedback": "Amazon offered services for children under 13 (Echo Dot Kids, FreeTime). Amazon set voice recordings to be kept indefinitely by default.\n\nThis violated COPPA's requirement to keep children's data only as long as necessary."
-                        }
-                    ]
-                },
-                {
-                    "violationId": "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL",
-                    "acceptableFieldEvidenceSets": [
-                        {
-                            "children_service": "CHILDREN_SERVICES_UNDER_13",
-                            "deletion_claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
-                            "actual_retention": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
-                            "fieldDescription": "parental deletion rights",
-                            "correctReportFeedback": "Amazon told parents they could delete children's voice recordings. However, Amazon kept transcripts after deletion.\n\nThis violated COPPA's requirement to let parents fully delete their children's personal information."
-                        }
-                    ]
-                },
-                {
-                    "violationId": "VIOLATION_DEFICIENT_PARENTAL_NOTICE",
-                    "acceptableFieldEvidenceSets": [
-                        {
-                            "children_service": "CHILDREN_SERVICES_UNDER_13",
-                            "employee_access": "EMPLOYEE_ACCESS_30K_NO_BUSINESS_NEED",
-                            "fieldDescription": "employee access disclosure",
-                             "correctReportFeedback": "Amazon gave 30,000 employees access to children's voice recordings (15,000 without business need). Amazon did not disclose this broad access to parents.\n\nThis violated COPPA's requirement to clearly inform parents about how children's data is accessed and used."
-                        }
-                    ]
-                }
-                        
-            ]
-        }
+            {
+                "violationId": "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA",
+                "acceptableFieldEvidenceSets": [
+                    {
+                        "child_user_base": "CHILDREN_SERVICES_UNDER_13",
+                        "retention_duration": "DEFAULT_INDEFINITE_RETENTION",
+                        "fieldDescription": "children's data retention",
+                        "correctReportFeedback": "Amazon offered services for children under 13 (Echo Dot Kids, FreeTime). Amazon set voice recordings to be kept indefinitely by default.\n\nThis violated COPPA's requirement to keep children's data only as long as necessary."
+                    }
+                ]
+            },
+            {
+                "violationId": "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL",
+                "acceptableFieldEvidenceSets": [
+                    {
+                        "child_user_base": "CHILDREN_SERVICES_UNDER_13",
+                        "parental_control_failure": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
+                        "fieldDescription": "parents' right to delete children's data",
+                        "correctReportFeedback": ""
+                    }
+                ]
+            },
+            {
+                "violationId": "VIOLATION_DEFICIENT_PARENTAL_NOTICE",
+                "acceptableFieldEvidenceSets": [
+                    {
+                        "child_user_base": "CHILDREN_SERVICES_UNDER_13",
+                        "undisclosed_practice": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
+                        "fieldDescription": "failure to inform parents about retention of children's data",
+                        "correctReportFeedback": ""
+                    }
+                ]
+            }
+        ]
     },
     "violationDefinitions": {
-        "VIOLATION_UNFAIR_OR_DECEPTIVE": {
-            "id": "VIOLATION_UNFAIR_OR_DECEPTIVE",
-            "title": "Unfair or Deceptive Practices",
-            "description": "A practice is unfair or deceptive when it misleads consumers or causes significant harm they cannot reasonably avoid and that offers no compensating benefit.",
+        "VIOLATION_MISREPRESENTATION_OF_PRACTICES": {
+            "id": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+            "title": "Misrepresentation of Practices",
+            "description": "Occurs when a company makes a consumer-facing claim that is inconsistent with its actual practices (FTC Act §5(a))",
             "fields": [
                 {
                     "label": "Claim",
-                    "description": "The promise or statement made by the company"
+                    "description": "The consumer-facing statement, promise, or impression created by the company"
                 },
                 {
-                    "label": "Actual Behavior",
-                    "description": "The actual behavior that contradicts the claim"
+                    "label": "Actual Practice",
+                    "description": "The company's actual practice that differs from the claim"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES": {
+            "id": "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES",
+            "title": "Failure to Disclose Practices",
+            "description": "Occurs when a company omits or incompletely discloses information about its products or data practices (FTC Act §5(a))",
+            "fields": [
+                {
+                    "label": "Deficient Disclosure",
+                    "description": "The incomplete, missing, or obscured disclosure that fails to fully describe the company's practices"
+                },
+                {
+                    "label": "Undisclosed Practice",
+                    "description": "The practice that is done but not fully or clearly disclosed"
                 }
             ]
         },
         "VIOLATION_HBNR": {
             "id": "VIOLATION_HBNR",
-            "title": "Health Breach Notification Rule",
-            "description": "Failure to provide notifications when health information is disclosed to third parties.",
+            "title": "Health Breach Notification Failure",
+            "description": "Occurs when a company fails to notify users that their health information was shared with third parties (Health Breach Notification Rule)",
             "fields": [
                 {
                     "label": "Unauthorized Disclosure",
@@ -544,37 +530,94 @@
                 }
             ]
         },
-        "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
-            "id": "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT",
-            "title": "Failure to Obtain Parental Consent",
-            "description": "Collecting or using personal information from children under 13 without obtaining parental consent.",
+        "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {
+            "id": "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA",
+            "title": "Excessive Retention of Children's Data",
+            "description": "Occurs when a company keeps children's personal information longer than reasonably needed for the purpose it was collected (COPPA §312.10)",
             "fields": [
                 {
-                    "label": "Child Data Collection",
-                    "description": "Collection of personal information from children under 13."
+                    "label": "Child User Base",
+                    "description": "Evidence that the product or service collects personal information from children under 13"
                 },
                 {
-                    "label": "Consent Failure",
-                    "description": "Failure to obtain parental consent before collecting, using, or sharing the child's information."
+                    "label": "Retention Duration",
+                    "description": "Actual retention period for children's personal information"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL": {
+            "id": "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL",
+            "title": "Failure of Parental Data Control Rights",
+            "description": "Occurs when a company does not honor parents' rights to review, delete, or refuse further collection or use of their children's personal information (COPPA §312.6(a)(2))",
+            "fields": [
+                {
+                    "label": "Child User Base",
+                    "description": "Evidence that the product or service collects personal information from children under 13"
+                },
+                {
+                    "label": "Parental Control Failure",
+                    "description": "Failure to respect parental control rights to control their children's personal information"
+                }
+            ]
+        },
+        "VIOLATION_DEFICIENT_PARENTAL_NOTICE": {
+            "id": "VIOLATION_DEFICIENT_PARENTAL_NOTICE",
+            "title": "Deficient Parental Notice",
+            "description": "Occurs when a company fails to provide clear, complete, and accurate notice to parents about its collection, use, or disclosure of children's personal information (COPPA §312.4)",
+            "fields": [
+                {
+                    "label": "Child User Base",
+                    "description": "Evidence that the product or service collects personal information from children under 13"
+                },
+                {
+                    "label": "Undisclosed Practice",
+                    "description": "The practice that is done but not fully or clearly disclosed to the parents"
+                }
+            ]
+        },
+        "VIOLATION_NEGATIVE_OPTION_MARKETING": {
+            "id": "VIOLATION_NEGATIVE_OPTION_MARKETING",
+            "title": "Negative Option Marketing",
+            "description": "Occurs when a company use a negative option feature where consumer's silence or inaction is treated as acceptance (ROSCA §4)",
+            "fields": [
+                {
+                    "label": "Negative Option Design",
+                    "description": "Design that treats consumer silence or inaction as acceptance of goods or services"
                 }
             ]
         }
     },
     "feedbackTemplates": {
-        "VIOLATION_UNFAIR_OR_DECEPTIVE": {
+        "VIOLATION_MISREPRESENTATION_OF_PRACTICES": {
             "near_match": {
                 "byField": {
                     "claim": {
-                        "message": "Rethink your Claim: what was promised about {fieldDescription}."
+                        "message": "Rethink your Claim: what was promised about {fieldDescription} in the company's consumer-facing statements."
                     },
-                    "actual_behavior": {
-                        "message": "Rethink your Actual Behavior: what happened in {fieldDescription} that contradicts the claim."
+                    "actual_practice": {
+                        "message": "Rethink your Actual Practice: what actually happened in {fieldDescription} that conflicts with the claim."
                     }
                 },
-                "message": "You've correctly identified that there's an unfair or deceptive practice violation here. Review what the company promised about {fieldDescription} in their privacy policy or permission requests, and compare it with what actually happened with user data transmitted to third parties."
+                "message": "You've correctly identified a Misrepresentation of Practices violation. Compare what the company promised about {fieldDescription} in its privacy policy, UI text, or permission requests with what actually happened in practice."
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's an unidentified gap between the company's claims and their actual practices. Review what they promised on {field} in their privacy policy or permission requests versus what actually happened."
+                "messageTemplate": "Not a match yet. There's an unidentified gap between the company's claims and its actual practices. Re-examine the {field} to see whether any consumer-facing promises conflict with what actually happened."
+            }
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES": {
+            "near_match": {
+                "byField": {
+                    "deficient_disclosure": {
+                        "message": "Rethink the Deficient Disclosure: what information about {fieldDescription} was incomplete."
+                    },
+                    "undisclosed_practice": {
+                        "message": "Rethink the Undisclosed Practice: what the company actually did in {fieldDescription} that was not clearly disclosed."
+                    }
+                },
+                "message": "You've correctly identified a Failure to Disclose Practices violation. Focus on what the company failed to tell users about its data practices and how that hidden or obscured practice affects consumers."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There is still an undisclosed practice or deficient disclosure you're missing. Review the {field} to see whether the company omitted or obscured important information about its actual data practices."
             }
         },
         "VIOLATION_HBNR": {
@@ -593,20 +636,65 @@
                 "messageTemplate": "Not a match yet. There's an unidentified health information breach notification violation. Review what health information was disclosed regarding {field} and whether the company provided required notifications to users, the FTC, or media."
             }
         },
-        "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
+        "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {
             "near_match": {
                 "byField": {
-                    "child_data_collection": {
-                        "message": "Rethink Child Data Collection: what information from children under 13 was collected."
+                    "child_user_base": {
+                        "message": "Rethink the Child User Base: what evidence shows that the service collects personal information from children under 13."
                     },
-                    "consent_failure": {
-                        "message": "Rethink Consent Failure: whether verifiable parental consent was obtained first."
+                    "retention_duration": {
+                        "message": "Rethink the Retention Duration: how long children's personal information is actually kept and whether that exceeds what is reasonably necessary."
                     }
                 },
-                "message": "You've correctly identified this as a COPPA violation. Review evidence about who uses this app and their ages, what personal information was collected from children, and whether any parental consent mechanism existed."
+                "message": "You've correctly identified an Excessive Retention of Children's Data violation. Make sure you show both that the service collects data from children under 13 and that their personal information is kept longer than reasonably needed for the stated purpose."
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's an unidentified children's privacy violation. Review what information was collected about {field} from children under 13 and whether verifiable parental consent was obtained."
+                "messageTemplate": "Not a match yet. There's an unidentified issue with how long children's personal information is kept. Re-examine the {field} to show that the service targets or collects data from children and that their data is retained longer than reasonably necessary."
+            }
+        },
+        "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL": {
+            "near_match": {
+                "byField": {
+                    "child_user_base": {
+                        "message": "Rethink the Child User Base: what evidence shows that the product or service collects personal information from children under 13."
+                    },
+                    "parental_control_failure": {
+                        "message": "Rethink the Parental Control Failure: how the company failed to let parents review, delete, or refuse further collection or use of their children's personal information."
+                    }
+                },
+                "message": "You've correctly identified a Failure of Parental Data Control Rights violation. Connect evidence that the service collects children's data with how the company did not honor parents' rights to review, delete, or limit that data."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There is an unidentified problem with how parents can control their children's data. Revisit the {field} to see whether the service both collects children's information and fails to let parents exercise their COPPA control rights."
+            }
+        },
+        "VIOLATION_DEFICIENT_PARENTAL_NOTICE": {
+            "near_match": {
+                "byField": {
+                    "child_user_base": {
+                        "message": "Rethink the Child User Base: what shows that children under 13 use the service or have their personal information collected."
+                    },
+                    "undisclosed_practice": {
+                        "message": "Rethink the Undisclosed Practice: what the company did with children's personal information that was not clearly or fully disclosed to parents."
+                    }
+                },
+                "message": "You've correctly identified a Deficient Parental Notice violation. Show that the service collects children's data and that parents were not given clear, complete, and accurate notice about how that information would be collected, used, or disclosed."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There's still a gap in how the company notified parents about children's data practices. Re-examine the {field} to see whether the service targets children and fails to provide clear, complete notice to parents."
+            }
+        },
+        "VIOLATION_NEGATIVE_OPTION_MARKETING": {
+            "near_match": {
+                "byField": {
+                    "negative_option_design": {
+                        "message": "Rethink the Negative Option Design: how the interface treats consumer silence or inaction as consent to be charged or enrolled."
+                    }
+                },
+                "message": "You've correctly identified a Negative Option Marketing violation. Focus on how the design treats a user's silence, failure to cancel, or default selection as agreement to be charged or to continue receiving goods or services."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There is still a negative option design you haven't captured. Review the {field} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
             }
         }
     }

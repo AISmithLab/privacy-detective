@@ -39,9 +39,9 @@ export class LandingPage extends BaseScreen {
         available: true
       },
       {
-        id: 'amazonalexa',
-        title: 'Amazon Alexa Case',
-        description: 'Investigation of Amazon\'s virtual assistant and children\'s privacy practices.',
+        id: 'alexa',
+        title: 'Alexa Case',
+        description: 'A family-friendly voice assistant that lets people manage their day, stay entertained, and run their smart home hands-free.',
         available: true
       },
       {
@@ -50,18 +50,6 @@ export class LandingPage extends BaseScreen {
         description: 'Coming soon',
         available: false
       },
-      {
-        id: 'level4',
-        title: 'Case Study 4',
-        description: 'Coming soon',
-        available: false
-      },
-      {
-        id: 'level5',
-        title: 'Case Study 5',
-        description: 'Coming soon',
-        available: false
-      }
     ]
 
     return levels.map(level => this.renderLevelCard(level)).join('')
