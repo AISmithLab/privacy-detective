@@ -306,19 +306,6 @@ body::before {
     flex-direction: column;
 }
 
-.level-card::before {
-    content: 'CASE FILE';
-    position: absolute;
-    top: 8px;
-    right: 12px;
-    font-size: 9px;
-    font-weight: 700;
-    color: #6b9b8a;
-    letter-spacing: 2px;
-    font-family: 'Courier Prime', monospace;
-    opacity: 0.6;
-}
-
 .level-card.available {
     cursor: pointer;
 }
