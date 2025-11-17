@@ -127,8 +127,6 @@ export class InvestigationScreen extends BaseScreen {
         }, 0)
         const foundCount = reportingState.foundViolationInstances.size
         const reportAttempts = reportingState.reportAttempts
-        const evidenceCount = this.evidenceManager.getEvidence().length
-
         this.element.innerHTML = `
             <div class="main-layout-container">
                 <!-- Top Header Area -->
@@ -138,10 +136,6 @@ export class InvestigationScreen extends BaseScreen {
                             <div class="status-item">
                                 <span class="status-label">Attempts:</span>
                                 <span class="status-value">${reportAttempts}</span>
-                            </div>
-                            <div class="status-item">
-                                <span class="status-label">Evidence:</span>
-                                <span class="status-value">${evidenceCount}</span>
                             </div>
                             ${totalViolations > 0 ? `
                             <div class="status-item">
