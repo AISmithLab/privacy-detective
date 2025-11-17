@@ -7,6 +7,16 @@ export interface FoundViolationData {
     fieldDescription: string | undefined
 }
 
+export interface SubmissionHistoryEntry {
+    violationId: string
+    violationTitle: string
+    evidenceIds: string[]
+    evidenceByField: Array<[number, string]>
+    isHit: boolean
+    isDuplicate: boolean
+    attemptNumber: number
+}
+
 export interface ReportingState {
     isReportingMode: boolean
     reportingStep: 1 | 2 | 3
@@ -20,6 +30,7 @@ export interface ReportingState {
     foundViolations: Set<string>
     foundViolationInstances: Set<string>
     foundViolationData: Map<string, FoundViolationData>
+    submissionHistory: SubmissionHistoryEntry[]
 }
 
 type ViolationInstance = {
@@ -49,7 +60,8 @@ export class InvestigationScreenReporting {
         reportAttempts: 0,
         foundViolations: new Set(),
         foundViolationInstances: new Set(),
-        foundViolationData: new Map()
+        foundViolationData: new Map(),
+        submissionHistory: []
     }
 
     private dataLoader: InvestigationDataLoader
@@ -79,7 +91,9 @@ export class InvestigationScreenReporting {
         this.state.selectedEvidenceByField = new Map()
         this.state.matchedFeedback = null
         this.state.isDuplicateSubmission = false
-        this.state.foundViolationData = new Map()
+        // Note: submissionHistory, reportAttempts, foundViolationData, foundViolations, 
+        // and foundViolationInstances are NOT cleared here - they persist across reporting sessions
+        // They should only be cleared when loading a new case
     }
 
     handleReportViolation(): void {
@@ -572,6 +586,18 @@ export class InvestigationScreenReporting {
             this.state.reportAttempts += 1
             this.state.isDuplicateSubmission = true
             this.state.matchedFeedback = null
+            
+            // Record submission history
+            this.state.submissionHistory.push({
+                violationId: violation.id,
+                violationTitle: violation.title,
+                evidenceIds: submittedEvidenceArray,
+                evidenceByField: Array.from(this.state.selectedEvidenceByField.entries()),
+                isHit: false,
+                isDuplicate: true,
+                attemptNumber: this.state.reportAttempts
+            })
+            
             return { success: false, matchedIndex: null }
         }
 
@@ -601,11 +627,34 @@ export class InvestigationScreenReporting {
                 fieldDescription: matchedViolation.fieldDescription
             })
 
+            // Record submission history
+            this.state.submissionHistory.push({
+                violationId: violation.id,
+                violationTitle: violation.title,
+                evidenceIds: submittedEvidenceArray,
+                evidenceByField: Array.from(this.state.selectedEvidenceByField.entries()),
+                isHit: true,
+                isDuplicate: false,
+                attemptNumber: this.state.reportAttempts
+            })
+
             return { success: true, matchedIndex: matchedViolation.violationIndex !== undefined ? matchedViolation.violationIndex : null }
         }
 
         this.state.isDuplicateSubmission = false
         this.state.matchedFeedback = this.generateFeedbackForOutcome(outcome, violation)
+        
+        // Record submission history for failed attempts
+        this.state.submissionHistory.push({
+            violationId: violation.id,
+            violationTitle: violation.title,
+            evidenceIds: submittedEvidenceArray,
+            evidenceByField: Array.from(this.state.selectedEvidenceByField.entries()),
+            isHit: false,
+            isDuplicate: false,
+            attemptNumber: this.state.reportAttempts
+        })
+        
         return { success: false, matchedIndex: null }
     }
 
@@ -669,6 +718,10 @@ export class InvestigationScreenReporting {
             const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
             return sum + setsCount
         }, 0)
+    }
+
+    getSubmissionHistory(): SubmissionHistoryEntry[] {
+        return [...this.state.submissionHistory]
     }
 
     setupDropZone(

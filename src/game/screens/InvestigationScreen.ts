@@ -15,6 +15,7 @@ export class InvestigationScreen extends BaseScreen {
     private navigationHistory: string[] = []
     private nodeTitleById: Record<string, string> = {}
     private visitedNodeIds: Set<string> = new Set()
+    private isShowingSubmissionHistory: boolean = false
 
     // Module instances
     private rpgDisplay: InvestigationScreenRPG
@@ -92,10 +93,106 @@ export class InvestigationScreen extends BaseScreen {
         this.currentNodeId = this.caseData?.startNode || 'start'
         this.navigationHistory = []
         this.nodeTitleById = {}
+        this.isShowingSubmissionHistory = false
         this.evidenceManager.clearEvidence()
         this.reportingManager.reset()
+        // Explicitly clear submission history and attempts when loading a new case
+        const reportingState = this.reportingManager.getState()
+        reportingState.submissionHistory = []
+        reportingState.reportAttempts = 0
+        reportingState.foundViolationData = new Map()
+        reportingState.foundViolations = new Set()
+        reportingState.foundViolationInstances = new Set()
         this.rpgDisplay.reset()
         this.render()
+    }
+
+    private toggleSubmissionHistory(): void {
+        this.isShowingSubmissionHistory = !this.isShowingSubmissionHistory
+        this.render()
+        this.attachEventListeners()
+
+        // Ensure close button listener is attached after render
+        if (this.isShowingSubmissionHistory) {
+            requestAnimationFrame(() => {
+                const closeHistoryBtn = this.element.querySelector('#close-submission-history')
+                if (closeHistoryBtn) {
+                    closeHistoryBtn.addEventListener('click', () => {
+                        this.toggleSubmissionHistory()
+                    })
+                }
+            })
+        }
+    }
+
+    private renderSubmissionHistory(): string {
+        const history = this.reportingManager.getSubmissionHistory()
+        const violations = this.dataLoader.getViolationsForCase(this.caseId)
+
+        if (history.length === 0) {
+            return `
+                <div class="submission-history-header-wrapper">
+                    <button class="close-submission-history" id="close-submission-history">×</button>
+                </div>
+                <div class="submission-history-empty">
+                    <p>No submissions yet. Start reporting violations to see your submission history here.</p>
+                </div>
+            `
+        }
+
+        const historyItems = history.map((entry) => {
+            const violation = violations.find(v => v.id === entry.violationId)
+            const fields = violation?.fields || []
+
+            const evidenceFields = entry.evidenceByField
+                .sort(([a], [b]) => a - b)
+                .map(([fieldIndex, evidenceId]) => {
+                    const evidence = this.dataLoader.getEvidence(this.caseId, evidenceId)
+                    const field = fields[fieldIndex]
+                    return {
+                        fieldLabel: field?.label || `Field ${fieldIndex + 1}`,
+                        evidenceTitle: evidence?.title || evidenceId,
+                        evidenceKey: evidence?.key || evidenceId
+                    }
+                })
+
+            const statusClass = entry.isHit ? 'hit' : entry.isDuplicate ? 'duplicate' : 'miss'
+            const statusSymbol = entry.isHit ? '✓' : entry.isDuplicate ? '⚠' : '✗'
+            const statusColor = entry.isHit ? '#6b9b8a' : entry.isDuplicate ? '#ffa500' : '#ff6b6b'
+
+            return `
+                <div class="submission-history-item ${statusClass}">
+                    <div class="submission-history-left">
+                        <div class="submission-number" style="color: ${statusColor};">
+                            <span class="submission-status-symbol">${statusSymbol}</span> #${entry.attemptNumber}
+                        </div>
+                    </div>
+                    <div class="submission-history-right">
+                        <div class="submission-violation-type">
+                            ${this.escapeHtmlAttribute(entry.violationTitle)}
+                        </div>
+                        <div class="submission-evidence-fields">
+                            ${evidenceFields.map(field => `
+                                <div class="submission-evidence-field">
+                                    <span class="field-label">${this.escapeHtmlAttribute(field.fieldLabel)}:</span>
+                                    <span class="evidence-key">[${this.escapeHtmlAttribute(field.evidenceKey)}]</span>
+                                    <span class="evidence-title">${this.escapeHtmlAttribute(field.evidenceTitle)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `
+        }).join('')
+
+        return `
+            <div class="submission-history-header-wrapper">
+                <button class="close-submission-history" id="close-submission-history">×</button>
+            </div>
+            <div class="submission-history-list">
+                ${historyItems}
+            </div>
+        `
     }
 
 
@@ -135,18 +232,13 @@ export class InvestigationScreen extends BaseScreen {
                         <div class="status-bar-left">
                             <div class="status-item">
                                 <span class="status-label">Attempts:</span>
-                                <span class="status-value">${reportAttempts}</span>
+                                <span class="status-value clickable-attempts" id="attempts-value" style="cursor: pointer;">${reportAttempts}</span>
                             </div>
-                            ${totalViolations > 0 ? `
-                            <div class="status-item">
-                                <span class="status-label">Violations:</span>
-                                <span class="status-value">${foundCount}/${totalViolations}</span>
-                            </div>
-                            ` : ''}
                         </div>
                         <div class="status-bar-right">
                             <div class="violation-progress-container">
                                 ${totalViolations > 0 ? `
+                                <span class="status-label">Violations:</span>
                                 <div class="violation-progress-bar" data-total-violations="${totalViolations}" style="--total-violations: ${totalViolations};">
                                     <div class="violation-progress-fill" style="width: ${(foundCount / totalViolations) * 100}%"></div>
                                 </div>
@@ -157,10 +249,14 @@ export class InvestigationScreen extends BaseScreen {
                     <button class="report-harm-btn" id="report-harm" ${reportingState.isReportingMode ? 'disabled' : ''}><span class="report-btn-text">Report<br>Violation</span></button>
                 </div>
 
-                <div class="rpg-main-content">
+                    <div class="rpg-main-content">
                     <div class="investigation-wrapper">
-                        <div class="investigation-container ${reportingState.isReportingMode ? 'reporting-mode' : ''}" id="investigation-container">
-                            ${reportingState.isReportingMode ? `
+                        <div class="investigation-container ${reportingState.isReportingMode ? 'reporting-mode' : ''} ${this.isShowingSubmissionHistory ? 'submission-history-mode' : ''}" id="investigation-container">
+                            ${this.isShowingSubmissionHistory ? `
+                            <div class="submission-history-container">
+                                ${this.renderSubmissionHistory()}
+                            </div>
+                            ` : reportingState.isReportingMode ? `
                             <div class="reporting-overlay-backdrop"></div>
                             <div class="reporting-overlay-container">
                                 ${this.reportingManager.renderReportingInterface()}
@@ -453,6 +549,20 @@ export class InvestigationScreen extends BaseScreen {
             return
         }
 
+        // Disable close button when feedback animation starts
+        const closeBtn = this.element.querySelector('#reporting-close-btn') as HTMLButtonElement | null
+        if (closeBtn) {
+            closeBtn.disabled = true
+        }
+
+        // Disable attempts button when feedback animation starts
+        const attemptsValue = this.element.querySelector('#attempts-value') as HTMLElement | null
+        if (attemptsValue) {
+            attemptsValue.setAttribute('data-disabled', 'true')
+            attemptsValue.style.pointerEvents = 'none'
+            attemptsValue.style.cursor = 'default'
+        }
+
         // Clear the element and set up container structure
         element.innerHTML = ''
         element.classList.add('typewriter-font')
@@ -462,6 +572,22 @@ export class InvestigationScreen extends BaseScreen {
         let isDisplaying = false
         const sentenceCallbacks = new Map<HTMLElement, boolean>()
         const displayedSentenceIndices = new Set<number>()
+
+        const enableCloseButton = () => {
+            const closeBtn = this.element.querySelector('#reporting-close-btn') as HTMLButtonElement | null
+            if (closeBtn) {
+                closeBtn.disabled = false
+            }
+        }
+
+        const enableAttemptsButton = () => {
+            const attemptsValue = this.element.querySelector('#attempts-value') as HTMLElement | null
+            if (attemptsValue) {
+                attemptsValue.removeAttribute('data-disabled')
+                attemptsValue.style.pointerEvents = 'auto'
+                attemptsValue.style.cursor = 'pointer'
+            }
+        }
 
         // Remove any existing click handlers first to prevent duplicates
         const existingHandler = (element as any).__feedbackClickHandler
@@ -506,6 +632,9 @@ export class InvestigationScreen extends BaseScreen {
                         }
                     }
                     delete (element as any).__showFinalReport
+                    // Enable close button and attempts button when final report is shown
+                    enableCloseButton()
+                    enableAttemptsButton()
                 } else {
                     displayNextSentence()
                 }
@@ -590,6 +719,7 @@ export class InvestigationScreen extends BaseScreen {
                         isWaitingForInput = true
                             // Store flag to indicate this is for final report
                             ; (element as any).__showFinalReport = true
+                        // Keep close button disabled until final report is shown
                     } else {
                         // Last sentence - enable buttons and remove click handlers
                         const handler = (element as any).__feedbackClickHandler
@@ -613,6 +743,9 @@ export class InvestigationScreen extends BaseScreen {
                         if (reportHarmBtn) {
                             reportHarmBtn.disabled = false
                         }
+                        // Enable close button and attempts button when feedback is fully displayed
+                        enableCloseButton()
+                        enableAttemptsButton()
                     }
                 }
             })
@@ -685,6 +818,28 @@ export class InvestigationScreen extends BaseScreen {
         // RPG-style input handlers
         this.rpgDisplay.attachInputListeners()
 
+        // Attach attempts click handler - use event delegation to handle element replacement
+        const statusBar = this.element.querySelector('.rpg-status-bar')
+        if (statusBar) {
+            // Remove existing handler if any
+            const existingHandler = (statusBar as any).__attemptsClickHandler
+            if (existingHandler) {
+                statusBar.removeEventListener('click', existingHandler)
+            }
+
+            const attemptsClickHandler = (e: Event) => {
+                const target = e.target as HTMLElement
+                const attemptsValue = target.id === 'attempts-value' ? target : target.closest('#attempts-value') as HTMLElement | null
+                if (attemptsValue && !attemptsValue.hasAttribute('data-disabled')) {
+                    this.toggleSubmissionHistory()
+                }
+            }
+                ; (statusBar as any).__attemptsClickHandler = attemptsClickHandler
+            statusBar.addEventListener('click', attemptsClickHandler)
+        }
+
+        // Close button listener is handled in toggleSubmissionHistory() with requestAnimationFrame
+
         // Investigation option buttons
         const rpgState = this.rpgDisplay.getState()
         if (rpgState.choicesContainer && rpgState.choicesContainer.children.length > 0) {
@@ -706,7 +861,14 @@ export class InvestigationScreen extends BaseScreen {
         // Report harm button (always enabled)
         const reportButton = this.element.querySelector('#report-harm')
         reportButton?.addEventListener('click', () => {
+            // Close submission history if it's open
+            if (this.isShowingSubmissionHistory) {
+                this.isShowingSubmissionHistory = false
+            }
             this.reportingManager.handleReportViolation()
+            // Re-render to update UI state
+            this.render()
+            this.attachEventListeners()
         })
 
         // Setup drag and drop for evidence chips
@@ -1328,6 +1490,13 @@ export class InvestigationScreen extends BaseScreen {
             return sum + setsCount
         }, 0)
         const foundCount = reportingState.foundViolationInstances.size
+        const reportAttempts = reportingState.reportAttempts
+
+        // Update attempts count in status bar
+        const attemptsValue = this.element.querySelector('#attempts-value') as HTMLElement | null
+        if (attemptsValue) {
+            attemptsValue.textContent = reportAttempts.toString()
+        }
 
         // Update violation count in status bar
         // Find the status item that contains "Violations" label
