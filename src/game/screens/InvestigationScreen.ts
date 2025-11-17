@@ -915,6 +915,23 @@ export class InvestigationScreen extends BaseScreen {
             this.attachPaginationListenersRecursive()
         }
 
+        // Set up resize observer for responsive pagination
+        this.evidenceManager.ensureResizeObserver()
+
+        // Listen for itemsPerPage changes and update display
+        this.element.addEventListener('itemsPerPageChanged', () => {
+            const evidenceContainer = this.element.querySelector('#evidence-items-container')
+            const pagContainer = this.element.querySelector('#evidence-pagination-container')
+            if (evidenceContainer) {
+                evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                this.evidenceManager.setupDragAndDrop()
+            }
+            if (pagContainer) {
+                pagContainer.innerHTML = this.evidenceManager.renderPagination()
+                this.attachPaginationListenersRecursive()
+            }
+        })
+
         // Animate feedback typing effect
         const feedbackElement = this.element.querySelector('.report-result-feedback') as HTMLElement | null
         if (feedbackElement && !feedbackElement.dataset.animationStarted) {
@@ -987,7 +1004,7 @@ export class InvestigationScreen extends BaseScreen {
             const filteredEvidence = this.evidenceManager.getFilteredEvidence()
 
             const evidenceIndex = filteredEvidence.findIndex(e => e.id === evidence.id)
-            const itemsPerPage = 5 // Should match InvestigationScreenEvidence.itemsPerPage
+            const itemsPerPage = this.evidenceManager.getItemsPerPage()
             const targetPage = evidenceIndex >= 0 ? Math.floor(evidenceIndex / itemsPerPage) : 0
             const currentPage = this.evidenceManager.getCurrentPage()
 

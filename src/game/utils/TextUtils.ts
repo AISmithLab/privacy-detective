@@ -27,15 +27,15 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
 
     // Split on sentence endings: period followed by space and capital letter, or end of string
     // Also split on !, ?, or newline
-    const sentenceRegex = /(\.(?=\s+[A-Z])|\.(?=\s*$)|[!?]|\n)/g
+    const sentenceRegex = /(\.(?=\s+[A-Z])|\.(?=\s*$)|[!?]['"]?|\n)/g
 
     let lastIndex = 0
     let match: RegExpMatchArray | null
 
     while ((match = sentenceRegex.exec(protectedText)) !== null) {
         if (match.index === undefined) break
-        const endIndex = match.index + (match[0] === '\n' ? 0 : 1)
-        let sentence = protectedText.substring(lastIndex, endIndex).trim()
+        const sentenceSliceEnd = match.index + (match[0] === '\n' ? 0 : match[0].length)
+        let sentence = protectedText.substring(lastIndex, sentenceSliceEnd).trim()
 
         // Restore abbreviations
         placeholders.forEach((abbr, index) => {
@@ -46,7 +46,7 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
             sentences.push(sentence)
         }
 
-        lastIndex = endIndex
+        lastIndex = match.index + match[0].length
     }
 
     // Add remaining text if any

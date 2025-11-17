@@ -6,8 +6,12 @@ export class InvestigationScreenEvidence {
     private itemsPerPage: number = 5
     private selectedCategories: Set<string> = new Set()
     private isDraggableEnabled: () => boolean = () => false
+    private resizeObserver: ResizeObserver | null = null
 
-    constructor(private element: HTMLElement) {}
+    constructor(private element: HTMLElement) {
+        this.calculateItemsPerPage()
+        this.setupResizeObserver()
+    }
 
     setDraggableCheck(checkFn: () => boolean): void {
         this.isDraggableEnabled = checkFn
@@ -30,6 +34,91 @@ export class InvestigationScreenEvidence {
         this.evidence = []
         this.selectedCategories.clear()
         this.currentPage = 0
+    }
+
+    private calculateItemsPerPage(): void {
+        const container = this.element.querySelector('#evidence-items-container') as HTMLElement | null
+        if (!container) {
+            this.itemsPerPage = 5 // Default fallback
+            return
+        }
+
+        const containerWidth = container.clientWidth
+        // Card min-width: 200px, gap: 10px
+        // We'll use min-width for calculation to ensure cards fit
+        const cardMinWidth = 200
+        const gap = 10
+        
+        // Calculate how many cards can fit: (containerWidth + gap) / (cardMinWidth + gap)
+        const calculatedItems = Math.floor((containerWidth + gap) / (cardMinWidth + gap))
+        
+        // Ensure at least 1 item per page
+        this.itemsPerPage = Math.max(1, calculatedItems)
+        
+        // Adjust current page if it's now out of bounds
+        const filteredEvidence = this.selectedCategories.size === 0
+            ? []
+            : this.evidence.filter(e => this.selectedCategories.has(this.getCategory(e)))
+        const totalPages = Math.ceil(filteredEvidence.length / this.itemsPerPage)
+        if (this.currentPage >= totalPages && totalPages > 0) {
+            this.currentPage = Math.max(0, totalPages - 1)
+        }
+    }
+
+    private setupResizeObserver(): void {
+        // Use ResizeObserver for better performance than window resize
+        // Try to find container, but if not available, set up observer later
+        const container = this.element.querySelector('#evidence-items-container') as HTMLElement | null
+        if (!container) {
+            // Container not available yet, will be set up when render is called
+            return
+        }
+
+        // Clean up existing observer if any
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect()
+        }
+
+        this.resizeObserver = new ResizeObserver(() => {
+            const oldItemsPerPage = this.itemsPerPage
+            this.calculateItemsPerPage()
+            
+            // If itemsPerPage changed, trigger update callbacks
+            if (oldItemsPerPage !== this.itemsPerPage) {
+                // Dispatch a custom event that InvestigationScreen can listen to
+                const event = new CustomEvent('itemsPerPageChanged', { 
+                    detail: { oldItemsPerPage, newItemsPerPage: this.itemsPerPage } 
+                })
+                this.element.dispatchEvent(event)
+            }
+        })
+
+        this.resizeObserver.observe(container)
+    }
+
+    ensureResizeObserver(): void {
+        // Call this after rendering to ensure resize observer is set up
+        const container = this.element.querySelector('#evidence-items-container') as HTMLElement | null
+        if (!container) return
+
+        // If observer doesn't exist, create it
+        if (!this.resizeObserver) {
+            this.setupResizeObserver()
+            return
+        }
+
+        // Check if we're already observing this container
+        // Since ResizeObserver doesn't expose observed elements, we'll disconnect and reconnect
+        // This ensures we're always observing the current container
+        this.resizeObserver.disconnect()
+        this.resizeObserver.observe(container)
+        
+        // Recalculate items per page when container is available
+        this.calculateItemsPerPage()
+    }
+
+    getItemsPerPage(): number {
+        return this.itemsPerPage
     }
 
     getCategoryForEvidence(e: Evidence): string {
@@ -96,6 +185,9 @@ export class InvestigationScreenEvidence {
             return `<div class="no-evidence-in-chest">Investigate the case to collect evidence.</div>`
         }
 
+        // Recalculate items per page in case container size changed
+        this.calculateItemsPerPage()
+
         // Filter evidence by selected categories (OR logic - show if matches any selected category)
         const filteredEvidence = this.selectedCategories.size === 0
             ? []
@@ -107,8 +199,8 @@ export class InvestigationScreenEvidence {
 
         // Reset to first page if current page is out of bounds
         const totalPages = Math.ceil(filteredEvidence.length / this.itemsPerPage)
-        if (this.currentPage >= totalPages) {
-            this.currentPage = 0
+        if (this.currentPage >= totalPages && totalPages > 0) {
+            this.currentPage = Math.max(0, totalPages - 1)
         }
 
         // Get items for current page
