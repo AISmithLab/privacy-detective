@@ -16,6 +16,7 @@ export class InvestigationScreen extends BaseScreen {
     private nodeTitleById: Record<string, string> = {}
     private visitedNodeIds: Set<string> = new Set()
     private isShowingSubmissionHistory: boolean = false
+    private startAtLastSentence: boolean = false
 
     // Module instances
     private rpgDisplay: InvestigationScreenRPG
@@ -348,7 +349,8 @@ export class InvestigationScreen extends BaseScreen {
         // Set fixed heights before animation starts
         this.requestAnimationFrame(() => {
             this.setFixedHeights()
-            this.rpgDisplay.start()
+            this.rpgDisplay.start(this.startAtLastSentence)
+            this.startAtLastSentence = false // Reset the flag
         })
     }
 
@@ -953,6 +955,11 @@ export class InvestigationScreen extends BaseScreen {
             return
         }
 
+        if (optionId === '__REPLAY__') {
+            this.rpgDisplay.replay()
+            return
+        }
+
         const node = this.getCurrentNode()
         if (!node) return
 
@@ -1252,6 +1259,7 @@ export class InvestigationScreen extends BaseScreen {
         this.rpgDisplay.reset()
 
         this.currentNodeId = previousNodeId
+        this.startAtLastSentence = true
         this.render()
     }
 

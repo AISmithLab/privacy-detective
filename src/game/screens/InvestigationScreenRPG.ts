@@ -51,12 +51,12 @@ export class InvestigationScreenRPG {
         return parseIntoSentencesUtil(text, true)
     }
 
-    start(): void {
+    start(startAtLastSentence: boolean = false): void {
         const currentNode = this.getCurrentNode()
         if (!currentNode) return
 
         if (currentNode.type === 'policy') {
-            this.startPolicyDisplay()
+            this.startPolicyDisplay(startAtLastSentence)
             return
         }
 
@@ -66,7 +66,7 @@ export class InvestigationScreenRPG {
             if (fullText) {
                 const decodedText = this.decodeHtml(fullText)
                 this.state.factParts = this.parseIntoSentences(decodedText)
-                this.state.currentFactPartIndex = 0
+                this.state.currentFactPartIndex = startAtLastSentence ? Math.max(0, this.state.factParts.length - 1) : 0
                 this.state.factDisplayElement = factDescription
                 this.displayNextFactPart()
             }
@@ -89,7 +89,7 @@ export class InvestigationScreenRPG {
         }
     }
 
-    private startPolicyDisplay(): void {
+    private startPolicyDisplay(startAtLastSentence: boolean = false): void {
         const currentNode = this.getCurrentNode()
 
         // Initialize choices container for policy nodes
@@ -152,11 +152,15 @@ export class InvestigationScreenRPG {
             }
         })
 
-        if (allParts.length === 0) return
+        if (allParts.length === 0) {
+            // if no text, show choices immediately
+            this.displayAllChoices()
+            return
+        }
 
             // Store policy parts in a special format
             ; (this.state as any).policyParts = allParts
-            ; (this.state as any).currentPolicyPartIndex = 0
+            ; (this.state as any).currentPolicyPartIndex = startAtLastSentence ? Math.max(0, allParts.length - 1) : 0
             ; (this.state as any).currentPolicyContainerIndex = null
 
         // Hide all containers initially (intro and policy containers)
@@ -169,7 +173,7 @@ export class InvestigationScreenRPG {
         this.displayNextPolicyPart()
     }
 
-    private displayNextPolicyPart(): void {
+    private displayNextPolicyPart(forceAnimate: boolean = false): void {
         const policyParts = (this.state as any).policyParts as Array<{ element: HTMLElement; part: string; containerIndex: string }> | undefined
         const currentPolicyPartIndex = (this.state as any).currentPolicyPartIndex as number | undefined
 
@@ -271,7 +275,7 @@ export class InvestigationScreenRPG {
         }
 
         // Display text immediately if node is visited, otherwise animate
-        if (isVisited) {
+        if (isVisited && !forceAnimate) {
             this.displayTextImmediately(currentPart.element, this.escapeHtmlAttribute(currentPart.part))
             requestAnimationFrame(() => {
                 onComplete()
@@ -348,7 +352,7 @@ export class InvestigationScreenRPG {
         element.classList.remove('typewriter-cursor')
     }
 
-    private displayNextFactPart(): void {
+    private displayNextFactPart(forceAnimate: boolean = false): void {
         if (!this.state.factDisplayElement || this.state.currentFactPartIndex >= this.state.factParts.length) {
             const currentNode = this.getCurrentNode()
             const hasChoices = currentNode && currentNode.options && currentNode.options.length > 0
@@ -409,7 +413,7 @@ export class InvestigationScreenRPG {
             }
         }
 
-        if (isVisited) {
+        if (isVisited && !forceAnimate) {
             // Skip animation for visited nodes
             this.displayTextImmediately(this.state.factDisplayElement, this.escapeHtmlAttribute(part))
             // Use requestAnimationFrame to ensure DOM is ready before showing choices
@@ -445,6 +449,16 @@ export class InvestigationScreenRPG {
 
         if (this.state.factDisplayElement) {
             this.state.factDisplayElement.classList.remove('waiting-for-input')
+        }
+
+        const policyParts = (this.state as any).policyParts as Array<{ element: HTMLElement; part: string; containerIndex: string }> | undefined
+        // Add replay button if needed
+        if (this.state.factParts.length > 1 || (policyParts && policyParts.length > 1)) {
+            const replayButton = document.createElement('button')
+            replayButton.innerHTML = `<span class="option-text">↻ Replay</span>`
+            replayButton.classList.add('investigation-option', 'investigation-option-replay')
+            replayButton.setAttribute('data-option-id', '__REPLAY__')
+            this.state.choicesContainer.appendChild(replayButton)
         }
 
         // Show options panel with animation
@@ -499,6 +513,36 @@ export class InvestigationScreenRPG {
             }
             (container as any).__advanceHandler = advanceHandler
             container.addEventListener('click', advanceHandler)
+        }
+    }
+
+    replay(): void {
+        this.state.currentFactPartIndex = 0
+        this.state.isWaitingForInput = false
+
+        const policyParts = (this.state as any).policyParts
+        if (policyParts) {
+            (this.state as any).currentPolicyPartIndex = 0
+        }
+
+        // Hide options
+        if (this.state.choicesContainer) {
+            this.state.choicesContainer.innerHTML = ''
+            this.state.choicesContainer.style.display = 'none'
+        }
+        const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
+        const investigationWrapper = this.element.querySelector('.investigation-wrapper') as HTMLElement | null
+        if (optionsPanel) {
+            optionsPanel.classList.remove('visible')
+        }
+        if (investigationWrapper) {
+            investigationWrapper.classList.remove('options-visible')
+        }
+
+        if (policyParts) {
+            this.displayNextPolicyPart(true)
+        } else {
+            this.displayNextFactPart(true)
         }
     }
 

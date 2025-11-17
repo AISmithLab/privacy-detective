@@ -1391,6 +1391,20 @@ body::before {
     display: none;
 }
 
+.investigation-option-replay {
+    border-left-color: #64748b;
+    background: #f5f0d8;
+}
+
+.investigation-option-replay:hover {
+    border-left-color: #475569;
+    background: #fffef8;
+}
+
+.investigation-option-replay::after {
+    display: none;
+}
+
 .report-harm-btn {
     padding: 18px 45px;
     background: linear-gradient(135deg, #ff4444 0%, #ff6b6b 25%, #ee5a52 75%, #dc4c3f 100%);
