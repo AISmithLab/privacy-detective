@@ -2,11 +2,10 @@ import { Evidence, ViolationType, InvestigationDataLoader } from '../services/In
 
 export interface ReportingState {
     isReportingMode: boolean
-    reportingStep: 1 | 2
+    reportingStep: 1 | 2 | 3
     selectedViolationId: string | null
     selectedEvidenceIds: Set<string>
     selectedEvidenceByField: Map<number, string>
-    isShowingResult: boolean
     lastReportResult: boolean
     matchedFeedback: string | null
     isDuplicateSubmission: boolean
@@ -36,7 +35,6 @@ export class InvestigationScreenReporting {
         selectedViolationId: null,
         selectedEvidenceIds: new Set(),
         selectedEvidenceByField: new Map(),
-        isShowingResult: false,
         lastReportResult: false,
         matchedFeedback: null,
         isDuplicateSubmission: false,
@@ -70,7 +68,6 @@ export class InvestigationScreenReporting {
         this.state.selectedViolationId = null
         this.state.selectedEvidenceIds = new Set()
         this.state.selectedEvidenceByField = new Map()
-        this.state.isShowingResult = false
         this.state.matchedFeedback = null
         this.state.isDuplicateSubmission = false
     }
@@ -83,7 +80,6 @@ export class InvestigationScreenReporting {
         }
 
         this.state.isReportingMode = true
-        this.state.isShowingResult = false
         this.state.matchedFeedback = null
         this.state.isDuplicateSubmission = false
         this.state.reportingStep = 1
@@ -126,6 +122,10 @@ export class InvestigationScreenReporting {
                     </div>
                 </div>
             `
+        }
+
+        if (this.state.reportingStep === 3) {
+            return this.renderReportResult()
         }
 
         const pickedViolation = this.getViolations().find(v => v.id === this.state.selectedViolationId || '')
@@ -220,7 +220,6 @@ export class InvestigationScreenReporting {
 
         return `
             <div class="report-result-container">
-                <button class="reporting-close-btn" id="report-result-close-btn" aria-label="Close" disabled>&times;</button>
                 <div class="report-result-content">
                     <div class="report-result-emoji">${emoji}</div>
                     <div class="report-result-title">${title}</div>
@@ -244,7 +243,7 @@ export class InvestigationScreenReporting {
         }
     }
 
-    setReportingStep(step: 1 | 2): void {
+    setReportingStep(step: 1 | 2 | 3): void {
         this.state.reportingStep = step
         if (step === 2) {
             this.updateSubmitButtonState()
@@ -592,33 +591,11 @@ export class InvestigationScreenReporting {
     }
 
     showReportResult(isSuccess: boolean): void {
-        this.state.isShowingResult = true
         this.state.lastReportResult = isSuccess
-        this.state.isReportingMode = false
+        this.state.reportingStep = 3
+        this.state.isReportingMode = true
     }
 
-    maybeShowCongratulations(): void {
-        const total = this.getViolations().reduce((sum, v) => {
-            const fieldSets = v.acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
-            const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
-            return sum + setsCount
-        }, 0)
-        const foundCount = this.state.foundViolationInstances.size
-        if (total > 0 && foundCount >= total) {
-            const modal = this.element.querySelector('#congrats-modal') as HTMLElement | null
-            const body = this.element.querySelector('#congrats-body') as HTMLElement | null
-            if (modal && body) {
-                body.innerHTML = `
-                    <div style="text-align:center;">
-                        <div style="font-size:64px; line-height:1; margin-bottom:10px;">🎉</div>
-                        <div style="font-size:1.2rem; font-weight:700; margin-bottom:6px;">Outstanding work, Detective!</div>
-                        <div style="color:#6c757d;">You found all <strong>${total}</strong> hidden violations in <strong>${this.state.reportAttempts}</strong> attempts.</div>
-                    </div>
-                `
-                modal.classList.add('active')
-            }
-        }
-    }
 
     updateViolationCounter(): void {
         const total = this.getViolations().reduce((sum, v) => {
@@ -808,10 +785,13 @@ export class InvestigationScreenReporting {
 
         const close = () => {
             reportModal.classList.remove('active')
-            this.state.reportingStep = 1
-            this.state.selectedViolationId = null
-            this.state.selectedEvidenceIds = new Set()
-            this.state.selectedEvidenceByField = new Map()
+            if (this.state.reportingStep === 3) {
+                // If on result step, reset everything
+                this.state.reportingStep = 1
+                this.state.selectedViolationId = null
+                this.state.selectedEvidenceIds = new Set()
+                this.state.selectedEvidenceByField = new Map()
+            }
             onClose()
         }
 
@@ -878,45 +858,6 @@ export class InvestigationScreenReporting {
         }
     }
 
-    attachReportResultListeners(
-        onClose: () => void,
-        _onReportAnother: () => void
-    ): void {
-        const resultModal = this.element.querySelector('#report-result-modal') as HTMLElement | null
-        if (!resultModal) return
-
-        const close = () => {
-            const closeBtn = this.element.querySelector('#report-result-close-btn') as HTMLButtonElement | null
-            if (closeBtn && closeBtn.disabled) {
-                return // Don't close if button is disabled
-            }
-            resultModal.classList.remove('active')
-            const reportModal = this.element.querySelector('#report-modal') as HTMLElement | null
-            if (reportModal) reportModal.classList.remove('active')
-            onClose()
-        }
-
-        this.element.querySelector('#report-result-close')?.addEventListener('click', close)
-        this.element.querySelector('#report-result-close-btn')?.addEventListener('click', close)
-        resultModal.addEventListener('click', (e) => {
-            if (e.target === resultModal) close()
-        })
-    }
-
-    attachCongratsListeners(
-        _onClose: () => void,
-        onBackToCases: () => void
-    ): void {
-        const modal = this.element.querySelector('#congrats-modal') as HTMLElement | null
-        if (!modal) return
-
-        const close = () => modal.classList.remove('active')
-        this.element.querySelector('#congrats-close')?.addEventListener('click', close)
-        this.element.querySelector('#congrats-back-btn')?.addEventListener('click', onBackToCases)
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) close()
-        })
-    }
 }
 
 

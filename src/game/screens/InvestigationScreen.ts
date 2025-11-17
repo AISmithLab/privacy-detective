@@ -5,6 +5,7 @@ import { InvestigationScreenRPG } from './InvestigationScreenRPG'
 import { InvestigationScreenEvidence } from './InvestigationScreenEvidence'
 import { InvestigationScreenReporting } from './InvestigationScreenReporting'
 import { InvestigationScreenRenderers } from './InvestigationScreenRenderers'
+import { parseIntoSentences } from '../utils/TextUtils'
 
 export class InvestigationScreen extends BaseScreen {
     private currentNodeId: string = 'start'
@@ -159,7 +160,7 @@ export class InvestigationScreen extends BaseScreen {
                             </div>
                         </div>
                     </div>
-                    <button class="report-harm-btn" id="report-harm" ${reportingState.isReportingMode || reportingState.isShowingResult ? 'disabled' : ''}><span class="report-btn-text">Report<br>Violation</span></button>
+                    <button class="report-harm-btn" id="report-harm" ${reportingState.isReportingMode ? 'disabled' : ''}><span class="report-btn-text">Report<br>Violation</span></button>
                 </div>
 
                 <div class="rpg-main-content">
@@ -170,8 +171,6 @@ export class InvestigationScreen extends BaseScreen {
                             <div class="reporting-overlay-container">
                                 ${this.reportingManager.renderReportingInterface()}
                             </div>
-                            ` : reportingState.isShowingResult ? `
-                            ${this.reportingManager.renderReportResult()}
                             ` : `
                             
                             ${currentNode.type === 'policy' ? `
@@ -195,7 +194,7 @@ export class InvestigationScreen extends BaseScreen {
                         </div>
                         
                         <!-- Options Panel (initially hidden, appears when options are ready) -->
-                        ${!reportingState.isReportingMode && !reportingState.isShowingResult ? `
+                        ${!reportingState.isReportingMode ? `
                         <div class="options-panel" id="options-panel">
                             <div class="investigation-options ${isRoot ? 'root-node' : ''}" id="investigation-options-container">
                                 ${this.renderers.renderInvestigationOptions(currentNode, (startNodeId: string) => this.isBranchFullyExplored(startNodeId), !isRoot && this.navigationHistory.length > 0)}
@@ -250,36 +249,11 @@ export class InvestigationScreen extends BaseScreen {
                 </div>
             </div>
 
-            <!-- Report Result Modal -->
-            <div class="evidence-modal" id="report-result-modal">
-                <div class="evidence-modal-content">
-                    <div class="evidence-modal-header">
-                        <h2 id="report-result-title">Report Result</h2>
-                        <button class="evidence-modal-close" id="report-result-close">&times;</button>
-                    </div>
-                    <div class="evidence-modal-body" id="report-result-body"></div>
-                </div>
-            </div>
-            <!-- Congratulations Modal -->
-            <div class="evidence-modal" id="congrats-modal">
-                <div class="evidence-modal-content">
-                    <div class="evidence-modal-header">
-                        <h2 class="congrats-title">Congratulations</h2>
-                        <button class="evidence-modal-close" id="congrats-close">&times;</button>
-                    </div>
-                    <div class="evidence-modal-body" id="congrats-body"></div>
-                    <div class="report-modal-actions" style="display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;">
-                        <button id="congrats-back-btn" class="btn-primary">Let's crack another!</button>
-                    </div>
-                </div>
-            </div>
         `
 
         this.attachEventListeners()
         this.attachReportModalListeners()
         this.attachReportingInterfaceListeners()
-        this.attachReportResultListeners()
-        this.attachCongratsListeners()
 
         // Set fixed heights before animation starts
         this.requestAnimationFrame(() => {
@@ -473,24 +447,148 @@ export class InvestigationScreen extends BaseScreen {
         typeNext()
     }
 
+
     private animateFeedbackTyping(element: HTMLElement, encodedText: string): void {
         // Decode the HTML-encoded text from the attribute
         const decodedText = this.decodeHtml(encodedText)
-        // Enable buttons after typing completes
-        const onComplete = () => {
-            // Enable close button
-            const closeBtn = this.element.querySelector('#report-result-close-btn') as HTMLButtonElement | null
-            if (closeBtn) {
-                closeBtn.disabled = false
+
+        // Split feedback into sentences
+        const sentences = parseIntoSentences(decodedText)
+
+        if (sentences.length === 0) {
+            return
+        }
+
+        // Clear the element and set up container structure
+        element.innerHTML = ''
+        element.classList.add('typewriter-font')
+
+        let currentSentenceIndex = 0
+        let isWaitingForInput = false
+        let isDisplaying = false
+        const sentenceCallbacks = new Map<HTMLElement, boolean>()
+        const displayedSentenceIndices = new Set<number>()
+
+        // Remove any existing click handlers first to prevent duplicates
+        const existingHandler = (element as any).__feedbackClickHandler
+        if (existingHandler) {
+            element.removeEventListener('click', existingHandler)
+        }
+
+        // Add click handler to the entire feedback container and parent panel
+        const containerClickHandler = (e: MouseEvent) => {
+            // Don't advance if clicking on buttons or other interactive elements
+            const target = e.target as HTMLElement
+            if (target.closest('button') || target.closest('a')) {
+                return
             }
-            // Enable main "Report Violation" button
-            const reportHarmBtn = this.element.querySelector('#report-harm') as HTMLButtonElement | null
-            if (reportHarmBtn) {
-                reportHarmBtn.disabled = false
+
+            if (isWaitingForInput && !isDisplaying) {
+                e.preventDefault()
+                e.stopPropagation()
+                // Find the sentence with waiting-for-input class and remove it
+                const waitingSentence = element.querySelector('.feedback-sentence.waiting-for-input') as HTMLElement | null
+                if (waitingSentence) {
+                    waitingSentence.classList.remove('waiting-for-input')
+                }
+                isWaitingForInput = false
+                displayNextSentence()
             }
         }
-        // Use typeText with a reasonable speed (30ms per character)
-        this.typeText(element, decodedText, 30, onComplete)
+
+        // Also attach to the report-result-content container (the middle panel)
+        const resultContent = this.element.querySelector('.report-result-content') as HTMLElement | null
+        if (resultContent) {
+            const existingContentHandler = (resultContent as any).__feedbackClickHandler
+            if (existingContentHandler) {
+                resultContent.removeEventListener('click', existingContentHandler)
+            }
+            ; (resultContent as any).__feedbackClickHandler = containerClickHandler
+            resultContent.addEventListener('click', containerClickHandler)
+        }
+
+        // Store handler reference for cleanup
+        ; (element as any).__feedbackClickHandler = containerClickHandler
+        element.addEventListener('click', containerClickHandler)
+
+        const displayNextSentence = () => {
+            // Prevent duplicate calls - check both flags and if we've already displayed this index
+            if (isDisplaying || currentSentenceIndex >= sentences.length || displayedSentenceIndices.has(currentSentenceIndex)) {
+                return
+            }
+
+            // Mark this index as being displayed
+            displayedSentenceIndices.add(currentSentenceIndex)
+            isDisplaying = true
+
+            // Create a span element for this sentence (inline, not block)
+            const sentenceElement = document.createElement('span')
+            sentenceElement.className = 'feedback-sentence'
+            sentenceElement.setAttribute('data-sentence-index', currentSentenceIndex.toString())
+            // Add space before sentence if not the first one
+            if (currentSentenceIndex > 0) {
+                sentenceElement.style.marginLeft = '0.3em'
+            }
+            element.appendChild(sentenceElement)
+
+            // Track that this element hasn't completed yet
+            sentenceCallbacks.set(sentenceElement, false)
+
+            const currentSentence = sentences[currentSentenceIndex]
+            const sentenceIndex = currentSentenceIndex
+            const isLastSentence = sentenceIndex === sentences.length - 1
+
+            // Type the sentence character by character
+            // typeText will handle the text (it decodes HTML entities if present)
+            this.typeText(sentenceElement, currentSentence, 30, () => {
+                // Prevent callback from firing multiple times for this specific element
+                if (sentenceCallbacks.get(sentenceElement) === true) {
+                    return
+                }
+                sentenceCallbacks.set(sentenceElement, true)
+
+                // Sentence typing complete
+                currentSentenceIndex++
+                isDisplaying = false
+
+                if (!isLastSentence) {
+                    // Show triangle indicator for next sentence
+                    sentenceElement.classList.add('waiting-for-input')
+                    element.style.cursor = 'pointer'
+                    const resultContent = this.element.querySelector('.report-result-content') as HTMLElement | null
+                    if (resultContent) {
+                        resultContent.style.cursor = 'pointer'
+                    }
+                    isWaitingForInput = true
+                } else {
+                    // Last sentence - enable buttons and remove click handlers
+                    const handler = (element as any).__feedbackClickHandler
+                    if (handler) {
+                        element.removeEventListener('click', handler)
+                        delete (element as any).__feedbackClickHandler
+                    }
+                    const resultContent = this.element.querySelector('.report-result-content') as HTMLElement | null
+                    if (resultContent) {
+                        const contentHandler = (resultContent as any).__feedbackClickHandler
+                        if (contentHandler) {
+                            resultContent.removeEventListener('click', contentHandler)
+                            delete (resultContent as any).__feedbackClickHandler
+                        }
+                    }
+                    element.style.cursor = 'default'
+                    if (resultContent) {
+                        resultContent.style.cursor = 'default'
+                    }
+                    const reportHarmBtn = this.element.querySelector('#report-harm') as HTMLButtonElement | null
+                    if (reportHarmBtn) {
+                        reportHarmBtn.disabled = false
+                    }
+                }
+            })
+        }
+
+        // Start displaying the first sentence
+        displayNextSentence()
     }
 
     private decodeHtml(html: string): string {
@@ -624,21 +722,12 @@ export class InvestigationScreen extends BaseScreen {
             this.attachPaginationListenersRecursive()
         }
 
-        // Report result close button
-        const reportResultCloseBtn = this.element.querySelector('#report-result-close-btn') as HTMLButtonElement | null
-        reportResultCloseBtn?.addEventListener('click', () => {
-            if (reportResultCloseBtn && !reportResultCloseBtn.disabled) {
-                this.reportingManager.reset()
-                this.render()
-                this.attachEventListeners()
-            }
-        })
-
         // Animate feedback typing effect
         const feedbackElement = this.element.querySelector('.report-result-feedback') as HTMLElement | null
-        if (feedbackElement) {
+        if (feedbackElement && !feedbackElement.dataset.animationStarted) {
             const feedbackText = feedbackElement.getAttribute('data-feedback-text') || ''
             feedbackElement.textContent = ''
+            feedbackElement.dataset.animationStarted = 'true'
             // Use requestAnimationFrame to ensure DOM is ready
             this.requestAnimationFrame(() => {
                 this.animateFeedbackTyping(feedbackElement, feedbackText)
@@ -909,15 +998,32 @@ export class InvestigationScreen extends BaseScreen {
         const target = content || modalBody
         const reportingState = this.reportingManager.getState()
 
-        if (target && reportingState.reportingStep === 2) {
+        if (target && (reportingState.reportingStep === 2 || reportingState.reportingStep === 3)) {
             target.innerHTML = this.reportingManager.renderReportModalBody()
-            this.setupDropZone()
-            // Re-render evidence panel to enable dragging
-            const evidenceContainer = this.element.querySelector('#evidence-items-container')
-            if (evidenceContainer) {
-                evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
-                this.evidenceManager.setupDragAndDrop()
+
+            if (reportingState.reportingStep === 2) {
+                this.setupDropZone()
+                // Re-render evidence panel to enable dragging
+                const evidenceContainer = this.element.querySelector('#evidence-items-container')
+                if (evidenceContainer) {
+                    evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
+                    this.evidenceManager.setupDragAndDrop()
+                }
+            } else if (reportingState.reportingStep === 3) {
+                // Step 3: Result - trigger feedback animation
+                const feedbackElement = target.querySelector('.report-result-feedback') as HTMLElement | null
+                if (feedbackElement) {
+                    const feedbackText = feedbackElement.getAttribute('data-feedback-text') || ''
+                    feedbackElement.textContent = ''
+                    if (!feedbackElement.dataset.animationStarted) {
+                        feedbackElement.dataset.animationStarted = 'true'
+                        this.requestAnimationFrame(() => {
+                            this.animateFeedbackTyping(feedbackElement, feedbackText)
+                        })
+                    }
+                }
             }
+
             if (reportingState.isReportingMode) {
                 this.attachReportingInterfaceListeners()
             }
@@ -1006,6 +1112,7 @@ export class InvestigationScreen extends BaseScreen {
                 this.reportingManager.updateSubmitButtonState()
             },
             () => {
+                // From step 2, go back to step 1
                 this.reportingManager.setReportingStep(1)
                 this.reportingManager.clearEvidenceSelection()
                 const content = this.element.querySelector('#reporting-content')
@@ -1014,33 +1121,51 @@ export class InvestigationScreen extends BaseScreen {
                 }
                 const back = this.element.querySelector('#report-back-btn') as HTMLElement | null
                 const submit = this.element.querySelector('#report-submit-btn') as HTMLElement | null
-                if (submit) submit.style.display = 'none'
-                if (back) back.style.display = 'none'
-                // Re-render evidence panel to disable dragging
+                const reportingState = this.reportingManager.getState()
+                if (submit) submit.style.display = reportingState.reportingStep === 2 ? 'inline-block' : 'none'
+                if (back) back.style.display = reportingState.reportingStep === 2 ? 'inline-block' : 'none'
+                // Re-render evidence panel
                 const evidenceContainer = this.element.querySelector('#evidence-items-container')
                 if (evidenceContainer) {
                     evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
                     this.evidenceManager.setupDragAndDrop()
                 }
+                if (reportingState.reportingStep === 2) {
+                    this.setupDropZone()
+                }
                 this.attachReportingInterfaceListeners()
+                this.reportingManager.updateSubmitButtonState()
             },
             () => {
                 const result = this.reportingManager.submitReport()
+                this.reportingManager.updateViolationCounter()
                 if (result.success) {
-                    this.reportingManager.updateViolationCounter()
-                    if (result.matchedIndex !== null) {
-                        this.reportingManager.showReportResult(true)
-                        this.reportingManager.maybeShowCongratulations()
-                    } else {
-                        this.reportingManager.showReportResult(true)
-                    }
+                    this.reportingManager.showReportResult(true)
                 } else {
-                    this.reportingManager.updateViolationCounter()
                     this.reportingManager.showReportResult(false)
                 }
-                this.reportingManager.clearEvidenceSelection()
-                this.render()
-                this.attachEventListeners()
+                // Update to step 3 (result)
+                const content = this.element.querySelector('#reporting-content')
+                if (content) {
+                    content.innerHTML = this.reportingManager.renderReportModalBody()
+                }
+                const back = this.element.querySelector('#report-back-btn') as HTMLElement | null
+                const submit = this.element.querySelector('#report-submit-btn') as HTMLElement | null
+                if (submit) submit.style.display = 'none'
+                if (back) back.style.display = 'none'
+                this.attachReportingInterfaceListeners()
+                // Trigger feedback animation
+                const feedbackElement = content?.querySelector('.report-result-feedback') as HTMLElement | null
+                if (feedbackElement) {
+                    const feedbackText = feedbackElement.getAttribute('data-feedback-text') || ''
+                    feedbackElement.textContent = ''
+                    if (!feedbackElement.dataset.animationStarted) {
+                        feedbackElement.dataset.animationStarted = 'true'
+                        this.requestAnimationFrame(() => {
+                            this.animateFeedbackTyping(feedbackElement, feedbackText)
+                        })
+                    }
+                }
             },
             (fieldIndex: number) => {
                 this.reportingManager.removeEvidenceFromField(fieldIndex)
@@ -1051,7 +1176,14 @@ export class InvestigationScreen extends BaseScreen {
 
     private attachReportModalListeners(): void {
         this.reportingManager.attachReportModalListeners(
-            () => { },
+            () => {
+                // Close handler - reset and close modal
+                const reportingState = this.reportingManager.getState()
+                if (reportingState.reportingStep === 3) {
+                    // If on result step, reset to step 1
+                    this.reportingManager.reset()
+                }
+            },
             () => {
                 const reportingState = this.reportingManager.getState()
                 if (!reportingState.selectedViolationId) {
@@ -1082,6 +1214,7 @@ export class InvestigationScreen extends BaseScreen {
                 this.reportingManager.updateSubmitButtonState()
             },
             () => {
+                // From step 2, go back to step 1
                 this.reportingManager.setReportingStep(1)
                 this.reportingManager.clearEvidenceSelection()
                 const body = this.element.querySelector('#report-modal-body') as HTMLElement | null
@@ -1090,34 +1223,50 @@ export class InvestigationScreen extends BaseScreen {
                 }
                 const backBtn = this.element.querySelector('#report-back-btn') as HTMLElement | null
                 const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLElement | null
-                if (submitBtn) submitBtn.style.display = 'none'
-                if (backBtn) backBtn.style.display = 'none'
-                // Re-render evidence panel to disable dragging
+                const currentState = this.reportingManager.getState()
+                if (submitBtn) submitBtn.style.display = currentState.reportingStep === 2 ? 'inline-block' : 'none'
+                if (backBtn) backBtn.style.display = currentState.reportingStep === 2 ? 'inline-block' : 'none'
+                // Re-render evidence panel
                 const evidenceContainer = this.element.querySelector('#evidence-items-container')
                 if (evidenceContainer) {
                     evidenceContainer.innerHTML = this.evidenceManager.renderEvidenceChestItems()
                     this.evidenceManager.setupDragAndDrop()
                 }
+                if (currentState.reportingStep === 2) {
+                    this.setupDropZone()
+                }
+                this.reportingManager.updateSubmitButtonState()
             },
             () => {
                 const result = this.reportingManager.submitReport()
-                const reportModal = this.element.querySelector('#report-modal') as HTMLElement | null
-                if (reportModal) reportModal.classList.remove('active')
+                this.reportingManager.updateViolationCounter()
                 if (result.success) {
-                    this.reportingManager.updateViolationCounter()
-                    if (result.matchedIndex !== null) {
-                        this.reportingManager.showReportResult(true)
-                        this.reportingManager.maybeShowCongratulations()
-                    } else {
-                        this.reportingManager.showReportResult(true)
-                    }
+                    this.reportingManager.showReportResult(true)
                 } else {
-                    this.reportingManager.updateViolationCounter()
                     this.reportingManager.showReportResult(false)
                 }
-                this.reportingManager.clearEvidenceSelection()
-                this.render()
-                this.attachEventListeners()
+                // Update to step 3 (result) in modal
+                const body = this.element.querySelector('#report-modal-body') as HTMLElement | null
+                if (body) {
+                    body.innerHTML = this.reportingManager.renderReportModalBody()
+                }
+                const backBtn = this.element.querySelector('#report-back-btn') as HTMLElement | null
+                const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLElement | null
+                if (submitBtn) submitBtn.style.display = 'none'
+                if (backBtn) backBtn.style.display = 'none'
+                this.attachReportModalListeners()
+                // Trigger feedback animation
+                const feedbackElement = body?.querySelector('.report-result-feedback') as HTMLElement | null
+                if (feedbackElement) {
+                    const feedbackText = feedbackElement.getAttribute('data-feedback-text') || ''
+                    feedbackElement.textContent = ''
+                    if (!feedbackElement.dataset.animationStarted) {
+                        feedbackElement.dataset.animationStarted = 'true'
+                        this.requestAnimationFrame(() => {
+                            this.animateFeedbackTyping(feedbackElement, feedbackText)
+                        })
+                    }
+                }
             },
             (fieldIndex: number) => {
                 this.reportingManager.removeEvidenceFromField(fieldIndex)
@@ -1126,31 +1275,8 @@ export class InvestigationScreen extends BaseScreen {
         )
     }
 
-    private attachReportResultListeners(): void {
-        this.reportingManager.attachReportResultListeners(
-            () => { },
-            () => {
-                this.reportingManager.reset()
-                this.reportingManager.handleReportViolation()
-            }
-        )
-    }
 
 
-    private attachCongratsListeners(): void {
-        this.reportingManager.attachCongratsListeners(
-            () => { },
-            () => {
-                this.eventBus.emit('game:back-to-cases')
-                setTimeout(() => {
-                    const levels = document.querySelector('.levels-section') as HTMLElement | null
-                    if (levels && 'scrollIntoView' in levels) {
-                        levels.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    }
-                }, 250)
-            }
-        )
-    }
 
     protected onShow(): void {
         console.log('Investigation screen shown')

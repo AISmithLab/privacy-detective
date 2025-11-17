@@ -224,7 +224,7 @@
                     "unauthorized_disclosure": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
                     "notification_failure": "NO_NOTIFICATION_OF_DISCLOSURE",
                     "fieldDescription": "health information disclosure",
-                    "correctReportFeedback": "Premom’s transmission of plain-text health events like \"Log period-save\" to Google and AppsFlyer created a breach of unsecured health information. Easy Healthcare failed to notify users, the FTC, or the media about this breach, violating the Health Breach Notification Rule."
+                    "correctReportFeedback": "Premom's transmission of plain-text health events like \"Log period-save\" to Google and AppsFlyer created a breach of unsecured health information. Easy Healthcare failed to notify users, the FTC, or the media about this breach, violating the Health Breach Notification Rule."
                 }
             ]
         }

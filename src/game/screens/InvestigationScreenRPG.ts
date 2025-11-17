@@ -1,4 +1,5 @@
 import { InvestigationNode } from '../services/InvestigationDataLoader'
+import { parseIntoSentences as parseIntoSentencesUtil } from '../utils/TextUtils'
 
 export interface RPGDisplayState {
     factParts: string[]
@@ -46,72 +47,8 @@ export class InvestigationScreenRPG {
     }
 
     parseIntoSentences(text: string): string[] {
-        const sentences: string[] = []
-
-        // Common abbreviations that should not end sentences (with period)
-        const abbreviations = ['e.g.', 'i.e.', 'etc.', 'vs.', 'Dr.', 'Mr.', 'Mrs.', 'Ms.', 'Prof.', 'Sr.', 'Jr.', 'Inc.', 'Ltd.', 'Co.', 'Corp.']
-
-        // Replace abbreviations with placeholders to protect them from sentence splitting
-        const placeholders: string[] = []
-        let protectedText = text
-        abbreviations.forEach((abbr, index) => {
-            const placeholder = `__ABBR${index}__`
-            placeholders.push(abbr)
-            protectedText = protectedText.replace(new RegExp(abbr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), placeholder)
-        })
-
-        // Split on sentence endings: period followed by space and capital letter, or end of string
-        // Also split on !, ?, or newline
-        // This avoids splitting on periods in abbreviations (now protected) or decimal numbers
-        const sentenceRegex = /(\.(?=\s+[A-Z])|\.(?=\s*$)|[!?]|\n)/g
-
-        let lastIndex = 0
-        let match: RegExpMatchArray | null
-
-        while ((match = sentenceRegex.exec(protectedText)) !== null) {
-            if (match.index === undefined) break
-            const endIndex = match.index + (match[0] === '\n' ? 0 : 1)
-            let sentence = protectedText.substring(lastIndex, endIndex).trim()
-
-            // Restore abbreviations
-            placeholders.forEach((abbr, index) => {
-                sentence = sentence.replace(`__ABBR${index}__`, abbr)
-            })
-
-            if (sentence.length > 0) {
-                sentences.push(sentence)
-            }
-
-            lastIndex = endIndex
-        }
-
-        // Add remaining text if any
-        if (lastIndex < protectedText.length) {
-            let remaining = protectedText.substring(lastIndex).trim()
-            // Restore abbreviations
-            placeholders.forEach((abbr, index) => {
-                remaining = remaining.replace(`__ABBR${index}__`, abbr)
-            })
-            if (remaining.length > 0) {
-                sentences.push(remaining)
-            }
-        }
-
-        if (sentences.length === 0 && text.trim().length > 0) {
-            sentences.push(text.trim())
-        }
-
-        const result: string[] = []
-        for (const sentence of sentences) {
-            const lines = sentence.split(/\n+/).filter(l => l.trim().length > 0)
-            if (lines.length > 1) {
-                result.push(...lines)
-            } else {
-                result.push(sentence)
-            }
-        }
-
-        return result.length > 0 ? result : [text.trim()]
+        // Use the shared utility with newline splitting enabled for investigation phase
+        return parseIntoSentencesUtil(text, true)
     }
 
     start(): void {

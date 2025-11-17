@@ -941,6 +941,33 @@ body::before {
     font-family: 'Inter', sans-serif;
 }
 
+.report-result-feedback:has(.waiting-for-input) {
+    cursor: pointer;
+}
+
+.report-result-content:has(.waiting-for-input) {
+    cursor: pointer;
+}
+
+.feedback-sentence {
+    position: relative;
+    display: inline;
+}
+
+.feedback-sentence.waiting-for-input::after {
+    content: "▶";
+    display: inline-block;
+    margin-left: 8px;
+    color: #10b981;
+    animation: pulseArrow 1.5s ease-in-out infinite;
+    vertical-align: middle;
+    font-size: 0.8em;
+}
+
+.feedback-sentence.waiting-for-input:hover {
+    opacity: 0.9;
+}
+
 .report-result-actions {
     display: flex;
     justify-content: center;
