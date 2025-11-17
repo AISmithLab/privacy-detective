@@ -14,7 +14,7 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
     const sentences: string[] = []
 
     // Common abbreviations that should not end sentences (with period)
-    const abbreviations = ['e.g.', 'i.e.', 'etc.', 'vs.', 'Dr.', 'Mr.', 'Mrs.', 'Ms.', 'Prof.', 'Sr.', 'Jr.', 'Inc.', 'Ltd.', 'Co.', 'Corp.']
+    const abbreviations = ['e.g.', 'i.e.', 'etc.', 'vs.', 'Inc.', 'Ltd.', 'Co.', 'Corp.']
 
     // Replace abbreviations with placeholders to protect them from sentence splitting
     const placeholders: string[] = []
