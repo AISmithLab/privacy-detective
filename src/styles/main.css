@@ -2205,15 +2205,84 @@ body::before {
     font-family: 'Courier Prime', monospace;
     text-transform: uppercase;
     letter-spacing: 1.5px;
+    transition: all 0.2s ease;
 }
 
-#report-submit-btn:hover {
+#report-submit-btn:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+        0 0 0 #2d2a1e,
+        0 2px 4px rgba(45, 42, 30, 0.2);
+}
+
+#report-submit-btn:hover:not(:disabled) {
     transform: translateY(2px);
     box-shadow:
         0 1px 0 #2d2a1e,
         0 2px 4px rgba(45, 42, 30, 0.2),
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
     background: linear-gradient(135deg, #ff7b7b 0%, #ff6b6b 50%, #ee5a52 100%);
+}
+
+#report-submit-btn:disabled {
+    background: linear-gradient(135deg, #cccccc 0%, #b0b0b0 50%, #999999 100%);
+    border: 2px solid #666666;
+    color: #666666;
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow:
+        0 1px 0 #666666,
+        0 2px 4px rgba(0, 0, 0, 0.1);
+    transform: none !important;
+    transition: none !important;
+}
+
+#report-submit-btn:active:disabled {
+    transform: none !important;
+    box-shadow:
+        0 1px 0 #666666,
+        0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Report modal back button – white */
+#report-back-btn {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #e8e8e8 100%);
+    border: 2px solid #2d2a1e;
+    color: #2d2a1e;
+    transition: all 0.2s ease;
+}
+
+#report-back-btn:hover:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+        0 1px 0 #2d2a1e,
+        0 2px 4px rgba(45, 42, 30, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    background: linear-gradient(135deg, #f8f8f8 0%, #eeeeee 50%, #e0e0e0 100%);
+}
+
+#report-back-btn:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+        0 0 0 #2d2a1e,
+        0 2px 4px rgba(45, 42, 30, 0.2);
+}
+
+#report-back-btn:disabled {
+    background: linear-gradient(135deg, #cccccc 0%, #b0b0b0 50%, #999999 100%);
+    border: 2px solid #666666;
+    color: #666666;
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none !important;
+    transition: none !important;
+}
+
+#report-back-btn:active:disabled {
+    transform: none !important;
+    box-shadow:
+        0 1px 0 #666666,
+        0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Report modal next button – yellow emphasis */

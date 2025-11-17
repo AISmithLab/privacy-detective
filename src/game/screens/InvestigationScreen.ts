@@ -245,7 +245,7 @@ export class InvestigationScreen extends BaseScreen {
                     </div>
                     <div class="report-modal-actions" style="display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;">
                         <button id="report-back-btn" class="btn-secondary" style="display:${reportingState.reportingStep === 2 ? 'inline-block' : 'none'}">Back</button>
-                        <button id="report-submit-btn" class="btn-primary" style="display:${reportingState.reportingStep === 2 ? 'inline-block' : 'none'}">Submit</button>
+                        <button id="report-submit-btn" class="btn-primary" style="display:${reportingState.reportingStep === 2 ? 'inline-block' : 'none'}" ${reportingState.reportingStep === 2 && !this.reportingManager.areAllFieldsFilled() ? 'disabled' : ''}>Submit</button>
                     </div>
                 </div>
             </div>
@@ -921,6 +921,8 @@ export class InvestigationScreen extends BaseScreen {
             if (reportingState.isReportingMode) {
                 this.attachReportingInterfaceListeners()
             }
+            // Update submit button state after rendering
+            this.reportingManager.updateSubmitButtonState()
         }
     }
 
@@ -1000,6 +1002,8 @@ export class InvestigationScreen extends BaseScreen {
                     this.evidenceManager.setupDragAndDrop()
                 }
                 this.attachReportingInterfaceListeners()
+                // Update submit button state
+                this.reportingManager.updateSubmitButtonState()
             },
             () => {
                 this.reportingManager.setReportingStep(1)
@@ -1074,6 +1078,8 @@ export class InvestigationScreen extends BaseScreen {
                     this.evidenceManager.setupDragAndDrop()
                 }
                 this.attachReportModalListeners()
+                // Update submit button state
+                this.reportingManager.updateSubmitButtonState()
             },
             () => {
                 this.reportingManager.setReportingStep(1)

@@ -104,7 +104,7 @@ export class InvestigationScreenReporting {
                 </div>
                 <div class="reporting-actions">
                     <button id="report-back-btn" class="btn-secondary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}">Back</button>
-                    <button id="report-submit-btn" class="btn-primary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}">Submit</button>
+                    <button id="report-submit-btn" class="btn-primary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}" ${this.state.reportingStep === 2 && !this.areAllFieldsFilled() ? 'disabled' : ''}>Submit</button>
                 </div>
             </div>
         `
@@ -246,6 +246,9 @@ export class InvestigationScreenReporting {
 
     setReportingStep(step: 1 | 2): void {
         this.state.reportingStep = step
+        if (step === 2) {
+            this.updateSubmitButtonState()
+        }
     }
 
     addEvidenceToField(fieldIndex: number, evidenceId: string): void {
@@ -255,10 +258,12 @@ export class InvestigationScreenReporting {
             }
         })
         this.state.selectedEvidenceByField.set(fieldIndex, evidenceId)
+        this.updateSubmitButtonState()
     }
 
     removeEvidenceFromField(fieldIndex: number): void {
         this.state.selectedEvidenceByField.delete(fieldIndex)
+        this.updateSubmitButtonState()
     }
 
     addEvidenceToSelection(evidenceId: string): void {
@@ -269,6 +274,28 @@ export class InvestigationScreenReporting {
         this.state.selectedEvidenceIds = new Set()
         this.state.selectedEvidenceByField = new Map()
         this.state.selectedViolationId = null
+    }
+
+    areAllFieldsFilled(): boolean {
+        if (!this.state.selectedViolationId) {
+            return false
+        }
+
+        const violation = this.getViolations().find(v => v.id === this.state.selectedViolationId)
+        if (!violation || !violation.fields || violation.fields.length === 0) {
+            return false
+        }
+
+        return violation.fields.every((_, index) => {
+            return this.state.selectedEvidenceByField.has(index)
+        })
+    }
+
+    updateSubmitButtonState(): void {
+        const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
+        if (submitBtn) {
+            submitBtn.disabled = !this.areAllFieldsFilled()
+        }
     }
 
     private normalizeKey(s: string): string {
@@ -499,12 +526,7 @@ export class InvestigationScreenReporting {
         }
 
         const violation = this.getViolations().find(v => v.id === this.state.selectedViolationId)
-        if (!violation) {
-            return { success: false, matchedIndex: null }
-        }
-
-        if (!violation.fields || violation.fields.length === 0) {
-            alert('This violation type is not properly configured.')
+        if (!violation || !violation.fields || violation.fields.length === 0) {
             return { success: false, matchedIndex: null }
         }
 
@@ -513,7 +535,6 @@ export class InvestigationScreenReporting {
         })
 
         if (!allFieldsFilled) {
-            alert(`Please provide evidence for all required fields: ${violation.fields.map(f => f.label).join(', ')}`)
             return { success: false, matchedIndex: null }
         }
 
