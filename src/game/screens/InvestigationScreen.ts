@@ -153,7 +153,7 @@ export class InvestigationScreen extends BaseScreen {
                         <div class="status-bar-right">
                             <div class="violation-progress-container">
                                 ${totalViolations > 0 ? `
-                                <div class="violation-progress-bar">
+                                <div class="violation-progress-bar" data-total-violations="${totalViolations}" style="--total-violations: ${totalViolations};">
                                     <div class="violation-progress-fill" style="width: ${(foundCount / totalViolations) * 100}%"></div>
                                 </div>
                                 ` : ''}
@@ -1349,7 +1349,12 @@ export class InvestigationScreen extends BaseScreen {
         })
 
         // Update progress bar
+        const progressBar = this.element.querySelector('.violation-progress-bar') as HTMLElement | null
         const progressFill = this.element.querySelector('.violation-progress-fill') as HTMLElement | null
+        if (progressBar && totalViolations > 0) {
+            progressBar.setAttribute('data-total-violations', totalViolations.toString())
+            progressBar.style.setProperty('--total-violations', totalViolations.toString())
+        }
         if (progressFill && totalViolations > 0) {
             progressFill.style.width = `${(foundCount / totalViolations) * 100}%`
         }
