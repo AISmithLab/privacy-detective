@@ -492,7 +492,29 @@ export class InvestigationScreen extends BaseScreen {
                     waitingSentence.classList.remove('waiting-for-input')
                 }
                 isWaitingForInput = false
-                displayNextSentence()
+
+                // Check if this is the final report trigger
+                if ((element as any).__showFinalReport) {
+                    // Show final report
+                    this.showFinalReport()
+                    // Clean up handlers
+                    const handler = (element as any).__feedbackClickHandler
+                    if (handler) {
+                        element.removeEventListener('click', handler)
+                        delete (element as any).__feedbackClickHandler
+                    }
+                    const resultContent = this.element.querySelector('.report-result-content') as HTMLElement | null
+                    if (resultContent) {
+                        const contentHandler = (resultContent as any).__feedbackClickHandler
+                        if (contentHandler) {
+                            resultContent.removeEventListener('click', contentHandler)
+                            delete (resultContent as any).__feedbackClickHandler
+                        }
+                    }
+                    delete (element as any).__showFinalReport
+                } else {
+                    displayNextSentence()
+                }
             }
         }
 
@@ -561,27 +583,42 @@ export class InvestigationScreen extends BaseScreen {
                     }
                     isWaitingForInput = true
                 } else {
-                    // Last sentence - enable buttons and remove click handlers
-                    const handler = (element as any).__feedbackClickHandler
-                    if (handler) {
-                        element.removeEventListener('click', handler)
-                        delete (element as any).__feedbackClickHandler
-                    }
-                    const resultContent = this.element.querySelector('.report-result-content') as HTMLElement | null
-                    if (resultContent) {
-                        const contentHandler = (resultContent as any).__feedbackClickHandler
-                        if (contentHandler) {
-                            resultContent.removeEventListener('click', contentHandler)
-                            delete (resultContent as any).__feedbackClickHandler
+                    // Last sentence - check if all violations are found
+                    const allFound = this.reportingManager.areAllViolationsFound()
+                    if (allFound) {
+                        // Show triangle indicator for final report
+                        sentenceElement.classList.add('waiting-for-input')
+                        element.style.cursor = 'pointer'
+                        const resultContent = this.element.querySelector('.report-result-content') as HTMLElement | null
+                        if (resultContent) {
+                            resultContent.style.cursor = 'pointer'
                         }
-                    }
-                    element.style.cursor = 'default'
-                    if (resultContent) {
-                        resultContent.style.cursor = 'default'
-                    }
-                    const reportHarmBtn = this.element.querySelector('#report-harm') as HTMLButtonElement | null
-                    if (reportHarmBtn) {
-                        reportHarmBtn.disabled = false
+                        isWaitingForInput = true
+                            // Store flag to indicate this is for final report
+                            ; (element as any).__showFinalReport = true
+                    } else {
+                        // Last sentence - enable buttons and remove click handlers
+                        const handler = (element as any).__feedbackClickHandler
+                        if (handler) {
+                            element.removeEventListener('click', handler)
+                            delete (element as any).__feedbackClickHandler
+                        }
+                        const resultContent = this.element.querySelector('.report-result-content') as HTMLElement | null
+                        if (resultContent) {
+                            const contentHandler = (resultContent as any).__feedbackClickHandler
+                            if (contentHandler) {
+                                resultContent.removeEventListener('click', contentHandler)
+                                delete (resultContent as any).__feedbackClickHandler
+                            }
+                        }
+                        element.style.cursor = 'default'
+                        if (resultContent) {
+                            resultContent.style.cursor = 'default'
+                        }
+                        const reportHarmBtn = this.element.querySelector('#report-harm') as HTMLButtonElement | null
+                        if (reportHarmBtn) {
+                            reportHarmBtn.disabled = false
+                        }
                     }
                 }
             })
@@ -1139,6 +1176,7 @@ export class InvestigationScreen extends BaseScreen {
             () => {
                 const result = this.reportingManager.submitReport()
                 this.reportingManager.updateViolationCounter()
+                this.updateStatusBar() // Update status bar with latest violation count
                 if (result.success) {
                     this.reportingManager.showReportResult(true)
                 } else {
@@ -1240,6 +1278,7 @@ export class InvestigationScreen extends BaseScreen {
             () => {
                 const result = this.reportingManager.submitReport()
                 this.reportingManager.updateViolationCounter()
+                this.updateStatusBar() // Update status bar with latest violation count
                 if (result.success) {
                     this.reportingManager.showReportResult(true)
                 } else {
@@ -1284,5 +1323,292 @@ export class InvestigationScreen extends BaseScreen {
 
     protected onHide(): void {
         console.log('Investigation screen hidden')
+    }
+
+    private updateStatusBar(): void {
+        const reportingState = this.reportingManager.getState()
+        const violations = this.dataLoader.getViolationsForCase(this.caseId)
+        const totalViolations = violations.reduce((sum, v) => {
+            const fieldSets = v.acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+            const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
+            return sum + setsCount
+        }, 0)
+        const foundCount = reportingState.foundViolationInstances.size
+
+        // Update violation count in status bar
+        // Find the status item that contains "Violations" label
+        const statusItems = this.element.querySelectorAll('.rpg-status-bar .status-item')
+        statusItems.forEach((item) => {
+            const label = item.querySelector('.status-label')
+            if (label && label.textContent?.includes('Violations')) {
+                const valueElement = item.querySelector('.status-value') as HTMLElement | null
+                if (valueElement) {
+                    valueElement.textContent = `${foundCount}/${totalViolations}`
+                }
+            }
+        })
+
+        // Update progress bar
+        const progressFill = this.element.querySelector('.violation-progress-fill') as HTMLElement | null
+        if (progressFill && totalViolations > 0) {
+            progressFill.style.width = `${(foundCount / totalViolations) * 100}%`
+        }
+    }
+
+    private showFinalReport(): void {
+        const reportingState = this.reportingManager.getState()
+        const foundCount = reportingState.foundViolationInstances.size
+        const attempts = reportingState.reportAttempts
+        const violationsByType = this.reportingManager.getFoundViolationsByType()
+
+        // Flatten violations into a sequential list
+        const violationSequence: Array<{ type: 'summary' } | { type: 'violation'; violationId: string; violationDef: any; data: any; groupIndex: number; instanceIndex: number }> = []
+
+        // Add summary first
+        violationSequence.push({ type: 'summary' })
+
+        // Add violations in order
+        violationsByType.forEach((violationDataList, violationId) => {
+            const violationDef = this.dataLoader.getViolationDefinition(violationId)
+            if (!violationDef) return
+
+            violationDataList.forEach((data, idx) => {
+                violationSequence.push({
+                    type: 'violation',
+                    violationId, // Add violationId to ensure correct grouping
+                    violationDef,
+                    data,
+                    groupIndex: Array.from(violationsByType.keys()).indexOf(violationId),
+                    instanceIndex: idx
+                })
+            })
+        })
+
+        const finalReportHTML = `
+            <div class="final-report-container">
+                <div id="final-report-content"></div>
+            </div>
+        `
+
+        // Replace investigation container content and hide report form
+        const investigationContainer = this.element.querySelector('#investigation-container') as HTMLElement | null
+        if (investigationContainer) {
+            investigationContainer.classList.add('final-report-mode')
+            investigationContainer.classList.remove('reporting-mode')
+            // Set initial state for animation
+            investigationContainer.style.opacity = '0'
+            investigationContainer.style.transform = 'translateY(-20px)'
+            investigationContainer.innerHTML = finalReportHTML
+            // Trigger animation
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    investigationContainer.style.transition = 'opacity 0.4s ease, transform 0.4s ease'
+                    investigationContainer.style.opacity = '1'
+                    investigationContainer.style.transform = 'translateY(0)'
+                })
+            })
+        }
+
+        // Hide the reporting overlay if visible
+        const reportingOverlay = this.element.querySelector('.reporting-overlay-container') as HTMLElement | null
+        if (reportingOverlay) {
+            reportingOverlay.style.display = 'none'
+        }
+        const reportingBackdrop = this.element.querySelector('.reporting-overlay-backdrop') as HTMLElement | null
+        if (reportingBackdrop) {
+            reportingBackdrop.style.display = 'none'
+        }
+
+        // Hide evidence panel
+        const evidencePanel = this.element.querySelector('#evidence-panel-bottom') as HTMLElement | null
+        if (evidencePanel) {
+            evidencePanel.style.display = 'none'
+        }
+
+        // Hide options panel
+        const optionsPanel = this.element.querySelector('#options-panel') as HTMLElement | null
+        if (optionsPanel) {
+            optionsPanel.style.display = 'none'
+        }
+
+        // Start sequential display
+        this.animateFinalReport(violationSequence, foundCount, attempts)
+    }
+
+    private animateFinalReport(
+        violationSequence: Array<{ type: 'summary' } | { type: 'violation'; violationId: string; violationDef: any; data: any; groupIndex: number; instanceIndex: number }>,
+        foundCount: number,
+        attempts: number
+    ): void {
+        const contentContainer = this.element.querySelector('#final-report-content') as HTMLElement | null
+        if (!contentContainer) return
+
+        let currentIndex = 0
+        let isWaitingForInput = false
+        let isDisplaying = false
+        const violationGroups = new Map<string, HTMLElement>()
+
+        const containerClickHandler = (e: MouseEvent) => {
+            const target = e.target as HTMLElement
+            if (target.closest('button') || target.closest('a')) {
+                return
+            }
+
+            if (isWaitingForInput && !isDisplaying) {
+                e.preventDefault()
+                e.stopPropagation()
+                const waitingIndicator = contentContainer.querySelector('.final-report-waiting-indicator') as HTMLElement | null
+                if (waitingIndicator) {
+                    waitingIndicator.remove()
+                }
+                isWaitingForInput = false
+                displayNext()
+            }
+        }
+
+        contentContainer.addEventListener('click', containerClickHandler)
+
+        const displayNext = () => {
+            if (isDisplaying || currentIndex >= violationSequence.length) {
+                return
+            }
+
+            isDisplaying = true
+            const item = violationSequence[currentIndex]
+
+            if (item.type === 'summary') {
+                const summaryText = `Congratulations! You found ${foundCount} violation${foundCount !== 1 ? 's' : ''} in ${attempts} attempts.`
+                const summaryHTML = `
+                    <div class="final-report-summary">
+                        <div class="final-report-summary-text"></div>
+                    </div>
+                `
+                contentContainer.innerHTML = summaryHTML
+                const summaryTextElement = contentContainer.querySelector('.final-report-summary-text') as HTMLElement | null
+                if (summaryTextElement) {
+                    // Animate text character by character
+                    this.typeText(summaryTextElement, summaryText, 30, () => {
+                        // Animation complete - format with strong tags
+                        summaryTextElement.innerHTML = `Congratulations! You found <strong>${foundCount}</strong> violation${foundCount !== 1 ? 's' : ''} in <strong>${attempts}</strong> attempts.`
+                        // Show indicator
+                        currentIndex++
+                        isDisplaying = false
+                        if (currentIndex < violationSequence.length) {
+                            const indicator = document.createElement('div')
+                            indicator.className = 'final-report-waiting-indicator'
+                            contentContainer.appendChild(indicator)
+                            isWaitingForInput = true
+                            contentContainer.style.cursor = 'pointer'
+                        }
+                    })
+                } else {
+                    currentIndex++
+                    isDisplaying = false
+                    if (currentIndex < violationSequence.length) {
+                        const indicator = document.createElement('div')
+                        indicator.className = 'final-report-waiting-indicator'
+                        contentContainer.appendChild(indicator)
+                        isWaitingForInput = true
+                        contentContainer.style.cursor = 'pointer'
+                    }
+                }
+            } else {
+                // Display violation
+                const { violationId, violationDef, data, instanceIndex } = item
+
+                // Get or create violation group - use violationId for correct grouping
+                let groupElement = violationGroups.get(violationId)
+                if (!groupElement) {
+                    groupElement = document.createElement('div')
+                    groupElement.className = 'final-report-violation-group'
+                    groupElement.innerHTML = `
+                        <div class="final-report-violation-header">
+                            <h3 class="final-report-violation-type">${violationDef.title}</h3>
+                            <span class="final-report-violation-count">0 found</span>
+                        </div>
+                        <div class="final-report-violation-instances"></div>
+                    `
+                    contentContainer.appendChild(groupElement)
+                    violationGroups.set(violationId, groupElement)
+                }
+
+                // Update count
+                const countElement = groupElement.querySelector('.final-report-violation-count') as HTMLElement | null
+                if (countElement) {
+                    const instances = groupElement.querySelectorAll('.final-report-violation-instance').length + 1
+                    countElement.textContent = `${instances} found`
+                }
+
+                // Add violation instance
+                const instancesContainer = groupElement.querySelector('.final-report-violation-instances') as HTMLElement | null
+                if (instancesContainer) {
+                    const instanceElement = document.createElement('div')
+                    instanceElement.className = 'final-report-violation-instance'
+                    const badgeElement = document.createElement('span')
+                    badgeElement.className = 'final-report-violation-badge'
+                    badgeElement.textContent = `${instanceIndex + 1}`
+                    instanceElement.appendChild(badgeElement)
+
+                    if (data.feedback) {
+                        const feedbackElement = document.createElement('span')
+                        feedbackElement.className = 'final-report-field-description'
+                        instancesContainer.appendChild(instanceElement)
+                        // Animate feedback text character by character
+                        this.typeText(feedbackElement, data.feedback, 30, () => {
+                            // Animation complete
+                            currentIndex++
+                            isDisplaying = false
+                            if (currentIndex < violationSequence.length) {
+                                // Show indicator
+                                const indicator = document.createElement('div')
+                                indicator.className = 'final-report-waiting-indicator'
+                                contentContainer.appendChild(indicator)
+                                isWaitingForInput = true
+                                contentContainer.style.cursor = 'pointer'
+                            } else {
+                                // All done - remove click handler
+                                contentContainer.removeEventListener('click', containerClickHandler)
+                                contentContainer.style.cursor = 'default'
+                            }
+                        })
+                        instanceElement.appendChild(feedbackElement)
+                    } else {
+                        instancesContainer.appendChild(instanceElement)
+                        currentIndex++
+                        isDisplaying = false
+                        if (currentIndex < violationSequence.length) {
+                            // Show indicator
+                            const indicator = document.createElement('div')
+                            indicator.className = 'final-report-waiting-indicator'
+                            contentContainer.appendChild(indicator)
+                            isWaitingForInput = true
+                            contentContainer.style.cursor = 'pointer'
+                        } else {
+                            // All done - remove click handler
+                            contentContainer.removeEventListener('click', containerClickHandler)
+                            contentContainer.style.cursor = 'default'
+                        }
+                    }
+                } else {
+                    currentIndex++
+                    isDisplaying = false
+                    if (currentIndex < violationSequence.length) {
+                        // Show indicator
+                        const indicator = document.createElement('div')
+                        indicator.className = 'final-report-waiting-indicator'
+                        contentContainer.appendChild(indicator)
+                        isWaitingForInput = true
+                        contentContainer.style.cursor = 'pointer'
+                    } else {
+                        // All done - remove click handler
+                        contentContainer.removeEventListener('click', containerClickHandler)
+                        contentContainer.style.cursor = 'default'
+                    }
+                }
+            }
+        }
+
+        // Start with summary
+        displayNext()
     }
 }

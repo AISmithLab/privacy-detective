@@ -72,7 +72,7 @@
             "options": []
         },
         "2": {
-            "description": "The app collected health information from multiple sources including user-inputted data (menstrual cycles, temperatures, pregnancy status, weight, hormone results), uploaded ovulation test strip pictures that the app analyzed, and imported body temperature data from Apple Health and Bluetooth thermometers.",
+            "description": "The app collected health information from multiple sources including user-inputted data, uploaded ovulation test strip pictures, and imported body temperature data from Apple Health and Bluetooth thermometers.",
             "options": []
         },
         "3": {
@@ -135,7 +135,7 @@
         },
         "POLICY_SDK_ANALYTICS_IP_ONLY": {
             "id": "POLICY_SDK_ANALYTICS_IP_ONLY",
-            "title": "Premom promised to collect only non-identifiable data for analytics, with third parties able to identify users solely by IP address.",
+            "title": "Premom promised users that third parties identify users solely by IP address, not identifiable data.",
             "category": "PRIVACY POLICY",
             "key": "PP-2"
         },
@@ -213,7 +213,7 @@
                     "deficient_disclosure": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
                     "undisclosed_practice": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
                     "fieldDescription": "location access",
-                    "correctReportFeedback": "Premom told users their location was needed to connect Bluetooth thermometers, but its disclosures omitted that it also shared location data with partners. This failure to disclose its actual location-sharing practices is a deceptive practice prohibited under FTC Act §5(a)."
+                    "correctReportFeedback": "Premom told users their location was needed to connect Bluetooth thermometers, but the disclosure omitted that it also shared location data with third parties. This failure to disclose its sharing practices is a deceptive practice prohibited under FTC Act §5(a)."
                 }
             ]
         },
@@ -224,7 +224,7 @@
                     "unauthorized_disclosure": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
                     "notification_failure": "NO_NOTIFICATION_OF_DISCLOSURE",
                     "fieldDescription": "health information disclosure",
-                    "correctReportFeedback": "Premom's transmission of plain-text health events like \"Log period-save\" to Google and AppsFlyer created a breach of unsecured health information. Easy Healthcare failed to notify users, the FTC, or the media about this breach, violating the Health Breach Notification Rule."
+                    "correctReportFeedback": "Premom's transmission of plain-text health events like \"Log period-save\" to third parties created a breach of health information. Easy Healthcare failed to notify users, the FTC, or the media about this breach, violating the Health Breach Notification Rule."
                 }
             ]
         }

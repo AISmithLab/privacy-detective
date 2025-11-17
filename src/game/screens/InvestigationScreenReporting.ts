@@ -1,5 +1,12 @@
 import { Evidence, ViolationType, InvestigationDataLoader } from '../services/InvestigationDataLoader'
 
+export interface FoundViolationData {
+    violationId: string
+    violationIndex: number
+    feedback: string | undefined
+    fieldDescription: string | undefined
+}
+
 export interface ReportingState {
     isReportingMode: boolean
     reportingStep: 1 | 2 | 3
@@ -12,6 +19,7 @@ export interface ReportingState {
     reportAttempts: number
     foundViolations: Set<string>
     foundViolationInstances: Set<string>
+    foundViolationData: Map<string, FoundViolationData>
 }
 
 type ViolationInstance = {
@@ -40,7 +48,8 @@ export class InvestigationScreenReporting {
         isDuplicateSubmission: false,
         reportAttempts: 0,
         foundViolations: new Set(),
-        foundViolationInstances: new Set()
+        foundViolationInstances: new Set(),
+        foundViolationData: new Map()
     }
 
     private dataLoader: InvestigationDataLoader
@@ -70,6 +79,7 @@ export class InvestigationScreenReporting {
         this.state.selectedEvidenceByField = new Map()
         this.state.matchedFeedback = null
         this.state.isDuplicateSubmission = false
+        this.state.foundViolationData = new Map()
     }
 
     handleReportViolation(): void {
@@ -582,6 +592,15 @@ export class InvestigationScreenReporting {
             this.state.foundViolations.add(matchedViolation.violationId)
             this.state.foundViolationInstances.add(instanceKey)
             this.state.matchedFeedback = this.generateFeedbackForOutcome(outcome, violation)
+
+            // Store violation data for final report
+            this.state.foundViolationData.set(instanceKey, {
+                violationId: matchedViolation.violationId,
+                violationIndex: matchedViolation.violationIndex !== undefined ? matchedViolation.violationIndex : -1,
+                feedback: matchedViolation.feedback,
+                fieldDescription: matchedViolation.fieldDescription
+            })
+
             return { success: true, matchedIndex: matchedViolation.violationIndex !== undefined ? matchedViolation.violationIndex : null }
         }
 
@@ -615,6 +634,41 @@ export class InvestigationScreenReporting {
             progressTexts[0].textContent = `${foundCount}/${total} violations`
             progressTexts[2].textContent = `${this.state.reportAttempts} attempts`
         }
+    }
+
+    areAllViolationsFound(): boolean {
+        const total = this.getViolations().reduce((sum, v) => {
+            const fieldSets = v.acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+            const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
+            return sum + setsCount
+        }, 0)
+        const foundCount = this.state.foundViolationInstances.size
+        return total > 0 && foundCount >= total
+    }
+
+    getFoundViolationsByType(): Map<string, FoundViolationData[]> {
+        const grouped = new Map<string, FoundViolationData[]>()
+        const violations = this.getViolations()
+
+        this.state.foundViolationData.forEach((data) => {
+            const violation = violations.find(v => v.id === data.violationId)
+            if (violation) {
+                if (!grouped.has(violation.id)) {
+                    grouped.set(violation.id, [])
+                }
+                grouped.get(violation.id)!.push(data)
+            }
+        })
+
+        return grouped
+    }
+
+    getTotalViolations(): number {
+        return this.getViolations().reduce((sum, v) => {
+            const fieldSets = v.acceptableFieldEvidenceSets as Array<Record<string, string>> | undefined
+            const setsCount = fieldSets && fieldSets.length > 0 ? fieldSets.length : 0
+            return sum + setsCount
+        }, 0)
     }
 
     setupDropZone(
