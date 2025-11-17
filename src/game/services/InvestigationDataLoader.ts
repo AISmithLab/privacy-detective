@@ -13,6 +13,9 @@ export interface InvestigationNode {
     isEndNode?: boolean
     isHarmNode?: boolean
     type?: 'policy' | 'default'
+    intro?: string
+    quote?: string
+    quoteTitle?: string
     imageSrc?: string
     imageAttribution?: string
 }

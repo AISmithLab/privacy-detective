@@ -5,37 +5,33 @@ export class InvestigationScreenRenderers {
         private escapeHtmlAttribute: (text: string) => string
     ) { }
 
-    renderPolicyContainers(description: string): string {
-        const quoteRegex = /"([\s\S]*?)"/g
-        const pieces: string[] = []
-        let match: RegExpExecArray | null
-        while ((match = quoteRegex.exec(description)) !== null) {
-            const content = match[1].trim()
-            if (content.length > 0) pieces.push(content)
+    renderPolicyContainers(node: InvestigationNode): string {
+        const introText = node.intro || ''
+        const quoteText = node.quote || node.description || ''
+        const quoteTitle = node.quoteTitle || 'Privacy Policy'
+
+        if (!quoteText) {
+            return ''
         }
 
-        if (pieces.length === 0) {
-            const lines = description
-                .split(/\r?\n/)
-                .map(l => l.trim())
-                .filter(l => l.length > 0)
-            if (lines.length > 0) pieces.push(...lines)
-        }
+        const introHtml = introText ? `
+            <div data-policy-intro="true" style="display: none;">
+                <p data-full-text="${this.escapeHtmlAttribute(introText)}"></p>
+            </div>
+        ` : ''
 
-        if (pieces.length === 0) pieces.push(description)
-
-        return pieces
-            .map((p, index) => `
-                <div class="policy-container" data-policy-container-index="${index}" style="display: ${index === 0 ? 'block' : 'none'}">
-                    <div class="policy-header">
-                        <div class="policy-title">Privacy Policy</div>
-                    </div>
-                    <div class="policy-body" id="fact-description-${index}">
-                        <p class="policy-quote" data-full-text="${this.escapeHtmlAttribute(p)}" data-policy-index="${index}"></p>
-                    </div>
+        const policyContainer = `
+            <div class="policy-container" data-policy-container-index="0" style="display: none;">
+                <div class="policy-header">
+                    <div class="policy-title">${this.escapeHtmlAttribute(quoteTitle)}</div>
                 </div>
-            `)
-            .join('')
+                <div class="policy-body" id="fact-description-0">
+                    <p class="policy-quote" data-full-text="${this.escapeHtmlAttribute(quoteText)}" data-policy-index="0"></p>
+                </div>
+            </div>
+        `
+
+        return introHtml + policyContainer
     }
 
     renderInvestigationOptions(
@@ -44,7 +40,7 @@ export class InvestigationScreenRenderers {
         showBack: boolean = false
     ): string {
         if (!node) return ''
-        
+
         const regularOptions = (node.options || []).map(option => {
             const leadsTo = option.leadsTo
             const explored = isBranchFullyExplored(leadsTo)
@@ -55,21 +51,21 @@ export class InvestigationScreenRenderers {
                 </button>
             `
         }).join('')
-        
+
         // Add back option if requested (when not at root and has navigation history)
         const isLeafNode = !node.options || node.options.length === 0
-        
+
         const backOption = showBack ? `
             <button class="investigation-option investigation-option-back" data-option-id="__BACK__">
                 <span class="option-text">← Go Back</span>
             </button>
         ` : ''
-        
+
         // If it's a leaf node with no options and no back option, return empty
         if (isLeafNode && !showBack) {
             return ''
         }
-        
+
         return regularOptions + backOption
     }
 

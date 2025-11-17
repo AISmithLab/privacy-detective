@@ -58,7 +58,9 @@
         },
         "1.1.1": {
             "type": "policy",
-            "description": "Amazon provides a \"Children's Privacy Disclosure\" to the parents. \"Users can view, hear, and delete their voice recordings ... at any time\".",
+            "intro": "Amazon provides a \"Children's Privacy Disclosure\" to the parents.",
+            "quote": "Users can view, hear, and delete their voice recordings [...] at any time.",
+            "quoteTitle": "Children's Privacy Disclosure",
             "options": []
         },
         "1.2": {

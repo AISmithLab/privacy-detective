@@ -39,7 +39,7 @@ export class LandingPage extends BaseScreen {
       },
       {
         id: 'level3',
-        title: 'TBD',
+        title: 'Amazon',
         description: 'Coming soon',
         available: false
       },

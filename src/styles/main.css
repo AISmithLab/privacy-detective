@@ -1604,13 +1604,15 @@ body::before {
 
 /* RPG-style waiting for input indicator */
 #fact-description.waiting-for-input,
-.policy-quote.waiting-for-input {
+.policy-quote.waiting-for-input,
+[data-policy-intro] p.waiting-for-input {
     cursor: pointer;
     position: relative;
 }
 
 #fact-description.waiting-for-input::after,
-.policy-quote.waiting-for-input::after {
+.policy-quote.waiting-for-input::after,
+[data-policy-intro] p.waiting-for-input::after {
     content: "▶";
     display: inline-block;
     margin-left: 8px;
@@ -1634,7 +1636,9 @@ body::before {
     }
 }
 
-#fact-description.waiting-for-input:hover {
+#fact-description.waiting-for-input:hover,
+.policy-quote.waiting-for-input:hover,
+[data-policy-intro] p.waiting-for-input:hover {
     opacity: 0.9;
 }
 

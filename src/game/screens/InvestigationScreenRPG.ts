@@ -109,12 +109,32 @@ export class InvestigationScreenRPG {
             investigationWrapper.classList.remove('options-visible')
         }
 
-        const policyQuotes = Array.from(this.element.querySelectorAll('.policy-quote[data-full-text]')) as HTMLElement[]
-        if (policyQuotes.length === 0) return
-
-        // Collect all sentences from all policy quotes
+        // Collect all parts: intro text first, then policy quotes
         const allParts: Array<{ element: HTMLElement; part: string; containerIndex: string }> = []
 
+        // Handle intro text if present
+        const introContainer = this.element.querySelector('[data-policy-intro="true"]') as HTMLElement | null
+        if (introContainer) {
+            const introText = introContainer.querySelector('p[data-full-text]') as HTMLElement | null
+            if (introText) {
+                const fullText = introText.getAttribute('data-full-text')
+                if (fullText) {
+                    const decodedText = this.decodeHtml(fullText)
+                    const sentences = this.parseIntoSentences(decodedText)
+
+                    sentences.forEach(sentence => {
+                        allParts.push({
+                            element: introText,
+                            part: sentence,
+                            containerIndex: 'intro'
+                        })
+                    })
+                }
+            }
+        }
+
+        // Collect all sentences from all policy quotes
+        const policyQuotes = Array.from(this.element.querySelectorAll('.policy-quote[data-full-text]')) as HTMLElement[]
         policyQuotes.forEach((quote) => {
             const fullText = quote.getAttribute('data-full-text')
             if (fullText) {
@@ -139,8 +159,8 @@ export class InvestigationScreenRPG {
             ; (this.state as any).currentPolicyPartIndex = 0
             ; (this.state as any).currentPolicyContainerIndex = null
 
-        // Hide all policy containers initially
-        const allContainers = this.element.querySelectorAll('[data-policy-container-index]')
+        // Hide all containers initially (intro and policy containers)
+        const allContainers = this.element.querySelectorAll('[data-policy-container-index], [data-policy-intro]')
         allContainers.forEach((container) => {
             (container as HTMLElement).style.display = 'none'
         })
@@ -174,16 +194,30 @@ export class InvestigationScreenRPG {
 
         // Hide previous container if we're moving to a different one
         if (previousContainerIndex !== null && previousContainerIndex !== undefined && previousContainerIndex !== currentPart.containerIndex) {
-            const previousContainer = this.element.querySelector(`[data-policy-container-index="${previousContainerIndex}"]`) as HTMLElement
-            if (previousContainer) {
-                previousContainer.style.display = 'none'
+            if (previousContainerIndex === 'intro') {
+                const previousContainer = this.element.querySelector('[data-policy-intro="true"]') as HTMLElement
+                if (previousContainer) {
+                    previousContainer.style.display = 'none'
+                }
+            } else {
+                const previousContainer = this.element.querySelector(`[data-policy-container-index="${previousContainerIndex}"]`) as HTMLElement
+                if (previousContainer) {
+                    previousContainer.style.display = 'none'
+                }
             }
         }
 
         // Show the container for this policy part
-        const container = this.element.querySelector(`[data-policy-container-index="${currentPart.containerIndex}"]`) as HTMLElement
-        if (container) {
-            container.style.display = 'block'
+        if (currentPart.containerIndex === 'intro') {
+            const introContainer = this.element.querySelector('[data-policy-intro="true"]') as HTMLElement
+            if (introContainer) {
+                introContainer.style.display = 'block'
+            }
+        } else {
+            const container = this.element.querySelector(`[data-policy-container-index="${currentPart.containerIndex}"]`) as HTMLElement
+            if (container) {
+                container.style.display = 'block'
+            }
         }
         ; (this.state as any).currentPolicyContainerIndex = currentPart.containerIndex
 
@@ -507,8 +541,8 @@ export class InvestigationScreenRPG {
                 }
             }
 
-            // Check policy quotes for animation
-            const policyQuotes = this.element.querySelectorAll('.policy-quote[data-full-text]')
+            // Check policy quotes and intro text for animation
+            const policyQuotes = this.element.querySelectorAll('.policy-quote[data-full-text], [data-policy-intro] p[data-full-text]')
             for (const quote of Array.from(policyQuotes)) {
                 const quoteElement = quote as HTMLElement
                 if (quoteElement.dataset.animating === 'true') {
@@ -549,7 +583,7 @@ export class InvestigationScreenRPG {
             newFactDesc.addEventListener('keydown', (e) => this.handleInput(e as KeyboardEvent))
         }
 
-        // Also attach listeners to policy quotes for policy nodes
+        // Also attach listeners to policy quotes and intro text for policy nodes
         const policyQuotes = this.element.querySelectorAll('.policy-quote[data-full-text]')
         policyQuotes.forEach((quote) => {
             const newQuote = quote.cloneNode(true) as HTMLElement
@@ -558,6 +592,17 @@ export class InvestigationScreenRPG {
             newQuote.addEventListener('click', (e) => this.handleInput(e as MouseEvent))
             newQuote.addEventListener('keydown', (e) => this.handleInput(e as KeyboardEvent))
         })
+
+        // Attach listeners to intro text
+        const introContainer = this.element.querySelector('[data-policy-intro="true"]')
+        const introText = introContainer ? introContainer.querySelector('p[data-full-text]') : null
+        if (introText) {
+            const newIntroText = introText.cloneNode(true) as HTMLElement
+            introText.parentNode?.replaceChild(newIntroText, introText)
+
+            newIntroText.addEventListener('click', (e) => this.handleInput(e as MouseEvent))
+            newIntroText.addEventListener('keydown', (e) => this.handleInput(e as KeyboardEvent))
+        }
     }
 }
 

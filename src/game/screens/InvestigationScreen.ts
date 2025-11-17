@@ -176,7 +176,7 @@ export class InvestigationScreen extends BaseScreen {
                             ${currentNode.type === 'policy' ? `
                             <div class="current-facts">
                                 ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
-                                ${this.renderers.renderPolicyContainers(currentNode.description)}
+                                ${this.renderers.renderPolicyContainers(currentNode)}
                             </div>
                             ` : `
                             <div class="current-facts">
