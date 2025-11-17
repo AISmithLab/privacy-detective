@@ -1002,39 +1002,56 @@ export class InvestigationScreen extends BaseScreen {
                 return
             }
 
-            // Add evidence to manager first (but don't update display yet)
+            // Add evidence to manager first
             this.evidenceManager.addEvidence(evidence)
 
             // Calculate which page the new evidence will appear on
-            // addEvidence() auto-selects the new evidence's category
-            // Use the same filtering logic as renderEvidenceChestItems
             const filteredEvidence = this.evidenceManager.getFilteredEvidence()
-
             const evidenceIndex = filteredEvidence.findIndex(e => e.id === evidence.id)
             const itemsPerPage = this.evidenceManager.getItemsPerPage()
             const targetPage = evidenceIndex >= 0 ? Math.floor(evidenceIndex / itemsPerPage) : 0
             const currentPage = this.evidenceManager.getCurrentPage()
 
-            // If evidence is on a different page, switch to that page first
             if (targetPage !== currentPage && evidenceIndex >= 0) {
-                this.evidenceManager.setCurrentPage(targetPage)
-                // Update display to show the new page, then animate
-                this.updateEvidenceDisplay()
-                // Wait for page switch to complete, then animate
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        this.animateEvidenceToChest(evidence, () => {
-                            this.evidenceManager.flashEvidenceAdded()
-                        })
-                    })
+                this.animatePageSwitchThenEvidence(targetPage, evidence, () => {
+                    this.evidenceManager.flashEvidenceAdded()
                 })
             } else {
-                // Evidence is on current page, animate directly
+                // Animate directly if on the same page
+                this.updateEvidenceDisplay()
                 this.animateEvidenceToChest(evidence, () => {
                     this.evidenceManager.flashEvidenceAdded()
                 })
             }
         }
+    }
+
+    private animatePageSwitchThenEvidence(targetPage: number, evidence: Evidence, onComplete: () => void): void {
+        const evidenceContainer = this.element.querySelector('#evidence-items-container') as HTMLElement | null
+        if (!evidenceContainer) {
+            onComplete()
+            return
+        }
+
+        // 1. Animate out
+        evidenceContainer.classList.add('fade-out')
+
+        setTimeout(() => {
+            // 2. Switch page and update content
+            this.evidenceManager.setCurrentPage(targetPage)
+            this.updateEvidenceDisplay()
+
+            // 3. Animate in
+            evidenceContainer.classList.remove('fade-out')
+            evidenceContainer.classList.add('fade-in')
+
+            // 4. Animate evidence to chest after page switch
+            this.animateEvidenceToChest(evidence, onComplete)
+
+            setTimeout(() => {
+                evidenceContainer.classList.remove('fade-in')
+            }, 300)
+        }, 300)
     }
 
     private animateEvidenceToChest(evidence: Evidence, onComplete: () => void): void {

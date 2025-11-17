@@ -78,12 +78,4 @@ export class LandingPage extends BaseScreen {
       })
     })
   }
-
-  protected onShow(): void {
-    console.log('Landing page shown')
-  }
-
-  protected onHide(): void {
-    console.log('Landing page hidden')
-  }
 }

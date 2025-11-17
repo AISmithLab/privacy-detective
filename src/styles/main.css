@@ -944,7 +944,6 @@ body::before {
 
 .case-header {
     text-align: left;
-    /* margin-bottom: 0px; */
 }
 
 .case-title {
@@ -1909,6 +1908,15 @@ body::before {
     padding: 5px 0;
     min-height: 0;
     align-items: stretch;
+    transition: opacity 0.3s ease;
+}
+
+.evidence-items-container.fade-out {
+    opacity: 0;
+}
+
+.evidence-items-container.fade-in {
+    opacity: 1;
 }
 
 .evidence-pagination-container {

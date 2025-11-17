@@ -44,13 +44,13 @@ export class InvestigationScreenEvidence {
         }
 
         const containerWidth = container.clientWidth
-        // Card min-width: 200px, gap: 10px
-        // We'll use min-width for calculation to ensure cards fit
-        const cardMinWidth = 200
+        // Card max-width: 250px, gap: 10px from CSS.
+        // Using max-width ensures cards are not cut off.
+        const cardMaxWidth = 250
         const gap = 10
         
-        // Calculate how many cards can fit: (containerWidth + gap) / (cardMinWidth + gap)
-        const calculatedItems = Math.floor((containerWidth + gap) / (cardMinWidth + gap))
+        // Calculate how many cards can fit: (containerWidth + gap) / (cardMaxWidth + gap)
+        const calculatedItems = Math.floor((containerWidth + gap) / (cardMaxWidth + gap))
         
         // Ensure at least 1 item per page
         this.itemsPerPage = Math.max(1, calculatedItems)
