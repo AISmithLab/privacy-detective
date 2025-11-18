@@ -2417,17 +2417,6 @@ body::before {
     position: relative;
 }
 
-.violation-btn::before {
-    content: '□';
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 18px;
-    color: #8b7d5f;
-    font-weight: 700;
-}
-
 .violation-btn:hover {
     background: #f5f0d8;
     border-left-color: #6b9b8a;
