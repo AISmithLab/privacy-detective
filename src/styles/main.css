@@ -2683,8 +2683,8 @@ body::before {
     border-radius: 0;
     padding: 12px 14px;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    flex-direction: row;
+    gap: 8px;
     min-width: 150px;
     position: relative;
     box-shadow:
@@ -2693,11 +2693,43 @@ body::before {
     font-family: 'Inter', sans-serif;
 }
 
-.dropped-evidence-header {
+.dropped-evidence-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.dropped-evidence-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1e293b;
+    line-height: 1.5;
+    font-family: 'Inter', sans-serif;
+}
+
+.dropped-evidence-footer {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 8px;
+}
+
+.dropped-evidence-key {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #6b9b8a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dropped-evidence-category {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #10b981;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .remove-evidence-btn {
@@ -2711,6 +2743,8 @@ body::before {
     padding: 0;
     width: 24px;
     height: 24px;
+    flex-shrink: 0;
+    align-self: flex-start;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2726,23 +2760,6 @@ body::before {
 
 .remove-evidence-btn:active {
     transform: scale(0.97);
-}
-
-.dropped-evidence-title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #2d2a1e;
-    flex: 1;
-    font-family: 'Inter', sans-serif;
-}
-
-.dropped-evidence-badge {
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: #6b9b8a;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-family: 'Courier Prime', monospace;
 }
 
 .evidence-chest-reference {

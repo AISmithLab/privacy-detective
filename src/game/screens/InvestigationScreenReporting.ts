@@ -175,11 +175,14 @@ export class InvestigationScreenReporting {
                                          id="report-evidence-drop-zone-${index}">
                                         ${ev ? `
                                             <div class="dropped-evidence-item" data-evidence-id="${ev.id}">
-                                                <div class="dropped-evidence-header">
+                                                <div class="dropped-evidence-content">
                                                     <div class="dropped-evidence-title">${ev.title}</div>
-                                                    <button class="remove-evidence-btn" data-field-index="${index}" data-evidence-id="${ev.id}" aria-label="Remove">×</button>
+                                                    <div class="dropped-evidence-footer">
+                                                        <span class="dropped-evidence-key">${ev.key}</span>
+                                                        <span class="dropped-evidence-category">${this.getCategory(ev)}</span>
+                                                    </div>
                                                 </div>
-                                                <div class="dropped-evidence-badge">${this.getCategory(ev)}</div>
+                                                <button class="remove-evidence-btn" data-field-index="${index}" data-evidence-id="${ev.id}" aria-label="Remove">×</button>
                                             </div>
                                         ` : `
                                             <div class="drop-zone-placeholder">Drag one evidence here</div>
@@ -586,7 +589,7 @@ export class InvestigationScreenReporting {
             this.state.reportAttempts += 1
             this.state.isDuplicateSubmission = true
             this.state.matchedFeedback = null
-            
+
             // Record submission history
             this.state.submissionHistory.push({
                 violationId: violation.id,
@@ -597,7 +600,7 @@ export class InvestigationScreenReporting {
                 isDuplicate: true,
                 attemptNumber: this.state.reportAttempts
             })
-            
+
             return { success: false, matchedIndex: null }
         }
 
@@ -643,7 +646,7 @@ export class InvestigationScreenReporting {
 
         this.state.isDuplicateSubmission = false
         this.state.matchedFeedback = this.generateFeedbackForOutcome(outcome, violation)
-        
+
         // Record submission history for failed attempts
         this.state.submissionHistory.push({
             violationId: violation.id,
@@ -654,7 +657,7 @@ export class InvestigationScreenReporting {
             isDuplicate: false,
             attemptNumber: this.state.reportAttempts
         })
-        
+
         return { success: false, matchedIndex: null }
     }
 
