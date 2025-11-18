@@ -1,6 +1,6 @@
 # Ace Privacy Detective
 
-A modern web-based educational game inspired by Ace Attorney where players investigate design decisions to uncover privacy violations.
+An educational game inspired by Ace Attorney where players investigate design decisions to uncover privacy violations.
 
 ## Quick Start
 

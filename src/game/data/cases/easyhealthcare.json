@@ -121,7 +121,7 @@
             "options": []
         },
         "4.2": {
-            "description": "Through U-Share and JPush SDKs, the app transmitted users' social media account information, precise GPS coordinates, and various device identifiers (e.g., Android ID, IMEI, and MAC addresses).",
+            "description": "Through U-Share and JPush SDKs, the app transmitted users' social media account information, precise GPS coordinates, and various device identifiers (e.g., Android ID, IMEI, and MAC address).",
             "options": []
         },
         "4.3": {
@@ -231,5 +231,11 @@
                 }
             ]
         }
-    ]
+    ],
+    "glossary": {
+        "SDK": "Software Development Kits (SDKs) are packages that allow developers to add third-party services (e.g., analytics) to their software.",
+        "Android ID": "Android ID is a unique identifier assigned by Android to each device, helping apps track it between sessions.",
+        "IMEI": "International Mobile Equipment Identity (IMEI) is a unique identifier for mobile devices.",
+        "MAC Address": "Media Access Control (MAC) address is a unique identifier for network devices."
+    }
 }

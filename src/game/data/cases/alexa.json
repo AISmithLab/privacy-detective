@@ -243,5 +243,8 @@
                 }
             ]
         }
-    ]
+    ],
+    "glossary": {
+        "Secondary Data Storage": "Secondary data storage is storing data in backup locations to prevent data loss if the main storage fails."
+    }
 }

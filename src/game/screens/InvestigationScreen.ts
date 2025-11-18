@@ -6,6 +6,7 @@ import { InvestigationScreenEvidence } from './InvestigationScreenEvidence'
 import { InvestigationScreenReporting } from './InvestigationScreenReporting'
 import { InvestigationScreenRenderers } from './InvestigationScreenRenderers'
 import { parseIntoSentences } from '../utils/TextUtils'
+import { GlossaryUtils } from '../utils/GlossaryUtils'
 
 export class InvestigationScreen extends BaseScreen {
     private currentNodeId: string = 'start'
@@ -17,6 +18,7 @@ export class InvestigationScreen extends BaseScreen {
     private visitedNodeIds: Set<string> = new Set()
     private isShowingSubmissionHistory: boolean = false
     private startAtLastSentence: boolean = false
+    private glossary: Record<string, string> = {}
 
     // Module instances
     private rpgDisplay: InvestigationScreenRPG
@@ -33,6 +35,7 @@ export class InvestigationScreen extends BaseScreen {
         this.navigationHistory = []
         this.nodeTitleById = {}
         this.visitedNodeIds.clear()
+        this.glossary = this.dataLoader.getGlossary(this.caseId)
 
         // Initialize modules
         this.renderers = new InvestigationScreenRenderers(
@@ -95,6 +98,7 @@ export class InvestigationScreen extends BaseScreen {
         this.navigationHistory = []
         this.nodeTitleById = {}
         this.isShowingSubmissionHistory = false
+        this.glossary = this.dataLoader.getGlossary(this.caseId)
         this.evidenceManager.clearEvidence()
         this.reportingManager.reset()
         // Explicitly clear submission history and attempts when loading a new case
@@ -268,6 +272,7 @@ export class InvestigationScreen extends BaseScreen {
                             <div class="current-facts">
                                 ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
                                 ${this.renderers.renderPolicyContainers(currentNode)}
+                                <div id="glossary-box-container"></div>
                             </div>
                             ` : `
                             <div class="current-facts">
@@ -279,6 +284,7 @@ export class InvestigationScreen extends BaseScreen {
                                 </figure>
                                 ` : ''}
                                 <p id="fact-description" data-full-text="${this.escapeHtmlAttribute(currentNode.description)}" tabindex="0"></p>
+                                <div id="glossary-box-container"></div>
                             </div>
                             `}
                             `}
@@ -466,6 +472,10 @@ export class InvestigationScreen extends BaseScreen {
         return false
     }
 
+    private processTextWithGlossary(text: string): string {
+        return GlossaryUtils.processText(text, this.glossary)
+    }
+
     private typeText(element: HTMLElement, fullText: string, speed: number = 15, onComplete?: () => void): void {
         // Prevent re-animation if already animating or animated
         if (element.dataset.animating === 'true') {
@@ -482,6 +492,8 @@ export class InvestigationScreen extends BaseScreen {
         element.classList.add('typewriter-cursor', 'typewriter-font')
         element.textContent = ''
         const decodedText = this.decodeHtml(fullText)
+        const processedText = this.processTextWithGlossary(decodedText)
+
         let index = 0
         const timeoutRef: { id: ReturnType<typeof setTimeout> | null } = { id: null }
         const isDebug = this.isDebugMode()
@@ -494,12 +506,13 @@ export class InvestigationScreen extends BaseScreen {
                     timeoutRef.id = null
                 }
                 // Complete animation immediately
-                const escapedText = this.escapeHtmlForInnerHTML(decodedText)
-                element.innerHTML = escapedText.replace(/\n/g, '<br>')
+                element.innerHTML = processedText.replace(/\n/g, '<br>')
                 element.dataset.animating = 'false'
                 element.dataset.animated = 'true'
                 element.classList.remove('typewriter-cursor')
                 delete (element as any).__skipAnimation
+                // Attach glossary handlers in debug skip mode
+                this.attachGlossaryHandlers()
                 if (onComplete) {
                     onComplete()
                 }
@@ -509,9 +522,9 @@ export class InvestigationScreen extends BaseScreen {
         const typeNext = () => {
             if (index < decodedText.length) {
                 const textToDisplay = decodedText.substring(0, index + 1)
-                // Escape HTML and convert newlines to HTML breaks for proper rendering
-                const escapedText = this.escapeHtmlForInnerHTML(textToDisplay)
-                element.innerHTML = escapedText.replace(/\n/g, '<br>')
+                // Process with glossary and convert newlines to HTML breaks
+                const processedPartialText = this.processTextWithGlossary(textToDisplay)
+                element.innerHTML = processedPartialText.replace(/\n/g, '<br>')
                 index++
                 // Store timeout ID for potential cancellation in debug mode
                 timeoutRef.id = setTimeout(typeNext, speed)
@@ -530,6 +543,9 @@ export class InvestigationScreen extends BaseScreen {
                     delete (element as any).__skipAnimation
                 }
 
+                // Attach glossary hover handlers after text is fully displayed
+                this.attachGlossaryHandlers()
+
                 if (onComplete) {
                     onComplete()
                 }
@@ -537,6 +553,34 @@ export class InvestigationScreen extends BaseScreen {
         }
 
         typeNext()
+    }
+
+    private attachGlossaryHandlers(): void {
+        const glossaryTerms = this.element.querySelectorAll('.glossary-term')
+        const glossaryContainer = this.element.querySelector('#glossary-box-container')
+
+        if (!glossaryContainer) return
+
+        glossaryTerms.forEach((term) => {
+            if (term instanceof HTMLElement) {
+                term.addEventListener('mouseenter', () => {
+                    const definition = term.getAttribute('data-definition')
+                    const termKey = term.getAttribute('data-term') || term.textContent || ''
+                    if (definition) {
+                        glossaryContainer.innerHTML = `
+                            <div class="glossary-box visible">
+                                <div class="glossary-box-term">${this.escapeHtmlForInnerHTML(termKey)}</div>
+                                <div class="glossary-box-definition">${definition}</div>
+                            </div>
+                        `
+                    }
+                })
+
+                term.addEventListener('mouseleave', () => {
+                    glossaryContainer.innerHTML = ''
+                })
+            }
+        })
     }
 
 

@@ -468,7 +468,6 @@ body::before {
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
     flex: 1;
     min-width: 0;
-    font-size: 13px;
     line-height: 1.5;
     box-sizing: border-box;
     position: relative;
@@ -528,7 +527,7 @@ body::before {
 .status-label {
     color: #64748b;
     text-transform: uppercase;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.5px;
     font-family: 'JetBrains Mono', monospace;
@@ -3176,6 +3175,66 @@ body::before {
     text-shadow:
         3px 3px 0px rgba(139, 125, 95, 0.2),
         1px 1px 0px rgba(61, 74, 46, 0.3);
+}
+
+/* Glossary Terms and Box */
+.glossary-term {
+    text-decoration: underline dashed 1px #6b9b8a;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.glossary-term:hover {
+    text-decoration-color: #10b981;
+    color: #10b981;
+}
+
+.glossary-box {
+    margin-top: 20px;
+    padding: 16px;
+    background: #f5f0d8;
+    border: 2px solid #2d2a1e;
+    border-radius: 0;
+    font-family: 'Inter', sans-serif;
+    display: none;
+    transition: opacity 0.2s ease;
+}
+
+.glossary-box.visible {
+    display: block;
+}
+
+.glossary-box-term {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #000000;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.glossary-box-term::before {
+    content: 'ℹ';
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: #6b9b8a;
+    color: #ffffff;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.glossary-box-definition {
+    font-size: 0.875rem;
+    color: #475569;
+    line-height: 1.5;
 }
 
 /* Submission History Styles */

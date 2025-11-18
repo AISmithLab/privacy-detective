@@ -56,6 +56,7 @@ export interface CaseData {
     nodes: Record<string, InvestigationNode>
     evidence: Record<string, Evidence>
     violations?: CaseViolation[]
+    glossary?: Record<string, string>
 }
 
 export interface ViolationDefinition {
@@ -172,5 +173,10 @@ export class InvestigationDataLoader {
 
     public getFeedbackTemplates(): FeedbackTemplates | null {
         return this.data.feedbackTemplates || null
+    }
+
+    public getGlossary(caseId: string): Record<string, string> {
+        const caseData = this.getCase(caseId)
+        return caseData?.glossary || {}
     }
 }
