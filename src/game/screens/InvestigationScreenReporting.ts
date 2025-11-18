@@ -180,7 +180,7 @@ export class InvestigationScreenReporting {
                                                     <div class="dropped-evidence-footer">
                                                         <span class="dropped-evidence-key">${ev.key}</span>
                                                         <span class="dropped-evidence-category">${this.getCategory(ev)}</span>
-                                                    </div>
+                                                </div>
                                                 </div>
                                                 <button class="remove-evidence-btn" data-field-index="${index}" data-evidence-id="${ev.id}" aria-label="Remove">×</button>
                                             </div>

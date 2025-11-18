@@ -1053,19 +1053,19 @@ body::before {
 
 /* Root node image */
 .root-context-figure {
-    margin: 0 0 12px 0;
+    margin: 0 0 25px 0;
     text-align: center;
 }
 
 .root-context-image {
     display: block;
-    width: 100%;
-    max-width: 600px;
-    height: auto;
+    width: auto;
+    height: 300px;
     object-fit: contain;
     border-radius: 12px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     margin: 0 auto;
+    background: transparent;
 }
 
 .root-context-caption {

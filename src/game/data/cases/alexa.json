@@ -5,9 +5,8 @@
     "startNode": "start",
     "nodes": {
         "start": {
-            "description": "You are investigating Alexa, Amazon's virtual assistant built into Echo devices and the Alexa App, which lets users control smart devices and access services through voice commands.",
+            "description": "You are investigating Alexa, Amazon’s virtual assistant built into Echo devices and the Alexa App. It lets users control smart home devices, play music, set reminders, get information, and access other online services through voice commands.",
             "imageSrc": "assets/alexa.png",
-            "imageAttribution": "Amazon Echo device",
             "options": [
                 {
                     "id": "q-children",

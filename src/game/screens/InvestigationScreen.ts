@@ -280,7 +280,6 @@ export class InvestigationScreen extends BaseScreen {
                                 ${currentNode.imageSrc ? `
                                 <figure class="root-context-figure">
                                     <img class="root-context-image" src="${this.getImagePath(currentNode.imageSrc)}" alt="Case context image"/>
-                                    ${currentNode.imageAttribution ? `<figcaption class="root-context-caption">${this.formatImageAttribution(currentNode.imageAttribution)}</figcaption>` : ''}
                                 </figure>
                                 ` : ''}
                                 <p id="fact-description" data-full-text="${this.escapeHtmlAttribute(currentNode.description)}" tabindex="0"></p>
@@ -383,15 +382,6 @@ export class InvestigationScreen extends BaseScreen {
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
     }
-
-    private formatImageAttribution(attribution: string): string {
-        // Replace "Premom app website" with a link to https://premom.com/
-        return attribution.replace(
-            /Premom app website/g,
-            '<a href="https://premom.com/" target="_blank" rel="noopener noreferrer" class="attribution-link">Premom app website</a>'
-        )
-    }
-
 
     private setFixedHeights(): void {
         // Set fixed height for root description
