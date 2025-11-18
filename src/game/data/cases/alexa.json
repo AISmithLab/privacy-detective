@@ -100,6 +100,10 @@
                 }
             ]
         },
+        "1.3.1.1": {
+            "description": "Amazon did not provide parents with notice about its failure to delete children's voice recordings.",
+            "options": []
+        },
         "2": {
             "description": "The Alexa App prompted users to give geolocation access so that it could respond more accurately to user requests.",
             "options": [
@@ -165,7 +169,7 @@
         },
         "FAILURE_TO_PROVIDE_PARENTAL_NOTICE": {
             "id": "FAILURE_TO_PROVIDE_PARENTAL_NOTICE",
-            "title": "Amazon did not provide parents with notice about their failure to delete children's voice recordings.",
+            "title": "Amazon did not provide parents with notice about its failure to delete children's voice recordings.",
             "category": "PRIVACY POLICY",
             "key": "PP-2"
         },
@@ -229,7 +233,7 @@
             ]
         },
         {
-            "violationId": "VIOLATION_DEFICIENT_PARENTAL_NOTICE",
+            "violationId": "VIOLATION_FAILURE_OF_PARENTAL_NOTICE_ABOUT_CHILDREN_DATA",
             "acceptableFieldEvidenceSets": [
                 {
                     "child_user_base": "CHILDREN_SERVICES_UNDER_13",
