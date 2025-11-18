@@ -19,6 +19,9 @@ npm run preview
 
 # Run tests
 npm test
+
+# Deploy to vercel (make sure to run `npm run build` first)
+vercel --prod
 ```
 
 ## Development

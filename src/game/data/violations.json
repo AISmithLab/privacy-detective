@@ -56,9 +56,9 @@
                 }
             ]
         },
-        "VIOLATION_FAILURE_TO_RESPECT_PARENTS_DATA_RIGHTS": {
-            "title": "Failure to Respect Parents' Data Rights",
-            "description": "Occurs when a company does not honor parents' rights to review, delete, or refuse further collection or use of their children's personal information (COPPA §312.6(a)(2))",
+        "VIOLATION_FAILURE_OF_PARENTAL_CONTROL_OVER_CHILDREN_DATA": {
+            "title": "Failure of Parental Control over Children's Data",
+            "description": "Occurs when a company does not honor parents' rights to review, delete, or refuse further collection or use of their children's personal information (COPPA §312.6)",
             "fields": [
                 {
                     "label": "Child User Base",
@@ -66,12 +66,12 @@
                 },
                 {
                     "label": "Parental Control Failure",
-                    "description": "Failure to respect parental control rights to control their children's personal information"
+                    "description": "Failure to respect parental control rights to control their children's data"
                 }
             ]
         },
-        "VIOLATION_DEFICIENT_PARENTAL_NOTICE": {
-            "title": "Deficient Parental Notice",
+        "VIOLATION_FAILURE_OF_PARENTAL_NOTICE_ABOUT_CHILDREN_DATA": {
+            "title": "Failure of Parental Notice about Children's Data",
             "description": "Occurs when a company fails to provide clear, complete, and accurate notice to parents about its collection, use, or disclosure of children's personal information (COPPA §312.4)",
             "fields": [
                 {
@@ -79,8 +79,8 @@
                     "description": "Evidence that the product or service collects personal information from children under 13"
                 },
                 {
-                    "label": "Undisclosed Practice",
-                    "description": "The practice that is done but not fully or clearly disclosed to the parents"
+                    "label": "Parental Notice Omission",
+                    "description": "The omission of complete and truthful notice to parents about the collection, use, or disclosure of children's personal information"
                 }
             ]
         },
@@ -156,7 +156,7 @@
                 "messageTemplate": "Not a match yet. There's an excessive retention of children's data you haven't captured. Review the {field} to show that the service targets children and that their data is retained longer than reasonably necessary."
             }
         },
-        "VIOLATION_FAILURE_TO_RESPECT_PARENTS_DATA_RIGHTS": {
+        "VIOLATION_FAILURE_OF_PARENTAL_CONTROL_OVER_CHILDREN_DATA": {
             "near_match": {
                 "byField": {
                     "child_user_base": {
@@ -171,14 +171,14 @@
                 "messageTemplate": "Not a match yet. There is a failure to respect parents' data rights you haven't captured. Review the {field} to see whether the service both collects children's information and fails to let parents control their children's data."
             }
         },
-        "VIOLATION_DEFICIENT_PARENTAL_NOTICE": {
+        "VIOLATION_FAILURE_OF_PARENTAL_NOTICE_ABOUT_CHILDREN_DATA": {
             "near_match": {
                 "byField": {
                     "child_user_base": {
                         "message": "Rethink the Child User Base: what shows that children under 13 use the service or have their personal information collected."
                     },
-                    "undisclosed_practice": {
-                        "message": "Rethink the Undisclosed Practice: what the company did with children's personal information that was not clearly or fully disclosed to parents."
+                    "parental_notice_omission": {
+                        "message": "Rethink the Parental Notice Omission: what the company did with children's personal information that was not clearly or fully disclosed to parents."
                     }
                 }
             },
