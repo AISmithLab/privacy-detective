@@ -2,7 +2,7 @@
     "violationDefinitions": {
         "VIOLATION_MISREPRESENTATION_OF_PRACTICES": {
             "title": "Misrepresentation of Practices",
-            "description": "Occurs when a company makes a consumer-facing claim that is inconsistent with its actual practices (FTC Act §5(a))",
+            "description": "Making a consumer-facing claim that is inconsistent with the company's actual practices (FTC Act §5(a))",
             "fields": [
                 {
                     "label": "Claim",
@@ -16,7 +16,7 @@
         },
         "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES": {
             "title": "Failure to Disclose Practices",
-            "description": "Occurs when a company omits or incompletely discloses information about its products or data practices (FTC Act §5(a))",
+            "description": "Omitting or incompletely disclosing information about the company's products or data practices (FTC Act §5(a))",
             "fields": [
                 {
                     "label": "Deficient Disclosure",
@@ -30,7 +30,7 @@
         },
         "VIOLATION_HBNR": {
             "title": "Health Breach Notification Failure",
-            "description": "Occurs when a company fails to notify users that their health information was shared with third parties (Health Breach Notification Rule)",
+            "description": "Missing, delayed, or incomplete notice after a breach of health information (Health Breach Notification Rule)",
             "fields": [
                 {
                     "label": "Unauthorized Disclosure",
@@ -44,7 +44,7 @@
         },
         "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {
             "title": "Excessive Retention of Children's Data",
-            "description": "Occurs when a company keeps children's personal information longer than reasonably needed for the purpose it was collected (COPPA §312.10)",
+            "description": "Keeping children's personal information longer than reasonably needed for the purpose it was collected (COPPA §312.10)",
             "fields": [
                 {
                     "label": "Child User Base",
@@ -58,7 +58,7 @@
         },
         "VIOLATION_FAILURE_OF_PARENTAL_CONTROL_OVER_CHILDREN_DATA": {
             "title": "Failure of Parental Control over Children's Data",
-            "description": "Occurs when a company does not honor parents' rights to review, delete, or refuse further collection or use of their children's personal information (COPPA §312.6)",
+            "description": "Failing to provide parents effective means to review, delete, or limit further collection or use of their children's personal information (COPPA §312.6)",
             "fields": [
                 {
                     "label": "Child User Base",
@@ -66,13 +66,13 @@
                 },
                 {
                     "label": "Parental Control Failure",
-                    "description": "Failure to respect parental control rights to control their children's data"
+                    "description": "Lack of effective parental controls to review, delete, or limit collection or use of children's personal information"
                 }
             ]
         },
         "VIOLATION_FAILURE_OF_PARENTAL_NOTICE_ABOUT_CHILDREN_DATA": {
             "title": "Failure of Parental Notice about Children's Data",
-            "description": "Occurs when a company fails to provide clear, complete, and accurate notice to parents about its collection, use, or disclosure of children's personal information (COPPA §312.4)",
+            "description": "Failing to provide clear, complete, and accurate notice to parents about the company's collection, use, or disclosure of children's personal information (COPPA §312.4)",
             "fields": [
                 {
                     "label": "Child User Base",
@@ -86,7 +86,7 @@
         },
         "VIOLATION_NEGATIVE_OPTION_MARKETING": {
             "title": "Negative Option Marketing",
-            "description": "Occurs when a company use a negative option feature where consumer's silence or inaction is treated as acceptance (ROSCA §4)",
+            "description": "Using a negative option feature where consumer's silence or inaction is treated as acceptance (ROSCA §4)",
             "fields": [
                 {
                     "label": "Negative Option Design",
