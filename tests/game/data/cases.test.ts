@@ -97,7 +97,7 @@ describe('Case JSON files validation', () => {
                     const expectedFields = violationFieldMap[violation.violationId];
 
                     for (const fieldSet of violation.acceptableFieldEvidenceSets) {
-                        const fieldSetKeys = Object.keys(fieldSet).filter(k => k !== 'fieldDescription' && k !== 'correctReportFeedback');
+                        const fieldSetKeys = Object.keys(fieldSet).filter(k => k !== 'topic' && k !== 'correctReportFeedback');
 
                         // Check if all fields in the case file are defined in violations.json
                         for (const key of fieldSetKeys) {

@@ -100,30 +100,30 @@
             "near_match": {
                 "byField": {
                     "claim": {
-                        "message": "Rethink your Claim: what was promised about {fieldDescription} in the company's consumer-facing statements."
+                        "message": "Rethink your Claim: what was promised about {topic} in the company's consumer-facing statements."
                     },
                     "actual_practice": {
-                        "message": "Rethink your Actual Practice: what actually happened in {fieldDescription}."
+                        "message": "Rethink your Actual Practice: what actually happened in {topic}."
                     }
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's a misrepresentation of practices you haven't captured. Review the {field} to see whether any consumer-facing promises conflict with what actually happened."
+                "messageTemplate": "Not a match yet. There's a misrepresentation of practices you haven't captured. Review {topic} to see whether any consumer-facing promises conflict with what actually happened."
             }
         },
         "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES": {
             "near_match": {
                 "byField": {
                     "deficient_disclosure": {
-                        "message": "Rethink the Deficient Disclosure: what information about {fieldDescription} was incomplete."
+                        "message": "Rethink the Deficient Disclosure: what information about {topic} was incomplete."
                     },
                     "undisclosed_practice": {
-                        "message": "Rethink the Undisclosed Practice: what the company actually did in {fieldDescription} that was not clearly disclosed."
+                        "message": "Rethink the Undisclosed Practice: what the company actually did in {topic} that was not clearly disclosed."
                     }
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There is still a failure to disclose practices you haven't captured. Review the {field} to see whether the company omitted or obscured information about its actual data practices."
+                "messageTemplate": "Not a match yet. There is still a failure to disclose practices you haven't captured. Review {topic} to see whether the company omitted or obscured information about its actual data practices."
             }
         },
         "VIOLATION_HBNR": {
@@ -138,7 +138,7 @@
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's a health breach notification failure you haven't captured. Review what health information was disclosed regarding {field} and whether the company provided required notifications to users, the FTC, or media."
+                "messageTemplate": "Not a match yet. There's a health breach notification failure you haven't captured. Review what {topic} and whether the company provided required notifications to users, the FTC, or media."
             }
         },
         "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {
@@ -153,7 +153,7 @@
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's an excessive retention of children's data you haven't captured. Review the {field} to show that the service targets children and that their data is retained longer than reasonably necessary."
+                "messageTemplate": "Not a match yet. There's an excessive retention of children's data you haven't captured. Review {topic} to show that the service targets children and that their data is retained longer than reasonably necessary."
             }
         },
         "VIOLATION_FAILURE_OF_PARENTAL_CONTROL_OVER_CHILDREN_DATA": {
@@ -168,7 +168,7 @@
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There is a failure to respect parents' data rights you haven't captured. Review the {field} to see whether the service both collects children's information and fails to let parents control their children's data."
+                "messageTemplate": "Not a match yet. There is a failure to respect parents' data rights you haven't captured. Review {topic} to see whether the service both collects children's information and fails to let parents control their children's data."
             }
         },
         "VIOLATION_FAILURE_OF_PARENTAL_NOTICE_ABOUT_CHILDREN_DATA": {
@@ -178,12 +178,12 @@
                         "message": "Rethink the Child User Base: what shows that children under 13 use the service or have their personal information collected."
                     },
                     "parental_notice_omission": {
-                        "message": "Rethink the Parental Notice Omission: what the company did with children's personal information that was not clearly or fully disclosed to parents."
+                        "message": "Rethink the Parental Notice Omission: what the company did with children's personal information that was not completely and truthfully disclosed to parents."
                     }
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's still a deficient parental notice you haven't captured. Review the {field} to see whether the service targets children and fails to provide clear, complete notice to parents."
+                "messageTemplate": "Not a match yet. There's still a failure of parental notice about children's data you haven't captured. Review {topic} to see whether the service targets children and fails to provide clear, complete notice to parents."
             }
         },
         "VIOLATION_NEGATIVE_OPTION_MARKETING": {
@@ -195,7 +195,7 @@
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There is still a negative option marketing you haven't captured. Review the {field} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
+                "messageTemplate": "Not a match yet. There is still a negative option marketing you haven't captured. Review the {topic} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
             }
         }
     }

@@ -4,7 +4,7 @@ export interface FoundViolationData {
     violationId: string
     violationIndex: number
     feedback: string | undefined
-    fieldDescription: string | undefined
+    topic: string | undefined
 }
 
 export interface SubmissionHistoryEntry {
@@ -38,7 +38,7 @@ type ViolationInstance = {
     evidenceArray: string[]
     violationIndex?: number
     feedback?: string
-    fieldDescription?: string
+    topic?: string
 }
 
 type ReportOutcome =
@@ -355,7 +355,7 @@ export class InvestigationScreenReporting {
                         evidenceArray,
                         violationIndex: index,
                         feedback: (setObj as any).correctReportFeedback || (setObj as any).feedback,
-                        fieldDescription: (setObj as any).fieldDescription
+                        topic: (setObj as any).topic
                     })
                 }
             })
@@ -490,7 +490,7 @@ export class InvestigationScreenReporting {
             const violationTemplates = feedbackTemplates[submittedViolation.id] as any
             const violationDefinition = this.dataLoader.getViolationDefinition(submittedViolation.id)
             const violationTitle = violationDefinition?.title || 'this violation'
-            const fieldDescription = outcome.violation.fieldDescription || 'this practice'
+            const topic = outcome.violation.topic || 'this practice'
 
             // Try field-specific template under near_match for the single wrong field
             const fields = violationDefinition?.fields || []
@@ -503,7 +503,7 @@ export class InvestigationScreenReporting {
 
             if (fieldSpecific) {
                 const filled = fieldSpecific
-                    .replace(/{fieldDescription}/g, fieldDescription)
+                    .replace(/{topic}/g, topic)
                     .replace(/{fieldLabel}/g, wrongFieldLabel.toLowerCase())
                 return `So close! You've correctly identified that there's a ${violationTitle.toLowerCase()} violation here. ${filled}`
             }
@@ -521,12 +521,11 @@ export class InvestigationScreenReporting {
                 const violationTemplates = feedbackTemplates[outcome.suggestion.violationId] as any
 
                 if (suggestedViolationDef?.fields && suggestedViolationDef.fields.length > 0 && violationTemplates?.no_match) {
-                    const firstField = suggestedViolationDef.fields[0]
-                    const fieldLabel = firstField.label.toLowerCase()
+                    const topic = outcome.suggestion.topic || 'this area'
                     const template = violationTemplates.no_match
 
                     if (template?.messageTemplate) {
-                        return template.messageTemplate.replace(/{field}/g, fieldLabel)
+                        return template.messageTemplate.replace(/{topic}/g, topic)
                     }
                 }
             }
@@ -535,7 +534,7 @@ export class InvestigationScreenReporting {
             if (violationTemplates?.no_match) {
                 const template = violationTemplates.no_match
                 if (template?.messageTemplate) {
-                    return template.messageTemplate.replace(/{field}/g, 'this area')
+                    return template.messageTemplate.replace(/{topic}/g, 'this area')
                 }
                 if (template?.message) {
                     return template.message
@@ -627,7 +626,7 @@ export class InvestigationScreenReporting {
                 violationId: matchedViolation.violationId,
                 violationIndex: matchedViolation.violationIndex !== undefined ? matchedViolation.violationIndex : -1,
                 feedback: matchedViolation.feedback,
-                fieldDescription: matchedViolation.fieldDescription
+                topic: matchedViolation.topic
             })
 
             // Record submission history

@@ -57,7 +57,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'EVIDENCE_1',
                         actual_behavior: 'EVIDENCE_2',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                         correctReportFeedback: 'Correct! This is a violation.',
                     },
                 ],
@@ -96,7 +96,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'EVIDENCE_1',
                         actual_behavior: 'EVIDENCE_2',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                         correctReportFeedback: 'Correct! This is a violation.',
                     },
                 ],
@@ -137,7 +137,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'CORRECT_CLAIM',
                         actual_behavior: 'CORRECT_BEHAVIOR',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                 ],
             }
@@ -147,7 +147,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     near_match: {
                         byField: {
                             claim: {
-                                message: 'Rethink your Claim: what was promised about {fieldDescription} in the company\'s consumer-facing statements.',
+                                message: 'Rethink your Claim: what was promised about {topic} in the company\'s consumer-facing statements.',
                             },
                         },
                     },
@@ -189,7 +189,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'CORRECT_CLAIM',
                         actual_behavior: 'CORRECT_BEHAVIOR',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                 ],
             }
@@ -235,7 +235,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'CORRECT_CLAIM',
                         actual_behavior: 'CORRECT_BEHAVIOR',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                 ],
             }
@@ -283,7 +283,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'EVIDENCE_1',
                         actual_behavior: 'EVIDENCE_2',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                 ],
             }
@@ -300,7 +300,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         unauthorized_disclosure: 'EVIDENCE_1',
                         notification_failure: 'EVIDENCE_2',
-                        fieldDescription: 'health information disclosure',
+                        topic: 'health information disclosure',
                     },
                 ],
             }
@@ -340,7 +340,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'CORRECT_CLAIM',
                         actual_behavior: 'CORRECT_BEHAVIOR',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                 ],
             }
@@ -387,7 +387,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'CORRECT_CLAIM',
                         actual_behavior: 'CORRECT_BEHAVIOR',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                 ],
             }
@@ -404,7 +404,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         unauthorized_disclosure: 'EVIDENCE_A',
                         notification_failure: 'EVIDENCE_B',
-                        fieldDescription: 'health information disclosure',
+                        topic: 'health information disclosure',
                     },
                 ],
             }
@@ -412,12 +412,12 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
             const feedbackTemplates = {
                 VIOLATION_UNFAIR_OR_DECEPTIVE: {
                     no_match: {
-                        messageTemplate: 'There\'s an unidentified gap between the company\'s claims and their actual practices. Review what they promised on {field} in their privacy policy or permission requests versus what actually happened.',
+                        messageTemplate: 'There\'s an unidentified gap between the company\'s claims and their actual practices. Review what they promised on {topic} in their privacy policy or permission requests versus what actually happened.',
                     },
                 },
                 VIOLATION_HBNR: {
                     no_match: {
-                        messageTemplate: 'There\'s an unidentified health information breach notification violation. Review what health information was disclosed regarding {field} and whether the company provided required notifications to users, the FTC, or media.',
+                        messageTemplate: 'There\'s an unidentified health information breach notification violation. Review what health information was disclosed regarding {topic} and whether the company provided required notifications to users, the FTC, or media.',
                     },
                 },
             }
@@ -442,7 +442,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
 
             expect(result.success).toBe(false)
             expect((reporting as any).state.matchedFeedback).toMatch(/unidentified (gap|health information breach notification violation)/)
-            expect((reporting as any).state.matchedFeedback).toMatch(/(claim|unauthorized disclosure)/)
+            expect((reporting as any).state.matchedFeedback).toMatch(/(data sharing|health information disclosure)/)
         })
     })
 
@@ -460,13 +460,13 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'EVIDENCE_1',
                         actual_behavior: 'EVIDENCE_2',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                         correctReportFeedback: 'First violation found.',
                     },
                     {
                         claim: 'EVIDENCE_3',
                         actual_behavior: 'EVIDENCE_4',
-                        fieldDescription: 'location access',
+                        topic: 'location access',
                         correctReportFeedback: 'Second violation found.',
                     },
                 ],
@@ -506,12 +506,12 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'CORRECT_CLAIM_1',
                         actual_behavior: 'CORRECT_BEHAVIOR_1',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                     {
                         claim: 'CORRECT_CLAIM_2',
                         actual_behavior: 'CORRECT_BEHAVIOR_2',
-                        fieldDescription: 'location access',
+                        topic: 'location access',
                     },
                 ],
             }
@@ -521,7 +521,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     near_match: {
                         byField: {
                             claim: {
-                                message: 'Rethink your Claim: what was promised about {fieldDescription} in the company\'s consumer-facing statements.',
+                                message: 'Rethink your Claim: what was promised about {topic} in the company\'s consumer-facing statements.',
                             },
                         },
                     },
@@ -564,12 +564,12 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'EVIDENCE_1',
                         actual_behavior: 'EVIDENCE_2',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                     {
                         claim: 'EVIDENCE_3',
                         actual_behavior: 'EVIDENCE_4',
-                        fieldDescription: 'location access',
+                        topic: 'location access',
                     },
                 ],
             }
@@ -586,7 +586,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         unauthorized_disclosure: 'EVIDENCE_3',
                         notification_failure: 'EVIDENCE_4',
-                        fieldDescription: 'health information disclosure',
+                        topic: 'health information disclosure',
                     },
                 ],
             }
@@ -625,12 +625,12 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'EVIDENCE_1',
                         actual_behavior: 'EVIDENCE_2',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                     },
                     {
                         claim: 'EVIDENCE_3',
                         actual_behavior: 'EVIDENCE_4',
-                        fieldDescription: 'location access',
+                        topic: 'location access',
                     },
                 ],
             }
@@ -678,13 +678,13 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'EVIDENCE_1',
                         actual_behavior: 'EVIDENCE_2',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                         correctReportFeedback: 'This should not match.',
                     },
                     {
                         claim: 'EVIDENCE_3',
                         actual_behavior: 'EVIDENCE_4',
-                        fieldDescription: 'location access',
+                        topic: 'location access',
                         correctReportFeedback: 'This should match.',
                     },
                 ],
@@ -733,13 +733,13 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         claim: 'EVIDENCE_1',
                         actual_behavior: 'EVIDENCE_2',
-                        fieldDescription: 'data sharing',
+                        topic: 'data sharing',
                         correctReportFeedback: 'First violation.',
                     },
                     {
                         claim: 'EVIDENCE_3',
                         actual_behavior: 'EVIDENCE_4',
-                        fieldDescription: 'location access',
+                        topic: 'location access',
                         correctReportFeedback: 'Second violation.',
                     },
                 ],
@@ -757,7 +757,7 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
                     {
                         unauthorized_disclosure: 'EVIDENCE_5',
                         notification_failure: 'EVIDENCE_6',
-                        fieldDescription: 'health information disclosure',
+                        topic: 'health information disclosure',
                         correctReportFeedback: 'HBNR violation.',
                     },
                 ],
