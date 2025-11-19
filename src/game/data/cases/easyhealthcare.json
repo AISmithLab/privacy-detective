@@ -173,7 +173,7 @@
         },
         "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS": {
             "id": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
-            "title": "Easy Healthcare accepted policies allowing Umeng and Jiguang to share collected data with their third-party partners.",
+            "title": "Umeng and Jiguang stated in their policies that they can share collected data with third-party partners, and Easy Healthcare accepted them.",
             "category": "PRIVACY POLICY",
             "key": "PP-4"
         },
