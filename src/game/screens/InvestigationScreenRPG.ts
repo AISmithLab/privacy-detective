@@ -28,7 +28,9 @@ export class InvestigationScreenRPG {
         private onSelectOption: (optionId: string) => void,
         private onAllFactsDisplayed?: () => void,
         private shouldShowBackOption?: () => boolean,
-        private isCurrentNodeVisited?: () => boolean
+        private isCurrentNodeVisited?: () => boolean,
+        private processTextWithGlossary?: (text: string) => string,
+        private attachGlossaryHandlers?: () => void
     ) { }
 
     reset(): void {
@@ -338,18 +340,29 @@ export class InvestigationScreenRPG {
 
     private displayTextImmediately(element: HTMLElement, text: string): void {
         const decodedText = this.decodeHtml(text)
-        // Escape HTML and convert newlines to breaks
-        const escapedText = decodedText
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/\n/g, '<br>')
-        element.innerHTML = escapedText
+        
+        // Process with glossary if available
+        const processedText = this.processTextWithGlossary 
+            ? this.processTextWithGlossary(decodedText)
+            : decodedText
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+        
+        // Convert newlines to breaks
+        const finalText = processedText.replace(/\n/g, '<br>')
+        
+        element.innerHTML = finalText
         element.dataset.animating = 'false'
         element.dataset.animated = 'true'
         // Keep typewriter font but remove cursor
         element.classList.add('typewriter-font')
         element.classList.remove('typewriter-cursor')
+        
+        // Attach glossary handlers after text is displayed
+        if (this.attachGlossaryHandlers) {
+            this.attachGlossaryHandlers()
+        }
     }
 
     private displayNextFactPart(forceAnimate: boolean = false): void {

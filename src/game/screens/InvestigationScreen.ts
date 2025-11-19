@@ -85,7 +85,9 @@ export class InvestigationScreen extends BaseScreen {
                 // Check if current node was visited before this render
                 // This is set in render() before RPG display starts
                 return (this as any).__currentNodeWasVisited || false
-            }
+            },
+            this.processTextWithGlossary.bind(this),
+            this.attachGlossaryHandlers.bind(this)
         )
 
         this.render()
