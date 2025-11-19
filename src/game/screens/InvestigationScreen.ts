@@ -1600,6 +1600,8 @@ export class InvestigationScreen extends BaseScreen {
     }
 
     private showFinalReport(): void {
+        this.reportingManager.setDisableSubmit(true)
+
         const reportingState = this.reportingManager.getState()
         const foundCount = reportingState.foundViolationInstances.size
         const attempts = reportingState.reportAttempts
@@ -1630,6 +1632,7 @@ export class InvestigationScreen extends BaseScreen {
 
         const finalReportHTML = `
             <div class="final-report-container">
+                <button class="final-report-cancel-btn" id="final-report-cancel-btn" aria-label="Close">&times;</button>
                 <div id="final-report-content"></div>
             </div>
         `
@@ -1691,6 +1694,20 @@ export class InvestigationScreen extends BaseScreen {
         let isWaitingForInput = false
         let isDisplaying = false
         const violationGroups = new Map<string, HTMLElement>()
+
+        // Helper to show cancel button after animation completes
+        const showCancelButton = () => {
+            const cancelBtn = this.element.querySelector('#final-report-cancel-btn') as HTMLElement | null
+            if (cancelBtn) {
+                setTimeout(() => {
+                    cancelBtn.classList.add('visible')
+                }, 1000)
+
+                cancelBtn.addEventListener('click', () => {
+                    this.exitFinalReport()
+                })
+            }
+        }
 
         const containerClickHandler = (e: MouseEvent) => {
             const target = e.target as HTMLElement
@@ -1813,6 +1830,7 @@ export class InvestigationScreen extends BaseScreen {
                                 // All done - remove click handler
                                 contentContainer.removeEventListener('click', containerClickHandler)
                                 contentContainer.style.cursor = 'default'
+                                showCancelButton()
                             }
                         })
                         instanceElement.appendChild(feedbackElement)
@@ -1831,6 +1849,7 @@ export class InvestigationScreen extends BaseScreen {
                             // All done - remove click handler
                             contentContainer.removeEventListener('click', containerClickHandler)
                             contentContainer.style.cursor = 'default'
+                            showCancelButton()
                         }
                     }
                 } else {
@@ -1847,6 +1866,7 @@ export class InvestigationScreen extends BaseScreen {
                         // All done - remove click handler
                         contentContainer.removeEventListener('click', containerClickHandler)
                         contentContainer.style.cursor = 'default'
+                        showCancelButton()
                     }
                 }
             }
@@ -1854,5 +1874,18 @@ export class InvestigationScreen extends BaseScreen {
 
         // Start with summary
         displayNext()
+    }
+
+    private exitFinalReport(): void {
+        // Return to root node
+        this.currentNodeId = 'start'
+
+        // Close any reporting UI
+        this.reportingManager.reset()
+
+        // Re-render to restore the investigation state
+        // All evidence and submission history are preserved in the state
+        this.render()
+        this.attachEventListeners()
     }
 }

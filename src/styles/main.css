@@ -851,38 +851,81 @@ body::before {
 }
 
 .final-report-waiting-indicator {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    margin-top: 20px;
+    display: inline-block;
+    margin-left: 0;
     cursor: pointer;
+    line-height: 1.5;
 }
 
 .final-report-waiting-indicator::after {
-    content: "▼";
-    font-size: 0.875rem;
-    color: #6b9b8a;
-    animation: pulseDownArrow 1.5s ease-in-out infinite;
-    display: block;
-}
-
-@keyframes pulseDownArrow {
-
-    0%,
-    100% {
-        opacity: 0.5;
-        transform: translateY(0);
-    }
-
-    50% {
-        opacity: 1;
-        transform: translateY(8px);
-    }
+    content: "▶";
+    display: inline-block;
+    margin-left: 0;
+    color: #10b981;
+    animation: pulseArrow 1.5s ease-in-out infinite;
+    vertical-align: middle;
+    font-size: 0.8em;
 }
 
 .final-report-container:has(.final-report-waiting-indicator) {
     cursor: pointer;
+}
+
+.final-report-cancel-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+    background: #fffef8;
+    border: 2px solid #2d2a1e;
+    color: #2d2a1e;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    box-shadow: 0 4px 0 #2d2a1e;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.final-report-cancel-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
+    animation: fadeInButton 0.3s ease forwards;
+}
+
+@keyframes fadeInButton {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.final-report-cancel-btn:hover {
+    background: #f5f0d8;
+    transform: translateY(2px);
+    box-shadow:
+        0 2px 0 #2d2a1e,
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.final-report-cancel-btn:active {
+    transform: translateY(4px);
+    box-shadow: none;
 }
 
 .reporting-overlay-backdrop {
@@ -3435,6 +3478,12 @@ body::before {
 .clickable-attempts[data-disabled] {
     pointer-events: none;
     cursor: default;
+}
+
+.investigation-container.final-report-mode~* .clickable-attempts,
+.main-layout-container:has(.investigation-container.final-report-mode) .clickable-attempts {
+    pointer-events: none !important;
+    cursor: default !important;
 }
 
 .submission-evidence-field .evidence-key {

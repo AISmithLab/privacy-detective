@@ -138,7 +138,7 @@
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There's a health breach notification failure you haven't captured. Review what {topic} and whether the company provided required notifications to users, the FTC, or media."
+                "messageTemplate": "Not a match yet. There's a health breach notification failure you haven't captured. Review {topic} and whether the company provided required notifications to users, the FTC, or media."
             }
         },
         "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {

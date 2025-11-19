@@ -31,6 +31,7 @@ export interface ReportingState {
     foundViolationInstances: Set<string>
     foundViolationData: Map<string, FoundViolationData>
     submissionHistory: SubmissionHistoryEntry[]
+    disableSubmit: boolean
 }
 
 type ViolationInstance = {
@@ -61,7 +62,8 @@ export class InvestigationScreenReporting {
         foundViolations: new Set(),
         foundViolationInstances: new Set(),
         foundViolationData: new Map(),
-        submissionHistory: []
+        submissionHistory: [],
+        disableSubmit: false
     }
 
     private dataLoader: InvestigationDataLoader
@@ -81,6 +83,10 @@ export class InvestigationScreenReporting {
 
     getState(): ReportingState {
         return this.state
+    }
+
+    setDisableSubmit(disable: boolean): void {
+        this.state.disableSubmit = disable
     }
 
     reset(): void {
@@ -124,7 +130,7 @@ export class InvestigationScreenReporting {
                 </div>
                 <div class="reporting-actions">
                     <button id="report-back-btn" class="btn-secondary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}">Back</button>
-                    <button id="report-submit-btn" class="btn-primary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}" ${this.state.reportingStep === 2 && !this.areAllFieldsFilled() ? 'disabled' : ''}>Submit</button>
+                    <button id="report-submit-btn" class="btn-primary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}" ${(this.state.reportingStep === 2 && !this.areAllFieldsFilled()) || this.state.disableSubmit ? 'disabled' : ''}>Submit</button>
                 </div>
             </div>
         `
@@ -320,7 +326,7 @@ export class InvestigationScreenReporting {
     updateSubmitButtonState(): void {
         const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
         if (submitBtn) {
-            submitBtn.disabled = !this.areAllFieldsFilled()
+            submitBtn.disabled = !this.areAllFieldsFilled() || this.state.disableSubmit
         }
     }
 

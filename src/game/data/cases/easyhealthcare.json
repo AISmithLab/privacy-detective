@@ -186,40 +186,6 @@
     },
     "violations": [
         {
-            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
-            "acceptableFieldEvidenceSets": [
-                {
-                    "claim": "POLICY_DATA_SHARING_PROMISES",
-                    "actual_practice": "LOGGING_PLAINTEXT_EVENTS_TO_GOOGLE_APPSFLYER",
-                    "topic": "data sharing",
-                    "correctReportFeedback": "Premom promised not to share health data without consent while transmitting plain-text events with descriptive titles like \"Log period-save\" to Google and AppsFlyer. This misrepresentation of practices is a deceptive practice prohibited under FTC Act §5(a)."
-                },
-                {
-                    "claim": "POLICY_SDK_ANALYTICS_IP_ONLY",
-                    "actual_practice": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
-                    "topic": "how third parties identify users",
-                    "correctReportFeedback": "Premom claimed third parties identified users only by IP address, yet it shared identifiable data like social media accounts and device IDs. This misrepresentation of practices is a deceptive practice prohibited under FTC Act §5(a)."
-                },
-                {
-                    "claim": "POLICY_DATA_USAGE_ADS",
-                    "actual_practice": "THIRD_PARTY_POLICIES_ALLOW_SHARING_ADS",
-                    "topic": "data usage",
-                    "correctReportFeedback": "Premom claimed data would only be used for service customization, analytics, and marketing, yet they allowed Umeng and Jiguang to use the data for their own advertising and share it with their partners. This misrepresentation of practices is a deceptive practice prohibited under FTC Act §5(a)."
-                }
-            ]
-        },
-        {
-            "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES",
-            "acceptableFieldEvidenceSets": [
-                {
-                    "deficient_disclosure": "PERMISSIONS_LOCATION_FOR_BLUETOOTH",
-                    "undisclosed_practice": "SDKS_TRACKING_SENSITIVE_IDENTIFIERS",
-                    "topic": "location access",
-                    "correctReportFeedback": "Premom told users their location was needed to connect Bluetooth thermometers, but the disclosure omitted that it also shared location data with third parties. This failure to disclose its sharing practices is a deceptive practice prohibited under FTC Act §5(a)."
-                }
-            ]
-        },
-        {
             "violationId": "VIOLATION_HBNR",
             "acceptableFieldEvidenceSets": [
                 {
