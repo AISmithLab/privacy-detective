@@ -3179,8 +3179,11 @@ body::before {
 
 /* Glossary Terms and Box */
 .glossary-term {
-    text-decoration: underline dashed 1px #6b9b8a;
-    text-underline-offset: 3px;
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-thickness: 2px;
+    text-decoration-color: #6b9b8a;
+    text-underline-offset: 4px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
