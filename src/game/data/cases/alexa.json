@@ -5,7 +5,7 @@
     "startNode": "start",
     "nodes": {
         "start": {
-            "description": "You are investigating Alexa, Amazon’s virtual assistant built into Echo devices and the Alexa App. It lets users control smart home devices, play music, set reminders, get information, and access other online services through voice commands.",
+            "description": "You are investigating Alexa, Amazon's virtual assistant built into Echo devices and the Alexa App. It lets users control smart home devices, play music, set reminders, get information, and access other online services through voice commands.",
             "imageSrc": "assets/alexa.png",
             "options": [
                 {
@@ -133,8 +133,8 @@
         "CHILDREN_SERVICES_UNDER_13": {
             "id": "CHILDREN_SERVICES_UNDER_13",
             "title": "Echo Dot Kids and FreeTime services are aimed at children under 13 years old.",
-            "category": "USER BASE",
-            "key": "UB-1"
+            "category": "TARGET USER",
+            "key": "TU-1"
         },
         "CHILDREN_PRIVACY_DISCLOSURE_DELETE": {
             "id": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
@@ -169,8 +169,8 @@
         "FAILURE_TO_PROVIDE_PARENTAL_NOTICE": {
             "id": "FAILURE_TO_PROVIDE_PARENTAL_NOTICE",
             "title": "Amazon did not provide parents with notice about its failure to delete children's voice recordings.",
-            "category": "PRIVACY POLICY",
-            "key": "PP-2"
+            "category": "NOTIFICATION",
+            "key": "N-1"
         },
         "GEOLOCATION_PROMPT_ACCURACY": {
             "id": "GEOLOCATION_PROMPT_ACCURACY",
@@ -182,7 +182,7 @@
             "id": "CLAIM_CAN_DELETE_GEOLOCATION",
             "title": "Amazon told users they can delete geolocation data via \"Manage Your Content and Devices\".",
             "category": "PRIVACY POLICY",
-            "key": "PP-3"
+            "key": "PP-2"
         },
         "RETAINED_GEOLOCATION_SECONDARY_STORAGE": {
             "id": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",

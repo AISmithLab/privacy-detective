@@ -48,7 +48,7 @@
             "fields": [
                 {
                     "label": "Child User Base",
-                    "description": "Evidence that the product or service collects personal information from children under 13"
+                    "description": "Evidence that the product or service targets children under 13"
                 },
                 {
                     "label": "Retention Duration",
@@ -62,7 +62,7 @@
             "fields": [
                 {
                     "label": "Child User Base",
-                    "description": "Evidence that the product or service collects personal information from children under 13"
+                    "description": "Evidence that the product or service targets children under 13"
                 },
                 {
                     "label": "Parental Control Failure",
@@ -76,11 +76,11 @@
             "fields": [
                 {
                     "label": "Child User Base",
-                    "description": "Evidence that the product or service collects personal information from children under 13"
+                    "description": "Evidence that the product or service targets children under 13"
                 },
                 {
                     "label": "Parental Notice Omission",
-                    "description": "The omission of complete and truthful notice to parents about the collection, use, or disclosure of children's personal information"
+                    "description": "Incomplete or untrue notice to parents about the collection, use, or disclosure of children's personal information"
                 }
             ]
         },
