@@ -252,7 +252,7 @@
             "nodes": {
                 "start": {
                     "id": "start",
-                    "description": "You are investigating Alexa, Amazon's virtual assistant built into Echo devices and the Alexa App, which lets users control smart devices and access services through voice commands.",
+                    "description": "You are investigating Alexa, Amazon's virtual assistant built into their Echo devices and the Alexa App. Through Alexa, users can interact with devices like smart TVs and services like Amazon.com through voice commands.",
                     "imageSrc": "assets/alexa.png",
                     "imageAttribution": "Amazon Echo device",
                     "options": [
@@ -314,7 +314,7 @@
                 },
                 "A4": {
                     "id": "A4",
-                    "description": "Amazon records what it hears in two formats: an audio file and a text file. Then, it responds to the request by, for example, playing music, setting alarms.",
+                    "description": "Amazon records what it hears in two formats: an audio file and a text file. Then, it responds to the request by playing music, setting alarms, and more.",
                     "options": [
                         {
                             "id": "q-access",
@@ -511,7 +511,7 @@
                 }
                         
             ]
-        }
+        },
 
         "amazonprime": {
             "id": "amazonprime",
@@ -522,7 +522,7 @@
                 "start": {
                     "id": "start",
                     "description": "You are investigating Amazon, a streaming platform and e-commerce site. It offers customers its Prime membership which provides customers benefits such as fast shipping, priority access to streaming content, and other member features.",
-                    "imageSrc": "assets/amazon-prime.png",
+                    "imageSrc": "assets/Amazon_Prime-Logo.png",
                     "imageAttribution": "Amazon Prime logo",
                     "options": [
                         {
@@ -578,6 +578,8 @@
                 "trial-confirmation": {
                     "id": "trial-confirmation",
                     "description": "The confirmation message indicates the trial has started and can be cancelled anytime, but does not clearly disclose automatic renewal after 30 days or the $14.99/month charge.",
+                    "imageSrc": "assets/amazon-prime-conf-message.png",
+                    "imageAttribution": "Amazon Free Trial Confirmation Message",
                     "options": []
                 },
                 "prime-member-checkout": {
@@ -622,7 +624,7 @@
                 "cancellation-page": {
                     "id": "cancellation-page",
                     "description": "Consumers must first navigate to the Prime Central page. To get there, they open the 'Account & Lists' menu item at the top left of Amazon.com, and locate 'Membership & Subscriptions' near the top. From there, they select 'Prime Membership.' This opens the Prime Central page, which contains many buttons and settings.\n\nOn the Prime Central page, they then click the 'Manage Membership' button and choose the last option in the dropdown, 'End Membership.'\n\nOn the first page, consumers are forced to take a look back at their journey with Prime through a 'savings summary,' displaying numbers like '16 orders placed.' ... At the bottom of the page are three buttons: 'Remove Me Later,' 'Continue to Cancel,' and 'Keep My Benefits.'\n\nOn the second page, Amazon presents alternative or discounted pricing options, such as switching from a monthly subscription to an annual one, or giving discounts. At the bottom there are three options, only one of them is a fully cancel link: 'Continue to Cancel.'\n\nThe third page shows five options. Only one of them -- 'End My Benefits' -- allows a consumer to fully cancel a Prime membership.\n\nIn total, a consumer that goes through a four-page, six-click, fifteen-option process to fully cancel a Prime membership.",
-                    "imageSrc": "assets/amazon-prime-central.png",
+                    "imageSrc": "assets/amazon-cancellation-page.png",
                     "imageAttribution": "Amazon Prime Central cancellation flow",
                     "options": [
                         {
@@ -844,6 +846,167 @@
                     "description": "Failure to obtain parental consent before collecting, using, or sharing the child's information."
                 }
             ]
+        },
+        "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {
+            "id": "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA",
+            "title": "Excessive Retention of Children's Data",
+            "description": "Retaining children's personal information longer than reasonably necessary, violating COPPA's data minimization requirements.",
+            "fields": [
+                {
+                    "label": "Children Service",
+                    "description": "Evidence that the service is directed at or used by children under 13"
+                },
+                {
+                    "label": "Indefinite Retention",
+                    "description": "Evidence that children's data is retained indefinitely or longer than necessary"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL": {
+            "id": "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL",
+            "title": "Failure to Provide Parental Data Control",
+            "description": "Preventing parents from reviewing, controlling, or deleting their children's personal information as required by COPPA.",
+            "fields": [
+                {
+                    "label": "Children Service",
+                    "description": "Evidence that the service is directed at children under 13"
+                },
+                {
+                    "label": "Deletion Claim",
+                    "description": "Company's claim that parents can delete children's data"
+                },
+                {
+                    "label": "Actual Retention",
+                    "description": "Evidence that data was retained after deletion request"
+                }
+            ]
+        },
+        "VIOLATION_DEFICIENT_PARENTAL_NOTICE": {
+            "id": "VIOLATION_DEFICIENT_PARENTAL_NOTICE",
+            "title": "Deficient Parental Notice",
+            "description": "Failing to provide clear and complete notice to parents about data collection, use, and disclosure practices for children's information.",
+            "fields": [
+                {
+                    "label": "Children Service",
+                    "description": "Evidence that the service is directed at children under 13"
+                },
+                {
+                    "label": "Employee Access",
+                    "description": "Evidence of broad or unnecessary access to children's data that wasn't disclosed"
+                }
+            ]
+        },
+        "VIOLATION_NEGATIVE_OPTION_MARKETING": {
+            "id": "VIOLATION_NEGATIVE_OPTION_MARKETING",
+            "title": "Negative Option Marketing Violations",
+            "description": "Violations of the FTC's Negative Option Rule, which requires clear disclosure, express consent, and simple cancellation for subscription services.",
+            "fields": [
+                {
+                    "label": "Deficient Disclosure OR Undisclosed Practice OR Cancellation Mechanism Blocks",
+                    "description": "Evidence of: (1) inadequate disclosure of material terms, OR (2) charging without express informed consent, OR (3) complex cancellation process"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE": {
+            "id": "VIOLATION_FAILURE_TO_DISCLOSE",
+            "title": "Failure to Disclose Material Information",
+            "description": "Failing to disclose or inadequately disclosing material information that would affect consumer decisions.",
+            "fields": [
+                {
+                    "label": "Deficient Disclosure AND Undisclosed Practice, OR Cancellation Mechanism Deficiency",
+                    "description": "Evidence of: (1) inadequate disclosure AND the actual undisclosed practice, OR (2) failure to provide simple cancellation mechanism"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE_INADEQUATE_DISCLOSURE_PRICE": {
+            "id": "VIOLATION_FAILURE_TO_DISCLOSE_INADEQUATE_DISCLOSURE_PRICE",
+            "title": "Failure to Disclose: Inadequate Disclosure of Price",
+            "description": "Failing to clearly disclose the recurring subscription price after a free trial period.",
+            "fields": [
+                {
+                    "label": "Deficient Disclosure",
+                    "description": "Evidence of inadequate disclosure at checkout that non-Prime members see"
+                },
+                {
+                    "label": "Undisclosed Practice",
+                    "description": "Evidence of the undisclosed monthly subscription charge"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE_INADEQUATE_DISCLOSURE_AUTO_RENEWAL": {
+            "id": "VIOLATION_FAILURE_TO_DISCLOSE_INADEQUATE_DISCLOSURE_AUTO_RENEWAL",
+            "title": "Failure to Disclose: Inadequate Disclosure of Auto-Renewal",
+            "description": "Failing to clearly disclose that the subscription will automatically renew after the trial period.",
+            "fields": [
+                {
+                    "label": "Deficient Disclosure",
+                    "description": "Evidence of inadequate disclosure at checkout that non-Prime members see"
+                },
+                {
+                    "label": "Undisclosed Practice",
+                    "description": "Evidence of automatic renewal without obtaining consumer consent"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE_SIMPLE_CANCELLATION": {
+            "id": "VIOLATION_FAILURE_TO_DISCLOSE_SIMPLE_CANCELLATION",
+            "title": "Failure to Disclose: Failure to Provide Simple Cancellation Mechanism",
+            "description": "Failing to disclose the complex cancellation process at the time of signup.",
+            "fields": [
+                {
+                    "label": "Deficient Disclosure",
+                    "description": "Evidence of inadequate disclosure at checkout that non-Prime members see"
+                },
+                {
+                    "label": "Undisclosed Practice",
+                    "description": "Evidence of the extensive and complex cancellation process"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_CLEARLY_DISCLOSE_TRANSACTION": {
+            "id": "VIOLATION_FAILURE_CLEARLY_DISCLOSE_TRANSACTION",
+            "title": "Failure to Clearly Disclose Transaction Terms",
+            "description": "Failing to clearly and conspicuously disclose material transaction terms before obtaining billing information, violating the Negative Option Rule.",
+            "fields": [
+                {
+                    "label": "Deficient Disclosure",
+                    "description": "Evidence of inadequate disclosure at checkout that non-Prime members see"
+                },
+                {
+                    "label": "Negative Option",
+                    "description": "Evidence of automatic renewal practice without consumer consent"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_OBTAIN_EXPRESS_INFORMED_CONSENT": {
+            "id": "VIOLATION_FAILURE_OBTAIN_EXPRESS_INFORMED_CONSENT",
+            "title": "Failure to Obtain Express Informed Consent",
+            "description": "Failing to obtain affirmative consent before charging consumers for recurring subscription services.",
+            "fields": [
+                {
+                    "label": "Lack of Express Consent",
+                    "description": "Evidence of automatic renewal without obtaining consumer consent"
+                },
+                {
+                    "label": "Negative Option Charge",
+                    "description": "Evidence of recurring monthly charges"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_PROVIDE_SIMPLE_CANCELLATION": {
+            "id": "VIOLATION_FAILURE_PROVIDE_SIMPLE_CANCELLATION",
+            "title": "Failure to Provide Simple Cancellation Mechanism",
+            "description": "Failing to provide a simple mechanism for consumers to cancel recurring charges, violating the Negative Option Rule.",
+            "fields": [
+                {
+                    "label": "Recurring Charge",
+                    "description": "Evidence of recurring monthly subscription charges"
+                },
+                {
+                    "label": "Cancellation Mechanism Defect",
+                    "description": "Evidence of complex, multi-step cancellation process"
+                }
+            ]
         }
     },
     "feedbackTemplates": {
@@ -893,6 +1056,191 @@
             },
             "no_match": {
                 "messageTemplate": "Not a match yet. There's an unidentified children's privacy violation. Review what information was collected about {field} from children under 13 and whether verifiable parental consent was obtained."
+            }
+        },
+        "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA": {
+            "near_match": {
+                "byField": {
+                    "children_service": {
+                        "message": "Rethink Children Service: confirm this service is directed at children under 13."
+                    },
+                    "indefinite_retention": {
+                        "message": "Rethink Indefinite Retention: what evidence shows data is kept indefinitely."
+                    }
+                },
+                "message": "You've correctly identified this as a COPPA data retention violation. Review evidence that the service targets children and that data is retained longer than necessary."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There's an unidentified COPPA data retention violation. Review what {field} shows about retaining children's data longer than necessary."
+            }
+        },
+        "VIOLATION_FAILURE_PARENTAL_DATA_CONTROL": {
+            "near_match": {
+                "byField": {
+                    "children_service": {
+                        "message": "Rethink Children Service: confirm this service is directed at children under 13."
+                    },
+                    "deletion_claim": {
+                        "message": "Rethink Deletion Claim: what did the company promise about data deletion."
+                    },
+                    "actual_retention": {
+                        "message": "Rethink Actual Retention: what data was kept after deletion requests."
+                    }
+                },
+                "message": "You've correctly identified this as a COPPA parental control violation. Review what the company promised about deletion rights versus what actually happened to the data."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There's an unidentified COPPA parental control violation. Review what {field} shows about parents' ability to delete their children's data."
+            }
+        },
+        "VIOLATION_DEFICIENT_PARENTAL_NOTICE": {
+            "near_match": {
+                "byField": {
+                    "children_service": {
+                        "message": "Rethink Children Service: confirm this service is directed at children under 13."
+                    },
+                    "employee_access": {
+                        "message": "Rethink Employee Access: what access did employees have that wasn't disclosed."
+                    }
+                },
+                "message": "You've correctly identified this as a COPPA notice violation. Review what information about data access and use was not disclosed to parents."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There's an unidentified COPPA notice violation. Review what {field} shows about undisclosed data practices that should have been told to parents."
+            }
+        },
+        "VIOLATION_NEGATIVE_OPTION_MARKETING": {
+            "near_match": {
+                "byField": {
+                    "deficient_disclosure": {
+                        "message": "Rethink Deficient Disclosure: what material terms were not clearly disclosed about {fieldDescription}."
+                    },
+                    "undisclosed_practice": {
+                        "message": "Rethink Undisclosed Practice: what charges or practices occurred without express informed consent about {fieldDescription}."
+                    },
+                    "cancellation_mechanism_blocks": {
+                        "message": "Rethink Cancellation Mechanism: what barriers made the cancellation process difficult for {fieldDescription}."
+                    }
+                },
+                "message": "You've correctly identified a Negative Option Rule violation. Review whether the company (1) failed to clearly disclose terms, (2) charged without express consent, or (3) made cancellation unnecessarily complex."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There's an unidentified Negative Option Rule violation. Review what {field} shows about inadequate disclosure, lack of consent, or complex cancellation."
+            }
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE": {
+            "near_match": {
+                "byField": {
+                    "deficient_disclosure": {
+                        "message": "Rethink Deficient Disclosure: what material information was inadequately disclosed about {fieldDescription}."
+                    },
+                    "undisclosed_practice": {
+                        "message": "Rethink Undisclosed Practice: what actual practice was not disclosed about {fieldDescription}."
+                    },
+                    "cancellation_mechanism_deficiency": {
+                        "message": "Rethink Cancellation Mechanism Deficiency: how did the company fail to provide simple cancellation about {fieldDescription}."
+                    }
+                },
+                "message": "You've correctly identified a failure to disclose violation. Review what material information was not disclosed or inadequately disclosed that would affect consumer decisions."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There's an unidentified disclosure violation. Review what {field} shows about material information that was not disclosed to consumers."
+            }
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE_INADEQUATE_DISCLOSURE_PRICE": {
+            "near_match": {
+                "byField": {
+                    "deficient_disclosure": {
+                        "message": "Rethink Deficient Disclosure: review what non-Prime members see at checkout about {fieldDescription}."
+                    },
+                    "undisclosed_practice": {
+                        "message": "Rethink Undisclosed Practice: what monthly subscription charge was not clearly disclosed about {fieldDescription}."
+                    }
+                },
+                "message": "You've correctly identified this violation. Review what non-Prime members see at checkout and what pricing information was not clearly disclosed."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. Review what {field} shows about inadequate disclosure of subscription pricing at checkout."
+            }
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE_INADEQUATE_DISCLOSURE_AUTO_RENEWAL": {
+            "near_match": {
+                "byField": {
+                    "deficient_disclosure": {
+                        "message": "Rethink Deficient Disclosure: review what non-Prime members see at checkout about {fieldDescription}."
+                    },
+                    "undisclosed_practice": {
+                        "message": "Rethink Undisclosed Practice: what automatic renewal practice was not disclosed about {fieldDescription}."
+                    }
+                },
+                "message": "You've correctly identified this violation. Review what non-Prime members see at checkout and whether automatic renewal was clearly disclosed."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. Review what {field} shows about inadequate disclosure of automatic renewal at checkout."
+            }
+        },
+        "VIOLATION_FAILURE_TO_DISCLOSE_SIMPLE_CANCELLATION": {
+            "near_match": {
+                "byField": {
+                    "deficient_disclosure": {
+                        "message": "Rethink Deficient Disclosure: review what non-Prime members see at checkout about {fieldDescription}."
+                    },
+                    "undisclosed_practice": {
+                        "message": "Rethink Undisclosed Practice: what cancellation complexity was not disclosed about {fieldDescription}."
+                    }
+                },
+                "message": "You've correctly identified this violation. Review what non-Prime members see at checkout and whether the complex cancellation process was disclosed."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. Review what {field} shows about failure to disclose the complex cancellation process."
+            }
+        },
+        "VIOLATION_FAILURE_CLEARLY_DISCLOSE_TRANSACTION": {
+            "near_match": {
+                "byField": {
+                    "deficient_disclosure": {
+                        "message": "Rethink Deficient Disclosure: review what non-Prime members see at checkout about {fieldDescription}."
+                    },
+                    "negative_option": {
+                        "message": "Rethink Negative Option: what automatic renewal practice occurred about {fieldDescription}."
+                    }
+                },
+                "message": "You've correctly identified a Negative Option Rule violation. Review what transaction terms were inadequately disclosed at checkout and what automatic renewal practices occurred."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. Review what {field} shows about inadequate disclosure of transaction terms and automatic renewal."
+            }
+        },
+        "VIOLATION_FAILURE_OBTAIN_EXPRESS_INFORMED_CONSENT": {
+            "near_match": {
+                "byField": {
+                    "lack_of_express_consent": {
+                        "message": "Rethink Lack of Express Consent: how was consent not obtained about {fieldDescription}."
+                    },
+                    "negative_option_charge": {
+                        "message": "Rethink Negative Option Charge: what recurring charges were applied about {fieldDescription}."
+                    }
+                },
+                "message": "You've correctly identified a consent violation. Review whether express informed consent was obtained before charging recurring fees."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. Review what {field} shows about failure to obtain express consent before charging consumers."
+            }
+        },
+        "VIOLATION_FAILURE_PROVIDE_SIMPLE_CANCELLATION": {
+            "near_match": {
+                "byField": {
+                    "recurring_charge": {
+                        "message": "Rethink Recurring Charge: what subscription charges were being billed about {fieldDescription}."
+                    },
+                    "cancellation_mechanism_defect": {
+                        "message": "Rethink Cancellation Mechanism Defect: how complex was the cancellation process about {fieldDescription}."
+                    }
+                },
+                "message": "You've correctly identified a cancellation mechanism violation. Review what recurring charges exist and how complex the cancellation process is."
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. Review what {field} shows about failure to provide a simple cancellation mechanism."
             }
         }
     }
