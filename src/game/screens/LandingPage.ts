@@ -45,10 +45,10 @@ export class LandingPage extends BaseScreen {
         available: true
       },
       {
-        id: 'level3',
-        title: 'Case Study 3',
-        description: 'Coming soon',
-        available: false
+        id: 'amazonprime',
+        title: 'Amazon Prime Case',
+        description: 'Investigation of dark patterns in Prime subscription signup and cancellation processes.',
+        available: true
       },
       {
         id: 'level4',

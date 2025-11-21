@@ -512,6 +512,292 @@
                         
             ]
         }
+
+        "amazonprime": {
+            "id": "amazonprime",
+            "title": "Amazon Prime",
+            "description": "Investigation of dark patterns in Amazon Prime's subscription signup and cancellation processes",
+            "startNode": "start",
+            "nodes": {
+                "start": {
+                    "id": "start",
+                    "description": "You are investigating Amazon, a streaming platform and e-commerce site. It offers customers its Prime membership which provides customers benefits such as fast shipping, priority access to streaming content, and other member features.",
+                    "imageSrc": "assets/amazon-prime.png",
+                    "imageAttribution": "Amazon Prime logo",
+                    "options": [
+                        {
+                            "id": "q-checkout",
+                            "text": "Check what customers see at checkout on Amazon",
+                            "leadsTo": "checkout-split"
+                        },
+                        {
+                            "id": "q-cancellation",
+                            "text": "See how Prime members can cancel their subscriptions",
+                            "leadsTo": "cancellation-split"
+                        }
+                    ]
+                },
+                "checkout-split": {
+                    "id": "checkout-split",
+                    "description": "Depending on whether the user is a Prime member or not, they see different interfaces at checkout.",
+                    "options": [
+                        {
+                            "id": "q-non-prime",
+                            "text": "Investigate what non-Prime members see",
+                            "leadsTo": "non-prime-checkout",
+                            "evidence": "SHIPPING_PAGE_FREE_TRIAL_OFFER"
+                        },
+                        {
+                            "id": "q-prime-members",
+                            "text": "Investigate what Prime members see",
+                            "leadsTo": "prime-member-checkout",
+                            "evidence": "PRIME_MEMBERS_UNINTERRUPTED_CHECKOUT"
+                        }
+                    ]
+                },
+                "non-prime-checkout": {
+                    "id": "non-prime-checkout",
+                    "description": "The shipping options page preselects the first option -- 'FREE Same-Day Delivery with a free trial of Amazon Prime'. When proceeding with this option, the page displays '[Name], congratulations! Your 30-day free trial of Prime has started. You can cancel anytime.'",
+                    "imageSrc": "assets/amazon-shipping-page.png",
+                    "imageAttribution": "Amazon checkout shipping options",
+                    "options": [
+                        {
+                            "id": "q-confirmation",
+                            "text": "Note the trial confirmation message",
+                            "leadsTo": "trial-confirmation",
+                            "evidence": "TRIAL_CONFIRMATION_MESSAGE"
+                        },
+                        {
+                            "id": "q-after-trial",
+                            "text": "Check what happens after the free trial ends",
+                            "leadsTo": "auto-renewal",
+                            "evidence": "AUTO_RENEWAL_WITHOUT_CONSENT"
+                        }
+                    ]
+                },
+                "trial-confirmation": {
+                    "id": "trial-confirmation",
+                    "description": "The confirmation message indicates the trial has started and can be cancelled anytime, but does not clearly disclose automatic renewal after 30 days or the $14.99/month charge.",
+                    "options": []
+                },
+                "prime-member-checkout": {
+                    "id": "prime-member-checkout",
+                    "description": "Members can proceed to checkout without being interrupted by Prime subscription promotions.",
+                    "options": []
+                },
+                "auto-renewal": {
+                    "id": "auto-renewal",
+                    "description": "Amazon automatically renews Prime subscription after the 30-day trial without obtaining the consumer's consent.",
+                    "options": [
+                        {
+                            "id": "q-price",
+                            "text": "Check the price of a Prime subscription",
+                            "leadsTo": "subscription-price",
+                            "evidence": "PRIME_SUBSCRIPTION_PRICE"
+                        }
+                    ]
+                },
+                "subscription-price": {
+                    "id": "subscription-price",
+                    "description": "Amazon charges $14.99 a month for Prime, billed to the payment method used in the transaction.",
+                    "options": []
+                },
+                "cancellation-split": {
+                    "id": "cancellation-split",
+                    "description": "Customers can cancel in one of two ways, through customer support or by accessing the cancellation page.",
+                    "options": [
+                        {
+                            "id": "q-cancellation-page",
+                            "text": "Investigate the cancellation page",
+                            "leadsTo": "cancellation-page"
+                        },
+                        {
+                            "id": "q-customer-support",
+                            "text": "Investigate customer support",
+                            "leadsTo": "customer-support",
+                            "evidence": "CUSTOMER_SUPPORT_REDIRECT"
+                        }
+                    ]
+                },
+                "cancellation-page": {
+                    "id": "cancellation-page",
+                    "description": "Consumers must first navigate to the Prime Central page. To get there, they open the 'Account & Lists' menu item at the top left of Amazon.com, and locate 'Membership & Subscriptions' near the top. From there, they select 'Prime Membership.' This opens the Prime Central page, which contains many buttons and settings.\n\nOn the Prime Central page, they then click the 'Manage Membership' button and choose the last option in the dropdown, 'End Membership.'\n\nOn the first page, consumers are forced to take a look back at their journey with Prime through a 'savings summary,' displaying numbers like '16 orders placed.' ... At the bottom of the page are three buttons: 'Remove Me Later,' 'Continue to Cancel,' and 'Keep My Benefits.'\n\nOn the second page, Amazon presents alternative or discounted pricing options, such as switching from a monthly subscription to an annual one, or giving discounts. At the bottom there are three options, only one of them is a fully cancel link: 'Continue to Cancel.'\n\nThe third page shows five options. Only one of them -- 'End My Benefits' -- allows a consumer to fully cancel a Prime membership.\n\nIn total, a consumer that goes through a four-page, six-click, fifteen-option process to fully cancel a Prime membership.",
+                    "imageSrc": "assets/amazon-prime-central.png",
+                    "imageAttribution": "Amazon Prime Central cancellation flow",
+                    "options": [
+                        {
+                            "id": "q-cancellation-complexity",
+                            "text": "Note the complexity of the cancellation process",
+                            "leadsTo": "complex-cancellation",
+                            "evidence": "FOUR_PAGE_SIX_CLICK_PROCESS"
+                        },
+                        {
+                            "id": "q-disclosure-cancellation",
+                            "text": "Note the lack of disclosure about cancellation complexity",
+                            "leadsTo": "deficient-disclosure-cancellation",
+                            "evidence": "INADEQUATE_DISCLOSURE_CANCELLATION"
+                        }
+                    ]
+                },
+                "customer-support": {
+                    "id": "customer-support",
+                    "description": "Customer service representatives encourage consumers to use the Prime Central page for cancellation instead.",
+                    "options": []
+                },
+                "complex-cancellation": {
+                    "id": "complex-cancellation",
+                    "description": "The four-page, six-click, fifteen-option cancellation process creates substantial barriers that discourage consumers from canceling their subscriptions.",
+                    "options": []
+                },
+                "deficient-disclosure-cancellation": {
+                    "id": "deficient-disclosure-cancellation",
+                    "description": "Amazon did not disclose the complex four-page, six-click, fifteen-option cancellation process at signup.",
+                    "options": []
+                }
+            },
+            "evidence": {
+                "PRIME_BENEFITS_DESCRIPTION": {
+                    "id": "PRIME_BENEFITS_DESCRIPTION",
+                    "title": "Amazon Prime offers fast shipping, streaming content access, and other member features.",
+                    "category": "SYSTEM DESIGN",
+                    "key": "SD-1"
+                },
+                "PRIME_MEMBERS_UNINTERRUPTED_CHECKOUT": {
+                    "id": "PRIME_MEMBERS_UNINTERRUPTED_CHECKOUT",
+                    "title": "Prime members can checkout without Prime subscription promotional interruptions.",
+                    "category": "CHECKOUT FLOW",
+                    "key": "CF-1"
+                },
+                "SHIPPING_PAGE_FREE_TRIAL_OFFER": {
+                    "id": "SHIPPING_PAGE_FREE_TRIAL_OFFER",
+                    "title": "Checkout page preselected 'FREE Same-Day Delivery with a free trial of Amazon Prime' as the first option.",
+                    "category": "DEFICIENT DISCLOSURE",
+                    "key": "DD-1"
+                },
+                "TRIAL_CONFIRMATION_MESSAGE": {
+                    "id": "TRIAL_CONFIRMATION_MESSAGE",
+                    "title": "After proceeding, Amazon displayed '[Name], congratulations! Your 30-day free trial of Prime has started. You can cancel anytime.'",
+                    "category": "CHECKOUT FLOW",
+                    "key": "CF-3"
+                },
+                "AUTO_RENEWAL_WITHOUT_CONSENT": {
+                    "id": "AUTO_RENEWAL_WITHOUT_CONSENT",
+                    "title": "Amazon automatically renewed Prime subscription after 30-day trial without obtaining consumer consent.",
+                    "category": "UNDISCLOSED PRACTICE",
+                    "key": "UP-1"
+                },
+                "PRIME_SUBSCRIPTION_PRICE": {
+                    "id": "PRIME_SUBSCRIPTION_PRICE",
+                    "title": "Amazon charges $14.99 a month for Prime, billed to the payment method used in the transaction.",
+                    "category": "UNDISCLOSED PRACTICE",
+                    "key": "UP-2"
+                },
+                "INADEQUATE_DISCLOSURE_TRANSACTION_TERMS": {
+                    "id": "INADEQUATE_DISCLOSURE_TRANSACTION_TERMS",
+                    "title": "Disclosure '*terms apply. Cancel at any time. Restrictions and limitations apply.' did not clearly explain renewal terms or cancellation complexity.",
+                    "category": "DISCLOSURE",
+                    "key": "D-1"
+                },
+                "NO_EXPRESS_INFORMED_CONSENT": {
+                    "id": "NO_EXPRESS_INFORMED_CONSENT",
+                    "title": "Amazon did not obtain express informed consent before charging $14.99/month after free trial.",
+                    "category": "LACK OF EXPRESS CONSENT",
+                    "key": "LEC-1"
+                },
+                "FOUR_PAGE_SIX_CLICK_PROCESS": {
+                    "id": "FOUR_PAGE_SIX_CLICK_PROCESS",
+                    "title": "Cancellation required navigating a four-page, six-click, fifteen-option process.",
+                    "category": "CANCELLATION MECHANISM DEFECT",
+                    "key": "CMD-1"
+                },
+                "CUSTOMER_SUPPORT_REDIRECT": {
+                    "id": "CUSTOMER_SUPPORT_REDIRECT",
+                    "title": "Customer service representatives redirected consumers to the Prime Central cancellation page.",
+                    "category": "CUSTOMER SERVICE",
+                    "key": "CS-1"
+                },
+                "INADEQUATE_DISCLOSURE_CANCELLATION": {
+                    "id": "INADEQUATE_DISCLOSURE_CANCELLATION",
+                    "title": "Amazon did not disclose the complex four-page cancellation process at signup.",
+                    "category": "DISCLOSURE",
+                    "key": "D-2"
+                },
+                "UNDISCLOSED_AUTO_RENEWAL": {
+                    "id": "UNDISCLOSED_AUTO_RENEWAL",
+                    "title": "Amazon did not clearly disclose that Prime would automatically renew and charge after the trial period.",
+                    "category": "DISCLOSURE",
+                    "key": "D-3"
+                }
+            },
+            "violations": [
+                {
+                    "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_INADEQUATE_DISCLOSURE_PRICE",
+                    "acceptableFieldEvidenceSets": [
+                        {
+                            "deficient_disclosure": "SHIPPING_PAGE_FREE_TRIAL_OFFER",
+                            "undisclosed_practice": "PRIME_SUBSCRIPTION_PRICE",
+                            "fieldDescription": "monthly subscription price",
+                            "correctReportFeedback": "The checkout page showed 'FREE Same-Day Delivery with a free trial' but did not clearly disclose that Amazon charges $14.99/month after the trial.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that failed to disclose material pricing information."
+                        }
+                    ]
+                },
+                {
+                    "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_INADEQUATE_DISCLOSURE_AUTO_RENEWAL",
+                    "acceptableFieldEvidenceSets": [
+                        {
+                            "deficient_disclosure": "SHIPPING_PAGE_FREE_TRIAL_OFFER",
+                            "undisclosed_practice": "AUTO_RENEWAL_WITHOUT_CONSENT",
+                            "fieldDescription": "automatic subscription renewal",
+                            "correctReportFeedback": "The checkout page showed 'FREE Same-Day Delivery with a free trial' but did not clearly disclose that Amazon automatically renews Prime subscription after the 30-day trial without obtaining the consumer's consent.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that failed to disclose material information about automatic renewal."
+                        }
+                    ]
+                },
+                {
+                    "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_SIMPLE_CANCELLATION",
+                    "acceptableFieldEvidenceSets": [
+                        {
+                            "deficient_disclosure": "SHIPPING_PAGE_FREE_TRIAL_OFFER",
+                            "undisclosed_practice": "FOUR_PAGE_SIX_CLICK_PROCESS",
+                            "fieldDescription": "cancellation complexity",
+                            "correctReportFeedback": "The checkout page showed 'FREE Same-Day Delivery with a free trial' but did not disclose the extensive four-page, six-click, fifteen-option cancellation process.\n\nThis violated FTC Act Section 5(a) as a deceptive practice that omitted material information about cancellation difficulty."
+                        }
+                    ]
+                },
+                {
+                    "violationId": "VIOLATION_FAILURE_CLEARLY_DISCLOSE_TRANSACTION",
+                    "acceptableFieldEvidenceSets": [
+                        {
+                            "deficient_disclosure": "SHIPPING_PAGE_FREE_TRIAL_OFFER",
+                            "negative_option": "AUTO_RENEWAL_WITHOUT_CONSENT",
+                            "fieldDescription": "transaction terms and automatic renewal",
+                            "correctReportFeedback": "The checkout page showed 'FREE Same-Day Delivery with a free trial' without clearly disclosing transaction terms. Amazon automatically renewed Prime subscription after the 30-day trial without obtaining consumer consent.\n\nThis violated the FTC's Negative Option Rule by failing to clearly and conspicuously disclose material transaction terms before obtaining billing information."
+                        }
+                    ]
+                },
+                {
+                    "violationId": "VIOLATION_FAILURE_OBTAIN_EXPRESS_INFORMED_CONSENT",
+                    "acceptableFieldEvidenceSets": [
+                        {
+                            "lack_of_express_consent": "AUTO_RENEWAL_WITHOUT_CONSENT",
+                            "negative_option_charge": "PRIME_SUBSCRIPTION_PRICE",
+                            "fieldDescription": "express consent for recurring charges",
+                            "correctReportFeedback": "Amazon automatically renewed Prime subscription after the 30-day trial without obtaining the consumer's consent, then charged $14.99/month for Prime, billed to the payment method used in the transaction.\n\nThis violated the FTC's Negative Option Rule requirement to obtain affirmative consent before charging consumers for negative option features."
+                        }
+                    ]
+                },
+                {
+                    "violationId": "VIOLATION_FAILURE_PROVIDE_SIMPLE_CANCELLATION",
+                    "acceptableFieldEvidenceSets": [
+                        {
+                            "recurring_charge": "PRIME_SUBSCRIPTION_PRICE",
+                            "cancellation_mechanism_defect": "FOUR_PAGE_SIX_CLICK_PROCESS",
+                            "fieldDescription": "simple cancellation mechanism",
+                            "correctReportFeedback": "Amazon charges $14.99/month for Prime as a recurring charge, but cancellation required navigating a four-page, six-click, fifteen-option process.\n\nThis violated the FTC's Negative Option Rule requirement to provide a simple mechanism for consumers to cancel recurring charges."
+                        }
+                    ]
+                }
+            ]
+        }
     },
     "violationDefinitions": {
         "VIOLATION_UNFAIR_OR_DECEPTIVE": {
