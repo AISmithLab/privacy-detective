@@ -1,4 +1,5 @@
 import { Evidence, ViolationType, InvestigationDataLoader } from '../services/InvestigationDataLoader'
+import { SubmissionLogger, CorrectnessType } from '../utils/SubmissionLogger'
 
 export interface FoundViolationData {
     violationId: string
@@ -67,6 +68,7 @@ export class InvestigationScreenReporting {
     }
 
     private dataLoader: InvestigationDataLoader
+    private caseId: string = ''
 
     constructor(
         private element: HTMLElement,
@@ -79,6 +81,10 @@ export class InvestigationScreenReporting {
         private onUpdateReportStep2: () => void
     ) {
         this.dataLoader = InvestigationDataLoader.getInstance()
+    }
+
+    setCaseId(caseId: string): void {
+        this.caseId = caseId
     }
 
     getState(): ReportingState {
@@ -606,6 +612,16 @@ export class InvestigationScreenReporting {
                 attemptNumber: this.state.reportAttempts
             })
 
+            // Log to database
+            SubmissionLogger.logSubmission({
+                case_id: this.caseId,
+                correctness: 'duplicate',
+                attempt_number: this.state.reportAttempts,
+                violation_id: violation.id,
+                violation_title: violation.title,
+                evidence_ids: submittedEvidenceArray
+            }).catch(err => console.error('Failed to log submission:', err))
+
             return { success: false, matchedIndex: null }
         }
 
@@ -646,6 +662,16 @@ export class InvestigationScreenReporting {
                 attemptNumber: this.state.reportAttempts
             })
 
+            // Log to database
+            SubmissionLogger.logSubmission({
+                case_id: this.caseId,
+                correctness: 'correct',
+                attempt_number: this.state.reportAttempts,
+                violation_id: violation.id,
+                violation_title: violation.title,
+                evidence_ids: submittedEvidenceArray
+            }).catch(err => console.error('Failed to log submission:', err))
+
             return { success: true, matchedIndex: matchedViolation.violationIndex !== undefined ? matchedViolation.violationIndex : null }
         }
 
@@ -662,6 +688,17 @@ export class InvestigationScreenReporting {
             isDuplicate: false,
             attemptNumber: this.state.reportAttempts
         })
+
+        // Log to database
+        const correctness: CorrectnessType = outcome.type as CorrectnessType
+        SubmissionLogger.logSubmission({
+            case_id: this.caseId,
+            correctness: correctness,
+            attempt_number: this.state.reportAttempts,
+            violation_id: violation.id,
+            violation_title: violation.title,
+            evidence_ids: submittedEvidenceArray
+        }).catch(err => console.error('Failed to log submission:', err))
 
         return { success: false, matchedIndex: null }
     }

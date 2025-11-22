@@ -48,13 +48,13 @@ export class InvestigationScreenEvidence {
         // Using max-width ensures cards are not cut off.
         const cardMaxWidth = 250
         const gap = 10
-        
+
         // Calculate how many cards can fit: (containerWidth + gap) / (cardMaxWidth + gap)
         const calculatedItems = Math.floor((containerWidth + gap) / (cardMaxWidth + gap))
-        
+
         // Ensure at least 1 item per page
         this.itemsPerPage = Math.max(1, calculatedItems)
-        
+
         // Adjust current page if it's now out of bounds
         const filteredEvidence = this.selectedCategories.size === 0
             ? []
@@ -82,12 +82,12 @@ export class InvestigationScreenEvidence {
         this.resizeObserver = new ResizeObserver(() => {
             const oldItemsPerPage = this.itemsPerPage
             this.calculateItemsPerPage()
-            
+
             // If itemsPerPage changed, trigger update callbacks
             if (oldItemsPerPage !== this.itemsPerPage) {
                 // Dispatch a custom event that InvestigationScreen can listen to
-                const event = new CustomEvent('itemsPerPageChanged', { 
-                    detail: { oldItemsPerPage, newItemsPerPage: this.itemsPerPage } 
+                const event = new CustomEvent('itemsPerPageChanged', {
+                    detail: { oldItemsPerPage, newItemsPerPage: this.itemsPerPage }
                 })
                 this.element.dispatchEvent(event)
             }
@@ -112,7 +112,7 @@ export class InvestigationScreenEvidence {
         // This ensures we're always observing the current container
         this.resizeObserver.disconnect()
         this.resizeObserver.observe(container)
-        
+
         // Recalculate items per page when container is available
         this.calculateItemsPerPage()
     }
@@ -315,46 +315,18 @@ export class InvestigationScreenEvidence {
         }
     }
 
-    flashEvidenceAdded(): void {
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                const indicator = this.element.querySelector('#evidence-plus-indicator') as HTMLElement | null
-                const badge = this.element.querySelector('#evidence-count-badge') as HTMLElement | null
-
-                if (!indicator || !badge) {
-                    console.warn('Evidence indicator or badge not found')
-                    return
-                }
-
-                indicator.classList.remove('flash')
-                badge.classList.remove('pulse')
-
-                void indicator.offsetHeight
-                void badge.offsetHeight
-
-                indicator.classList.add('flash')
-                badge.classList.add('pulse')
-
-                setTimeout(() => {
-                    indicator.classList.remove('flash')
-                    badge.classList.remove('pulse')
-                }, 600)
-            })
-        })
-    }
-
     setupDragAndDrop(): void {
         // Only set up drag and drop if draggable is enabled
         if (!this.isDraggableEnabled()) {
             return
         }
-        
+
         const evidenceChips = this.element.querySelectorAll('.evidence-chip[draggable="true"]')
         evidenceChips.forEach((chip) => {
             // Clone and replace to avoid duplicate listeners
             const newChip = chip.cloneNode(true) as HTMLElement
             chip.parentNode?.replaceChild(newChip, chip)
-            
+
             newChip.addEventListener('dragstart', (e) => {
                 const evidenceId = newChip.getAttribute('data-evidence-id')
                 if (evidenceId) {
@@ -381,11 +353,11 @@ export class InvestigationScreenEvidence {
             // Clone and replace to ensure clean event listeners
             const newChip = chip.cloneNode(true) as HTMLElement
             chip.parentNode?.replaceChild(newChip, chip)
-            
+
             newChip.addEventListener('click', (e) => {
                 const target = e.currentTarget as HTMLElement
                 const category = target.getAttribute('data-category')
-                
+
                 if (!category) return
 
                 // Get all available categories
@@ -401,7 +373,7 @@ export class InvestigationScreenEvidence {
                 // Handle "All" button
                 if (category === '__ALL__') {
                     const allSelected = sortedCategories.length > 0 && sortedCategories.every(cat => this.selectedCategories.has(cat))
-                    
+
                     if (allSelected) {
                         // Turn all off
                         this.selectedCategories.clear()
@@ -425,13 +397,13 @@ export class InvestigationScreenEvidence {
                 } else {
                     // Handle individual category
                     const allSelected = sortedCategories.length > 0 && sortedCategories.every(cat => this.selectedCategories.has(cat))
-                    
+
                     if (allSelected) {
                         // When "All" is active, clicking a category excludes it (turns it off)
                         // Turn off "All" button and deselect the clicked category
                         this.selectedCategories.delete(category)
                         target.classList.remove('active')
-                        
+
                         // Update "All" button
                         const allButton = Array.from(allChips).find(c => c.getAttribute('data-category') === '__ALL__')
                         if (allButton) {

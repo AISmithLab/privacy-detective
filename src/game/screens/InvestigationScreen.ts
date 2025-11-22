@@ -7,6 +7,7 @@ import { InvestigationScreenReporting } from './InvestigationScreenReporting'
 import { InvestigationScreenRenderers } from './InvestigationScreenRenderers'
 import { parseIntoSentences } from '../utils/TextUtils'
 import { GlossaryUtils } from '../utils/GlossaryUtils'
+import { SessionUtils } from '../utils/SessionUtils'
 
 export class InvestigationScreen extends BaseScreen {
     private currentNodeId: string = 'start'
@@ -52,6 +53,7 @@ export class InvestigationScreen extends BaseScreen {
             () => this.attachEventListeners(),
             () => this.updateReportStep2()
         )
+        this.reportingManager.setCaseId(this.caseId)
         // Set up draggable check function after reporting manager is created
         this.evidenceManager.setDraggableCheck(() => {
             const reportingState = this.reportingManager.getState()
@@ -90,6 +92,9 @@ export class InvestigationScreen extends BaseScreen {
             this.attachGlossaryHandlers.bind(this)
         )
 
+        // Start tracking session time for this case
+        SessionUtils.startCase(this.caseId)
+
         this.render()
     }
 
@@ -103,6 +108,7 @@ export class InvestigationScreen extends BaseScreen {
         this.glossary = this.dataLoader.getGlossary(this.caseId)
         this.evidenceManager.clearEvidence()
         this.reportingManager.reset()
+        this.reportingManager.setCaseId(caseId)
         // Explicitly clear submission history and attempts when loading a new case
         const reportingState = this.reportingManager.getState()
         reportingState.submissionHistory = []
@@ -111,6 +117,10 @@ export class InvestigationScreen extends BaseScreen {
         reportingState.foundViolations = new Set()
         reportingState.foundViolationInstances = new Set()
         this.rpgDisplay.reset()
+
+        // Start tracking session time for this case
+        SessionUtils.startCase(caseId)
+
         this.render()
     }
 
@@ -1049,15 +1059,11 @@ export class InvestigationScreen extends BaseScreen {
             const currentPage = this.evidenceManager.getCurrentPage()
 
             if (targetPage !== currentPage && evidenceIndex >= 0) {
-                this.animatePageSwitchThenEvidence(targetPage, evidence, () => {
-                    this.evidenceManager.flashEvidenceAdded()
-                })
+                this.animatePageSwitchThenEvidence(targetPage, evidence, () => { })
             } else {
                 // Animate directly if on the same page
                 this.updateEvidenceDisplay()
-                this.animateEvidenceToChest(evidence, () => {
-                    this.evidenceManager.flashEvidenceAdded()
-                })
+                this.animateEvidenceToChest(evidence, () => { })
             }
         }
     }
