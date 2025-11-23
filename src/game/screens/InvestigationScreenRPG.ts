@@ -279,9 +279,12 @@ export class InvestigationScreenRPG {
                 const currentPolicyPartIndex = (this.state as any).currentPolicyPartIndex as number | undefined
                 if (currentPolicyPartIndex === 0 && !this.tutorialShownThisLoad) {
                     this.tutorialShownThisLoad = true
-                    setTimeout(() => {
-                        this.showTutorialTip(currentPart.element)
-                    }, 200)
+                    // Use requestAnimationFrame to ensure DOM is ready and animation is complete
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            this.showTutorialTip(currentPart.element)
+                        })
+                    })
                 }
             }
         }
@@ -440,9 +443,12 @@ export class InvestigationScreenRPG {
                 // Show tutorial tip if this is the first time and first sentence
                 if (this.state.currentFactPartIndex === 0 && !this.tutorialShownThisLoad) {
                     this.tutorialShownThisLoad = true
-                    setTimeout(() => {
-                        this.showTutorialTip(this.state.factDisplayElement)
-                    }, 200)
+                    // Use requestAnimationFrame to ensure DOM is ready and animation is complete
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            this.showTutorialTip(this.state.factDisplayElement)
+                        })
+                    })
                 }
             }
         }
