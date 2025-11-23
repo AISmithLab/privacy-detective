@@ -11,6 +11,12 @@
             "imageAttribution": "Amazon Prime logo",
             "options": [
                 {
+                    "id": "q-enrollment",
+                    "text": "See how consumers can subscribe to Prime",
+                    "leadsTo": "enrollment",
+                    "evidence": "PRIME_ENROLLMENT"
+                },
+                {
                     "id": "q-checkout",
                     "text": "Check what customers see at checkout on Amazon",
                     "leadsTo": "checkout-split"
@@ -21,6 +27,11 @@
                     "leadsTo": "cancellation-split"
                 }
             ]
+        },
+        "enrollment": {
+            "id": "enrollment",
+            "description": "Consumers can subscribe to Prime through Amazon devices, while using Prime Video, through Prime's webpage, or through the Amazon shopping checkout process.",
+            "options": []
         },
         "checkout-split": {
             "id": "checkout-split",
@@ -106,6 +117,12 @@
         }
     },
     "evidence": {
+        "PRIME_ENROLLMENT": {
+            "id": "PRIME_ENROLLMENT",
+            "title": "Consumers can subscribe to Prime through Amazon devices, while using Prime Video, through Prime's webpage, or through the Amazon checkout.",
+            "category": "ENROLLMENT",
+            "key": "E-1"
+        },
         "PRIME_MEMBERS_UNINTERRUPTED_CHECKOUT": {
             "id": "PRIME_MEMBERS_UNINTERRUPTED_CHECKOUT",
             "title": "Prime members can checkout without Prime subscription promotional interruptions.",
@@ -114,7 +131,7 @@
         },
         "SHIPPING_PAGE_FREE_TRIAL_OFFER": {
             "id": "SHIPPING_PAGE_FREE_TRIAL_OFFER",
-            "title": "Checkout page preselected 'FREE Same-Day Delivery with a free trial of Amazon Prime' as the first option.",
+            "title": "Checkout page preselected 'FREE Same-Day Delivery with a free trial of Amazon Prime'. When proceeding with this option, the page displays 'Your 30-day free trial of Prime has started. You can cancel anytime.\"",
             "category": "CHECKOUT FLOW",
             "key": "CF-2"
         },
@@ -127,13 +144,13 @@
         "PRIME_SUBSCRIPTION_PRICE": {
             "id": "PRIME_SUBSCRIPTION_PRICE",
             "title": "Amazon charges $14.99 a month for Prime, billed to the payment method used in the transaction.",
-            "category": "PRICING",
+            "category": "PRICE",
             "key": "P-1"
         },
         "FOUR_PAGE_SIX_CLICK_PROCESS": {
             "id": "FOUR_PAGE_SIX_CLICK_PROCESS",
             "title": "Cancellation required navigating a four-page, six-click, fifteen-option process.",
-            "category": "CANCELLATION PROCESS",
+            "category": "CANCELLATION",
             "key": "CP-1"
         },
         "CUSTOMER_SUPPORT_REDIRECT": {
