@@ -46,7 +46,7 @@ export class InvestigationScreenRPG {
 
         // Clean up tutorial tip when resetting
         this.hideTutorialTip()
-        this.tutorialShownThisLoad = false
+        // DON'T reset tutorialShownThisLoad - it should persist for the entire page load
     }
 
     getState(): RPGDisplayState {
