@@ -3496,7 +3496,7 @@ body::before {
 }
 
 .tutorial-tip {
-    position: fixed;
+    position: absolute;
     z-index: 10000;
     opacity: 0;
     transition: opacity 0.3s ease-in-out;

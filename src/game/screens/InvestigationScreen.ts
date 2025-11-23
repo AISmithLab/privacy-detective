@@ -1563,6 +1563,11 @@ export class InvestigationScreen extends BaseScreen {
 
     protected onHide(): void {
         console.log('Investigation screen hidden')
+        // Clean up tutorial tip when leaving investigation screen
+        const tutorialTip = document.getElementById('tutorial-tip')
+        if (tutorialTip) {
+            tutorialTip.remove()
+        }
     }
 
     private updateStatusBar(): void {

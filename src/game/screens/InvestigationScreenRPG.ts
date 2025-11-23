@@ -43,6 +43,10 @@ export class InvestigationScreenRPG {
             ; (this.state as any).policyParts = undefined
             ; (this.state as any).currentPolicyPartIndex = undefined
             ; (this as any).pendingEvidenceId = undefined
+
+        // Clean up tutorial tip when resetting
+        this.hideTutorialTip()
+        this.tutorialShownThisLoad = false
     }
 
     getState(): RPGDisplayState {
@@ -692,6 +696,9 @@ export class InvestigationScreenRPG {
     private showTutorialTip(targetElement: HTMLElement | null): void {
         if (!targetElement) return
 
+        // Double check that the target element is still in the DOM and visible
+        if (!document.body.contains(targetElement)) return
+
         const existingTip = document.getElementById('tutorial-tip')
         if (existingTip) return
 
@@ -706,7 +713,11 @@ export class InvestigationScreenRPG {
             </div>
         `
 
-        document.body.appendChild(tipContainer)
+        // Append to the investigation screen element instead of body
+        const investigationContainer = document.querySelector('.screen.active .investigation-container')
+        if (!investigationContainer) return
+
+        investigationContainer.appendChild(tipContainer)
 
         const button = tipContainer.querySelector('.tutorial-tip-button')
         if (button) {
@@ -717,13 +728,14 @@ export class InvestigationScreenRPG {
 
         // Position relative to the target element
         const rect = targetElement.getBoundingClientRect()
+        const containerRect = investigationContainer.getBoundingClientRect()
 
         requestAnimationFrame(() => {
             // Position below the target element with the arrow pointing up to the indicator
-            const targetCenterX = rect.left + rect.width / 2
+            const targetCenterX = rect.left + rect.width / 2 - containerRect.left
 
             tipContainer.style.left = `${targetCenterX}px`
-            tipContainer.style.top = `${rect.bottom + 20}px`
+            tipContainer.style.top = `${rect.bottom - containerRect.top + 20}px`
 
             tipContainer.classList.add('visible')
         })
