@@ -38,10 +38,10 @@ export class LandingPage extends BaseScreen {
         available: true
       },
       {
-        id: 'level3',
+        id: 'amazon',
         title: 'Amazon',
-        description: 'Coming soon',
-        available: false
+        description: 'A membership program that gives families fast, reliable shipping, endless entertainment, and exclusive deals.',
+        available: true
       },
     ]
 

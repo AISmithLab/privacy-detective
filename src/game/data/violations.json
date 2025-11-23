@@ -84,13 +84,48 @@
                 }
             ]
         },
-        "VIOLATION_NEGATIVE_OPTION_MARKETING": {
-            "title": "Negative Option Marketing",
-            "description": "Using a negative option feature where consumer's silence or inaction is treated as acceptance (ROSCA §4)",
+        "VIOLATION_FAILURE_CLEARLY_DISCLOSE_TRANSACTION": {
+            "id": "VIOLATION_FAILURE_CLEARLY_DISCLOSE_TRANSACTION",
+            "title": "Failure to Clearly Disclose Transaction Terms",
+            "description": "Failing to clearly and conspicuously disclose all material terms of a transaction, including any negative option feature where silence or inaction is treated as agreement, before obtaining the consumer's billing information (ROSCA §4)",
             "fields": [
                 {
-                    "label": "Negative Option Design",
-                    "description": "Design that treats consumer silence or inaction as acceptance of goods or services"
+                    "label": "Deficient Disclosure",
+                    "description": "The incomplete, obscured, or unclear disclosure of material transaction terms before collecting billing information."
+                },
+                {
+                    "label": "Negative Option",
+                    "description": "The design or feature that treats consumer silence or inaction as agreement to be enrolled in, or continue, a paid transaction with recurring charges."
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_OBTAIN_EXPRESS_INFORMED_CONSENT": {
+            "id": "VIOLATION_FAILURE_OBTAIN_EXPRESS_INFORMED_CONSENT",
+            "title": "Failure to Obtain Express Informed Consent",
+            "description": "Charging a consumer under a negative option feature, where silence or inaction is treated as agreement, without first obtaining the consumer's express informed consent to those terms (ROSCA §4)",
+            "fields": [
+                {
+                    "label": "Lack of Express Consent",
+                    "description": "How the company failed to obtain the consumer's clear, affirmative agreement to the negative option terms."
+                },
+                {
+                    "label": "Negative Option Charge",
+                    "description": "A charge under a negative option feature where silence or inaction counts as agreeing to start or continue a paid subscription."
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_PROVIDE_SIMPLE_CANCELLATION": {
+            "id": "VIOLATION_FAILURE_PROVIDE_SIMPLE_CANCELLATION",
+            "title": "Failure to Provide Simple Cancellation Mechanism",
+            "description": "Failing to provide a simple, reasonable way for consumers to stop recurring charges in a transaction with a negative option feature (ROSCA §4)",
+            "fields": [
+                {
+                    "label": "Recurring Charge",
+                    "description": "Recurring payment that continues to be billed to the consumer under the negative option feature."
+                },
+                {
+                    "label": "Cancellation Mechanism Defect",
+                    "description": "How the company's cancellation process is missing, hidden, overly burdensome, or otherwise not simple for consumers to stop the recurring charges."
                 }
             ]
         }
@@ -196,6 +231,51 @@
             },
             "no_match": {
                 "messageTemplate": "Not a match yet. There is still a negative option marketing you haven't captured. Review the {topic} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
+            }
+        },
+        "VIOLATION_FAILURE_CLEARLY_DISCLOSE_TRANSACTION": {
+            "near_match": {
+                "byField": {
+                    "deficient_disclosure": {
+                        "message": "Rethink Deficient Disclosure: what material terms about {topic} were incomplete, obscured, or unclear before collecting billing information."
+                    },
+                    "negative_option": {
+                        "message": "Rethink Negative Option: how the design treated silence or inaction as agreement to start or continue charges for {topic}."
+                    }
+                }
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There is still a failure to clearly disclose transaction terms you haven't captured. Review {topic} to see whether the company used a negative option feature and failed to clearly disclose all material terms before collecting billing information."
+            }
+        },
+        "VIOLATION_FAILURE_OBTAIN_EXPRESS_INFORMED_CONSENT": {
+            "near_match": {
+                "byField": {
+                    "lack_of_express_consent": {
+                        "message": "Rethink Lack of Express Consent: how was express, affirmative consent not obtained for the negative option terms related to {fieldDescription}."
+                    },
+                    "negative_option_charge": {
+                        "message": "Rethink Negative Option Charge: what recurring charge was imposed under the negative option for {topic}, including the amount, frequency, and payment method."
+                    }
+                }
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There is still a failure to obtain express informed consent you haven't captured. Review {topic} to see whether consumers were charged under a negative option without clearly agreeing to those terms."
+            }
+        },
+        "VIOLATION_FAILURE_PROVIDE_SIMPLE_CANCELLATION": {
+            "near_match": {
+                "byField": {
+                    "recurring_charge": {
+                        "message": "Rethink Recurring Charge: what ongoing subscription or fees continue to be billed for {topic}."
+                    },
+                    "cancellation_mechanism_defect": {
+                        "message": "Rethink Cancellation Mechanism Defect: what makes it hard or confusing for consumers to stop those recurring charges in {topic}."
+                    }
+                }
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There is still a failure to provide a simple cancellation mechanism you haven't captured. Review {topic} to see whether consumers face recurring charges and lack an easy way to stop them."
             }
         }
     }
