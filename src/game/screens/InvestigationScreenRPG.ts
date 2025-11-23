@@ -17,6 +17,7 @@ export class InvestigationScreenRPG {
         factDisplayElement: null,
         choicesContainer: null
     }
+    private tutorialShownThisLoad: boolean = false
 
     constructor(
         private element: HTMLElement,
@@ -160,8 +161,8 @@ export class InvestigationScreenRPG {
             return
         }
 
-            // Store policy parts in a special format
-            ; (this.state as any).policyParts = allParts
+        // Store policy parts in a special format
+        ; (this.state as any).policyParts = allParts
             ; (this.state as any).currentPolicyPartIndex = startAtLastSentence ? Math.max(0, allParts.length - 1) : 0
             ; (this.state as any).currentPolicyContainerIndex = null
 
@@ -273,6 +274,15 @@ export class InvestigationScreenRPG {
                 // For intermediate sentences, wait for user input
                 this.state.isWaitingForInput = true
                 currentPart.element.classList.add('waiting-for-input')
+
+                // Show tutorial tip if this is the first time and first sentence
+                const currentPolicyPartIndex = (this.state as any).currentPolicyPartIndex as number | undefined
+                if (currentPolicyPartIndex === 0 && !this.tutorialShownThisLoad) {
+                    this.tutorialShownThisLoad = true
+                    setTimeout(() => {
+                        this.showTutorialTip(currentPart.element)
+                    }, 200)
+                }
             }
         }
 
@@ -289,6 +299,9 @@ export class InvestigationScreenRPG {
 
     advanceToNextPart(): void {
         if (!this.state.isWaitingForInput) return
+
+        // Hide tutorial tip if it's visible (user successfully advanced)
+        this.hideTutorialTip()
 
         // Check if we're in policy mode
         const policyParts = (this.state as any).policyParts as Array<{ element: HTMLElement; part: string; containerIndex: string }> | undefined
@@ -340,25 +353,25 @@ export class InvestigationScreenRPG {
 
     private displayTextImmediately(element: HTMLElement, text: string): void {
         const decodedText = this.decodeHtml(text)
-        
+
         // Process with glossary if available
-        const processedText = this.processTextWithGlossary 
+        const processedText = this.processTextWithGlossary
             ? this.processTextWithGlossary(decodedText)
             : decodedText
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-        
+
         // Convert newlines to breaks
         const finalText = processedText.replace(/\n/g, '<br>')
-        
+
         element.innerHTML = finalText
         element.dataset.animating = 'false'
         element.dataset.animated = 'true'
         // Keep typewriter font but remove cursor
         element.classList.add('typewriter-font')
         element.classList.remove('typewriter-cursor')
-        
+
         // Attach glossary handlers after text is displayed
         if (this.attachGlossaryHandlers) {
             this.attachGlossaryHandlers()
@@ -423,6 +436,14 @@ export class InvestigationScreenRPG {
                 // For intermediate sentences, wait for user input
                 this.state.isWaitingForInput = true
                 this.state.factDisplayElement?.classList.add('waiting-for-input')
+
+                // Show tutorial tip if this is the first time and first sentence
+                if (this.state.currentFactPartIndex === 0 && !this.tutorialShownThisLoad) {
+                    this.tutorialShownThisLoad = true
+                    setTimeout(() => {
+                        this.showTutorialTip(this.state.factDisplayElement)
+                    }, 200)
+                }
             }
         }
 
@@ -659,6 +680,56 @@ export class InvestigationScreenRPG {
 
             newIntroText.addEventListener('click', (e) => this.handleInput(e as MouseEvent))
             newIntroText.addEventListener('keydown', (e) => this.handleInput(e as KeyboardEvent))
+        }
+    }
+
+    private showTutorialTip(targetElement: HTMLElement | null): void {
+        if (!targetElement) return
+
+        const existingTip = document.getElementById('tutorial-tip')
+        if (existingTip) return
+
+        const tipContainer = document.createElement('div')
+        tipContainer.id = 'tutorial-tip'
+        tipContainer.className = 'tutorial-tip'
+        tipContainer.innerHTML = `
+            <div class="tutorial-tip-content">
+                <div class="tutorial-tip-arrow"></div>
+                <p class="tutorial-tip-text">Click <span class="tutorial-tip-indicator">▶</span> to continue</p>
+                <button class="tutorial-tip-button">Got it</button>
+            </div>
+        `
+
+        document.body.appendChild(tipContainer)
+
+        const button = tipContainer.querySelector('.tutorial-tip-button')
+        if (button) {
+            button.addEventListener('click', () => {
+                this.hideTutorialTip()
+            })
+        }
+
+        // Position relative to the target element
+        const rect = targetElement.getBoundingClientRect()
+
+        requestAnimationFrame(() => {
+            // Position below the target element with the arrow pointing up to the indicator
+            const targetCenterX = rect.left + rect.width / 2
+
+            tipContainer.style.left = `${targetCenterX}px`
+            tipContainer.style.top = `${rect.bottom + 20}px`
+
+            tipContainer.classList.add('visible')
+        })
+    }
+
+    private hideTutorialTip(): void {
+        const tip = document.getElementById('tutorial-tip')
+        if (tip) {
+            tip.classList.remove('visible')
+            setTimeout(() => {
+                tip.remove()
+            }, 300)
         }
     }
 }

@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid'
 
 const SESSION_ID_KEY = 'ace_detective_session_id'
 const CASE_START_TIME_KEY = 'ace_detective_case_start_time'
+const TUTORIAL_SEEN_KEY = 'ace_detective_tutorial_seen'
 
 export class SessionUtils {
     private static sessionId: string | null = null
@@ -21,6 +22,14 @@ export class SessionUtils {
 
         this.sessionId = storedSessionId
         return storedSessionId
+    }
+
+    static hasSeenTutorialTip(): boolean {
+        return sessionStorage.getItem(TUTORIAL_SEEN_KEY) === 'true'
+    }
+
+    static markTutorialAsSeen(): void {
+        sessionStorage.setItem(TUTORIAL_SEEN_KEY, 'true')
     }
 
     static startCase(caseId: string): void {
