@@ -203,7 +203,7 @@
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There is a failure to respect parents' data rights you haven't captured. Review {topic} to see whether the service both collects children's information and fails to let parents control their children's data."
+                "messageTemplate": "Not a match yet. There is a failure of parental control over children's data you haven't captured. Review {topic} to see whether the service both collects children's information and fails to let parents control their children's data."
             }
         },
         "VIOLATION_FAILURE_OF_PARENTAL_NOTICE_ABOUT_CHILDREN_DATA": {
