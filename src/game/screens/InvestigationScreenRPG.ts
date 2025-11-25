@@ -1,5 +1,6 @@
 import { InvestigationNode } from '../services/InvestigationDataLoader'
 import { parseIntoSentences as parseIntoSentencesUtil } from '../utils/TextUtils'
+import { SessionUtils } from '../utils/SessionUtils'
 
 export interface RPGDisplayState {
     factParts: string[]
@@ -694,13 +695,28 @@ export class InvestigationScreenRPG {
     }
 
     private showTutorialTip(targetElement: HTMLElement | null): void {
-        if (!targetElement) return
+        if (!targetElement) {
+            console.log('Tutorial tip not shown: no target element')
+            return
+        }
+
+        // Check if user has already seen the tutorial tip in this session
+        if (SessionUtils.hasSeenTutorialTip()) {
+            console.log('Tutorial tip not shown: already seen this session')
+            return
+        }
 
         // Double check that the target element is still in the DOM and visible
-        if (!document.body.contains(targetElement)) return
+        if (!document.body.contains(targetElement)) {
+            console.log('Tutorial tip not shown: target element not in DOM')
+            return
+        }
 
         const existingTip = document.getElementById('tutorial-tip')
-        if (existingTip) return
+        if (existingTip) {
+            console.log('Tutorial tip not shown: already exists')
+            return
+        }
 
         const tipContainer = document.createElement('div')
         tipContainer.id = 'tutorial-tip'
@@ -715,13 +731,19 @@ export class InvestigationScreenRPG {
 
         // Append to the investigation screen element instead of body
         const investigationContainer = document.querySelector('.screen.active .investigation-container')
-        if (!investigationContainer) return
+        if (!investigationContainer) {
+            console.log('Tutorial tip not shown: investigation container not found')
+            return
+        }
+
+        console.log('Showing tutorial tip')
 
         investigationContainer.appendChild(tipContainer)
 
         const button = tipContainer.querySelector('.tutorial-tip-button')
         if (button) {
             button.addEventListener('click', () => {
+                SessionUtils.markTutorialAsSeen()
                 this.hideTutorialTip()
             })
         }
@@ -744,6 +766,7 @@ export class InvestigationScreenRPG {
     private hideTutorialTip(): void {
         const tip = document.getElementById('tutorial-tip')
         if (tip) {
+            SessionUtils.markTutorialAsSeen()
             tip.classList.remove('visible')
             setTimeout(() => {
                 tip.remove()
