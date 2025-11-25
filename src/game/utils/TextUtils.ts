@@ -27,7 +27,7 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
 
     // Protect quoted text from being split
     const quotedTextPlaceholders: string[] = []
-    protectedText = protectedText.replace(/"([^"]*)"/g, (match, content) => {
+    protectedText = protectedText.replace(/"([^"]*)"/g, (match) => {
         const placeholder = `__QUOTE${quotedTextPlaceholders.length}__`
         quotedTextPlaceholders.push(match)
         return placeholder
