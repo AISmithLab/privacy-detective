@@ -25,6 +25,14 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
         protectedText = protectedText.replace(new RegExp(abbr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), placeholder)
     })
 
+    // Protect quoted text from being split
+    const quotedTextPlaceholders: string[] = []
+    protectedText = protectedText.replace(/"([^"]*)"/g, (match, content) => {
+        const placeholder = `__QUOTE${quotedTextPlaceholders.length}__`
+        quotedTextPlaceholders.push(match)
+        return placeholder
+    })
+
     // Split on sentence endings: period followed by space and capital letter, or end of string
     // Also split on !, ?, or newline
     const sentenceRegex = /(\.(?=\s+[A-Z])|\.(?=\s*$)|[!?]['"]?|\n)/g
@@ -42,6 +50,11 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
             sentence = sentence.replace(`__ABBR${index}__`, abbr)
         })
 
+        // Restore quoted text
+        quotedTextPlaceholders.forEach((quotedText, index) => {
+            sentence = sentence.replace(`__QUOTE${index}__`, quotedText)
+        })
+
         if (sentence.length > 0) {
             sentences.push(sentence)
         }
@@ -55,6 +68,10 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
         // Restore abbreviations
         placeholders.forEach((abbr, index) => {
             remaining = remaining.replace(`__ABBR${index}__`, abbr)
+        })
+        // Restore quoted text
+        quotedTextPlaceholders.forEach((quotedText, index) => {
+            remaining = remaining.replace(`__QUOTE${index}__`, quotedText)
         })
         if (remaining.length > 0) {
             sentences.push(remaining)
