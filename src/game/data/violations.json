@@ -252,7 +252,7 @@
             "near_match": {
                 "byField": {
                     "lack_of_express_consent": {
-                        "message": "Rethink Lack of Express Consent: how was express, affirmative consent not obtained for the negative option terms related to {fieldDescription}."
+                        "message": "Rethink Lack of Express Consent: how was express, affirmative consent not obtained for the negative option terms related to {topic}."
                     },
                     "negative_option_charge": {
                         "message": "Rethink Negative Option Charge: what recurring charge was imposed under the negative option for {topic}, including the amount, frequency, and payment method."
