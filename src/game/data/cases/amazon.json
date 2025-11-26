@@ -92,16 +92,16 @@
             "description": "Customers can cancel in one of two ways, through customer support or by accessing the cancellation page.",
             "options": [
                 {
-                    "id": "q-cancellation-page",
-                    "text": "Investigate the cancellation page",
-                    "leadsTo": "cancellation-page",
-                    "evidence": "FOUR_PAGE_SIX_CLICK_PROCESS"
-                },
-                {
                     "id": "q-customer-support",
                     "text": "Investigate customer support",
                     "leadsTo": "customer-support",
                     "evidence": "CUSTOMER_SUPPORT_REDIRECT"
+                },
+                {
+                    "id": "q-cancellation-page",
+                    "text": "Investigate the cancellation page",
+                    "leadsTo": "cancellation-page",
+                    "evidence": "FOUR_PAGE_SIX_CLICK_PROCESS"
                 }
             ]
         },
@@ -148,17 +148,17 @@
             "category": "PRICE",
             "key": "P-1"
         },
+        "CUSTOMER_SUPPORT_REDIRECT": {
+            "id": "CUSTOMER_SUPPORT_REDIRECT",
+            "title": "Customer service representatives redirected consumers to the Prime Central cancellation page.",
+            "category": "CANCELLATION",
+            "key": "C-1"
+        },
         "FOUR_PAGE_SIX_CLICK_PROCESS": {
             "id": "FOUR_PAGE_SIX_CLICK_PROCESS",
             "title": "Cancellation required navigating a four-page, six-click, fifteen-option process.",
             "category": "CANCELLATION",
-            "key": "CP-1"
-        },
-        "CUSTOMER_SUPPORT_REDIRECT": {
-            "id": "CUSTOMER_SUPPORT_REDIRECT",
-            "title": "Customer service representatives redirected consumers to the Prime Central cancellation page.",
-            "category": "CANCELLATION PROCESS",
-            "key": "CP-2"
+            "key": "C-2"
         }
     },
     "violations": [
@@ -197,7 +197,7 @@
                     "lack_of_express_consent": "AUTO_RENEWAL_WITHOUT_CONSENT",
                     "negative_option_charge": "PRIME_SUBSCRIPTION_PRICE",
                     "topic": "Prime subscription renewal",
-                    "correctReportFeedback": "Amazon automatically renewed Prime subscription after the 30-day trial without obtaining the consumer's consent, then charged $14.99/month for Prime, billed to the payment method used in the transaction. This violated the FTC's Negative Option Rule requirement to obtain affirmative consent before charging consumers for negative option features. By charging under a negative option feature without a clear, affirmative agreement to the recurring fees, Amazon failed to obtain express informed consent as required by ROSCA §4."
+                    "correctReportFeedback": "Amazon automatically renewed Prime subscription after the 30-day trial without obtaining the consumer's consent, then charged $14.99/month for Prime, billed to the payment method used in the transaction. By charging under a negative option feature without a clear, affirmative agreement to the recurring fees, Amazon failed to obtain express informed consent as required by ROSCA §4."
                 }
             ]
         },
@@ -208,7 +208,7 @@
                     "recurring_charge": "PRIME_SUBSCRIPTION_PRICE",
                     "cancellation_mechanism_defect": "FOUR_PAGE_SIX_CLICK_PROCESS",
                     "topic": "the cancellation process",
-                    "correctReportFeedback": "Amazon charges $14.99/month for Prime as a recurring charge, but cancellation required navigating a four-page, six-click, fifteen-option process.This violated the FTC's Negative Option Rule requirement to provide a simple mechanism for consumers to cancel recurring charges. By forcing consumers through such a complex flow to stop charges, Amazon failed to provide a simple, reasonable cancellation mechanism as required by ROSCA §4."
+                    "correctReportFeedback": "Amazon charges $14.99/month for Prime as a recurring charge, but cancellation required navigating a four-page, six-click, fifteen-option process. By forcing consumers through such a complex flow to stop charges, Amazon failed to provide a simple, reasonable cancellation mechanism as required by ROSCA §4."
                 }
             ]
         }

@@ -267,7 +267,7 @@
             "near_match": {
                 "byField": {
                     "recurring_charge": {
-                        "message": "Rethink Recurring Charge: what ongoing subscription or fees continue to be billed for {topic}."
+                        "message": "Rethink Recurring Charge: what ongoing fees continue to be billed."
                     },
                     "cancellation_mechanism_defect": {
                         "message": "Rethink Cancellation Mechanism Defect: what makes it hard or confusing for consumers to stop those recurring charges in {topic}."
