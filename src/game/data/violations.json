@@ -91,11 +91,11 @@
             "fields": [
                 {
                     "label": "Deficient Disclosure",
-                    "description": "The incomplete, obscured, or unclear disclosure of material transaction terms before collecting billing information."
+                    "description": "The incomplete, obscured, or unclear disclosure of material transaction terms"
                 },
                 {
                     "label": "Negative Option",
-                    "description": "The design or feature that treats consumer silence or inaction as agreement to be enrolled in, or continue, a paid transaction with recurring charges."
+                    "description": "The design or feature that treats consumer silence or inaction as agreement to be enrolled in, or continue, a paid transaction with recurring charges"
                 }
             ]
         },
@@ -106,11 +106,11 @@
             "fields": [
                 {
                     "label": "Lack of Express Consent",
-                    "description": "How the company failed to obtain the consumer's clear, affirmative agreement to the negative option terms."
+                    "description": "How the company failed to obtain the consumer's clear, affirmative agreement to the negative option terms"
                 },
                 {
                     "label": "Negative Option Charge",
-                    "description": "A charge under a negative option feature where silence or inaction counts as agreeing to start or continue a paid subscription."
+                    "description": "A charge resulted from treating silence or inaction as agreement to start or continue a paid subscription"
                 }
             ]
         },
@@ -121,11 +121,11 @@
             "fields": [
                 {
                     "label": "Recurring Charge",
-                    "description": "Recurring payment that continues to be billed to the consumer under the negative option feature."
+                    "description": "Recurring payment that continues to be billed to the consumer under the negative option feature"
                 },
                 {
                     "label": "Cancellation Mechanism Defect",
-                    "description": "How the company's cancellation process is missing, hidden, overly burdensome, or otherwise not simple for consumers to stop the recurring charges."
+                    "description": "How the company's cancellation process is missing, hidden, overly burdensome, or otherwise not simple for consumers to stop the recurring charges"
                 }
             ]
         }
@@ -237,7 +237,7 @@
             "near_match": {
                 "byField": {
                     "deficient_disclosure": {
-                        "message": "Rethink Deficient Disclosure: what material terms about {topic} were incomplete, obscured, or unclear before collecting billing information."
+                        "message": "Rethink Deficient Disclosure: what material terms about {topic} were incomplete, obscured, or unclear."
                     },
                     "negative_option": {
                         "message": "Rethink Negative Option: how the design treated silence or inaction as agreement to start or continue charges for {topic}."
@@ -245,7 +245,7 @@
                 }
             },
             "no_match": {
-                "messageTemplate": "Not a match yet. There is still a failure to clearly disclose transaction terms you haven't captured. Review {topic} to see whether the company used a negative option feature and failed to clearly disclose all material terms before collecting billing information."
+                "messageTemplate": "Not a match yet. There is still a failure to clearly disclose transaction terms you haven't captured. Review {topic} to see whether the company used a negative option feature and failed to clearly disclose all material terms."
             }
         },
         "VIOLATION_FAILURE_OBTAIN_EXPRESS_INFORMED_CONSENT": {
