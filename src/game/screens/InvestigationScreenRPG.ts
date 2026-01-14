@@ -1,6 +1,5 @@
 import { InvestigationNode } from '../services/InvestigationDataLoader'
 import { parseIntoSentences as parseIntoSentencesUtil } from '../utils/TextUtils'
-import { SessionUtils } from '../utils/SessionUtils'
 
 export interface RPGDisplayState {
     factParts: string[]
@@ -18,7 +17,6 @@ export class InvestigationScreenRPG {
         factDisplayElement: null,
         choicesContainer: null
     }
-    private tutorialShownThisLoad: boolean = false
 
     constructor(
         private element: HTMLElement,
@@ -44,10 +42,6 @@ export class InvestigationScreenRPG {
             ; (this.state as any).policyParts = undefined
             ; (this.state as any).currentPolicyPartIndex = undefined
             ; (this as any).pendingEvidenceId = undefined
-
-        // Clean up tutorial tip when resetting
-        this.hideTutorialTip()
-        // DON'T reset tutorialShownThisLoad - it should persist for the entire page load
     }
 
     getState(): RPGDisplayState {
@@ -279,18 +273,6 @@ export class InvestigationScreenRPG {
                 // For intermediate sentences, wait for user input
                 this.state.isWaitingForInput = true
                 currentPart.element.classList.add('waiting-for-input')
-
-                // Show tutorial tip if this is the first time and first sentence
-                const currentPolicyPartIndex = (this.state as any).currentPolicyPartIndex as number | undefined
-                if (currentPolicyPartIndex === 0 && !this.tutorialShownThisLoad) {
-                    this.tutorialShownThisLoad = true
-                    // Use requestAnimationFrame to ensure DOM is ready and animation is complete
-                    requestAnimationFrame(() => {
-                        requestAnimationFrame(() => {
-                            this.showTutorialTip(currentPart.element)
-                        })
-                    })
-                }
             }
         }
 
@@ -307,9 +289,6 @@ export class InvestigationScreenRPG {
 
     advanceToNextPart(): void {
         if (!this.state.isWaitingForInput) return
-
-        // Hide tutorial tip if it's visible (user successfully advanced)
-        this.hideTutorialTip()
 
         // Check if we're in policy mode
         const policyParts = (this.state as any).policyParts as Array<{ element: HTMLElement; part: string; containerIndex: string }> | undefined
@@ -444,17 +423,6 @@ export class InvestigationScreenRPG {
                 // For intermediate sentences, wait for user input
                 this.state.isWaitingForInput = true
                 this.state.factDisplayElement?.classList.add('waiting-for-input')
-
-                // Show tutorial tip if this is the first time and first sentence
-                if (this.state.currentFactPartIndex === 0 && !this.tutorialShownThisLoad) {
-                    this.tutorialShownThisLoad = true
-                    // Use requestAnimationFrame to ensure DOM is ready and animation is complete
-                    requestAnimationFrame(() => {
-                        requestAnimationFrame(() => {
-                            this.showTutorialTip(this.state.factDisplayElement)
-                        })
-                    })
-                }
             }
         }
 
@@ -691,86 +659,6 @@ export class InvestigationScreenRPG {
 
             newIntroText.addEventListener('click', (e) => this.handleInput(e as MouseEvent))
             newIntroText.addEventListener('keydown', (e) => this.handleInput(e as KeyboardEvent))
-        }
-    }
-
-    private showTutorialTip(targetElement: HTMLElement | null): void {
-        if (!targetElement) {
-            console.log('Tutorial tip not shown: no target element')
-            return
-        }
-
-        // Check if user has already seen the tutorial tip in this session
-        if (SessionUtils.hasSeenTutorialTip()) {
-            console.log('Tutorial tip not shown: already seen this session')
-            return
-        }
-
-        // Double check that the target element is still in the DOM and visible
-        if (!document.body.contains(targetElement)) {
-            console.log('Tutorial tip not shown: target element not in DOM')
-            return
-        }
-
-        const existingTip = document.getElementById('tutorial-tip')
-        if (existingTip) {
-            console.log('Tutorial tip not shown: already exists')
-            return
-        }
-
-        const tipContainer = document.createElement('div')
-        tipContainer.id = 'tutorial-tip'
-        tipContainer.className = 'tutorial-tip'
-        tipContainer.innerHTML = `
-            <div class="tutorial-tip-content">
-                <div class="tutorial-tip-arrow"></div>
-                <p class="tutorial-tip-text">Click <span class="tutorial-tip-indicator">▶</span> to continue</p>
-                <button class="tutorial-tip-button">Got it</button>
-            </div>
-        `
-
-        // Append to the investigation screen element instead of body
-        const investigationContainer = document.querySelector('.screen.active .investigation-container')
-        if (!investigationContainer) {
-            console.log('Tutorial tip not shown: investigation container not found')
-            return
-        }
-
-        console.log('Showing tutorial tip')
-
-        investigationContainer.appendChild(tipContainer)
-
-        const button = tipContainer.querySelector('.tutorial-tip-button')
-        if (button) {
-            button.addEventListener('click', () => {
-                SessionUtils.markTutorialAsSeen()
-                this.hideTutorialTip()
-            })
-        }
-
-        // Position relative to the target element
-        const rect = targetElement.getBoundingClientRect()
-        const containerRect = investigationContainer.getBoundingClientRect()
-
-        requestAnimationFrame(() => {
-            // Position below the target element with the arrow pointing up to the indicator
-            const targetCenterX = rect.left + rect.width / 2 - containerRect.left
-
-            tipContainer.style.left = `${targetCenterX}px`
-            tipContainer.style.top = `${rect.bottom - containerRect.top + 20}px`
-
-            tipContainer.classList.add('visible')
-        })
-    }
-
-    private hideTutorialTip(): void {
-        const tip = document.getElementById('tutorial-tip')
-        if (tip) {
-            SessionUtils.markTutorialAsSeen()
-            tip.classList.remove('visible')
-            setTimeout(() => {
-                tip.remove()
-            }, 300)
         }
     }
 }
