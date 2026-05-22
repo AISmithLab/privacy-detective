@@ -4,12 +4,12 @@ export interface InvestigationOption {
     id: string
     text: string
     leadsTo: string
-    evidence?: string
 }
 
 export interface InvestigationNode {
     description: string
     options: InvestigationOption[]
+    evidence?: string
     isEndNode?: boolean
     isHarmNode?: boolean
     type?: 'policy' | 'default'
@@ -100,6 +100,10 @@ export class InvestigationDataLoader {
 
         for (const path in caseModules) {
             const caseData = caseModules[path].default
+            // Inject evidence id from the map key so JSON files don't need to duplicate it
+            for (const evidenceId in caseData.evidence) {
+                caseData.evidence[evidenceId].id = evidenceId
+            }
             cases[caseData.id] = caseData
         }
 

@@ -1016,8 +1016,9 @@ export class InvestigationScreen extends BaseScreen {
         this.navigationHistory.push(this.currentNodeId)
 
         // Store evidence ID to add later when all facts are displayed
-        // Don't add evidence immediately - it will be added when all fact parts are displayed
-        const evidenceIdToAdd = option.evidence
+        // Evidence is attached to the destination node: navigating to a node collects its evidence
+        const destinationNode = this.dataLoader.getNode(this.caseId, option.leadsTo)
+        const evidenceIdToAdd = destinationNode?.evidence
 
         // Record the title for the destination node as the selected question
         this.nodeTitleById[option.leadsTo] = option.text
