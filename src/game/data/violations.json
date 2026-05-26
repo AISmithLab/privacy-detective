@@ -249,18 +249,6 @@
                 "messageTemplate": "Not a match yet. There's still a failure of parental notice about children's data you haven't captured. Review {topic} to see whether the service targets children and fails to provide clear, complete notice to parents."
             }
         },
-        "VIOLATION_NEGATIVE_OPTION_MARKETING": {
-            "near_match": {
-                "byField": {
-                    "negative_option_design": {
-                        "message": "Rethink the Negative Option Design: how the interface treats consumer silence or inaction as consent to be charged or enrolled."
-                    }
-                }
-            },
-            "no_match": {
-                "messageTemplate": "Not a match yet. There is still a negative option marketing you haven't captured. Review the {topic} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
-            }
-        },
         "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
             "near_match": {
                 "byField": {

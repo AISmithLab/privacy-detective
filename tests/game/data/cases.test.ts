@@ -83,8 +83,15 @@ describe('Case JSON files validation', () => {
             });
 
             it('should have valid evidence', () => {
+                // The loader (InvestigationDataLoader) injects each evidence `id`
+                // from its map key, so the JSON files intentionally omit `id`.
+                // This test reads the raw JSON, so validate the fields the JSON
+                // actually carries rather than the loader-injected `id`.
                 for (const evidenceId in caseData.evidence) {
-                    expect(caseData.evidence[evidenceId].id).toBe(evidenceId);
+                    const evidence = caseData.evidence[evidenceId];
+                    expect(evidence, `Evidence '${evidenceId}' should be an object`).toBeTypeOf('object');
+                    expect(typeof evidence.title, `Evidence '${evidenceId}' must have a string title`).toBe('string');
+                    expect(evidence.title.length, `Evidence '${evidenceId}' must have a non-empty title`).toBeGreaterThan(0);
                 }
             });
 
