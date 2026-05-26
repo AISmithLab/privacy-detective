@@ -1,0 +1,344 @@
+{
+    "id": "epic-games",
+    "title": "Epic Games",
+    "description": "Investigation of Epic Games' handling of children's privacy in Fortnite and the on-by-default voice and text chat that exposed children to harm.",
+    "startNode": "1",
+    "nodes": {
+        "1": {
+            "description": "You are investigating Epic Games, the developer of Fortnite, a hit online video game launched in 2017 with more than 400 million players. Fortnite is generally free to play and runs on consoles, PCs, and mobile devices. Players are matched into shared online matches with other players around the world.",
+            "imageSrc": "assets/fortnite.png",
+            "imageAttribution": "Fortnite logo",
+            "options": [
+                {
+                    "id": "q-audience",
+                    "text": "Look at who Fortnite is designed for and who plays it",
+                    "leadsTo": "1.1"
+                },
+                {
+                    "id": "q-data",
+                    "text": "Investigate how Epic collects information from players",
+                    "leadsTo": "1.2"
+                },
+                {
+                    "id": "q-parental-rights",
+                    "text": "Check what happens when parents ask Epic about their child's data",
+                    "leadsTo": "1.3"
+                },
+                {
+                    "id": "q-defaults",
+                    "text": "Look at Fortnite's default social settings and how they shaped player interactions",
+                    "leadsTo": "1.4"
+                }
+            ]
+        },
+        "1.1": {
+            "description": "Several signals suggest Fortnite reaches a young audience. Investigate both the game's design and the players Epic actually has.",
+            "options": [
+                {
+                    "id": "q-design",
+                    "text": "Look at how Fortnite is designed and marketed",
+                    "leadsTo": "1.1.1"
+                },
+                {
+                    "id": "q-internal-knowledge",
+                    "text": "See what Epic itself says about its players",
+                    "leadsTo": "1.1.2"
+                }
+            ]
+        },
+        "1.1.1": {
+            "description": "Fortnite features cartoony graphics, child-oriented activities like fort-building, and concerts with celebrities popular with kids such as Marshmello and Ariana Grande. Epic licenses Fortnite costumes, Nerf toys, and back-to-school merchandise in children's sizes, advertised in catalogs and on Cartoon Network and Nickelodeon.",
+            "evidence": "FORTNITE_DIRECTED_TO_CHILDREN",
+            "options": []
+        },
+        "1.1.2": {
+            "description": "Internal Epic communications describe Fortnite as having \"a large portion\" of \"underage kids\" and \"high penetration among tweens/teens.\" Epic's own surveys show roughly 70% of players live at home with parents, and about 80% of those identify as students. Epic employees report being inundated with Fortnite questions from players under 13 at conferences and in public.",
+            "evidence": "EPIC_KNEW_CHILDREN_PLAY",
+            "options": []
+        },
+        "1.2": {
+            "description": "To play Fortnite on a PC or mobile device, players must create an Epic Games account. Investigate what Epic collects and what it tells players, parents, and the public about that.",
+            "options": [
+                {
+                    "id": "q-account",
+                    "text": "Check what Epic asks for when a player creates an account",
+                    "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-policy",
+                    "text": "Read Epic's privacy policy",
+                    "leadsTo": "1.2.2"
+                },
+                {
+                    "id": "q-parents",
+                    "text": "Check how Epic communicates with parents about their children's data",
+                    "leadsTo": "1.2.3"
+                }
+            ]
+        },
+        "1.2.1": {
+            "description": "From Fortnite's 2017 launch until September 2019, anyone could create an Epic Games account by providing only a first name, last name, email address, and a chosen display name. Epic did not ask for a birthdate or any other age information during account creation.",
+            "evidence": "ACCOUNT_NO_AGE_CHECK",
+            "options": []
+        },
+        "1.2.2": {
+            "type": "policy",
+            "intro": "On the second-to-last page of Epic's global privacy policy, a single paragraph discusses children:",
+            "quote": "Epic does not direct its websites, games, game engines, or applications to children (usually considered to be under the age of 13, depending on the country where you reside). We also do not intentionally collect personal information from children through our websites, games, game engines, or applications.",
+            "quoteTitle": "Epic Games Privacy Policy",
+            "evidence": "PRIVACY_POLICY_DISAVOWS_CHILDREN",
+            "options": []
+        },
+        "1.2.3": {
+            "description": "From Fortnite's 2017 launch until September 2019, Epic took no steps to send parents a direct notice about how it handled their children's data, and took no steps to seek consent from parents before collecting that data.",
+            "options": [
+                {
+                    "id": "q-notice",
+                    "text": "Check how Epic notified parents about its data practices",
+                    "leadsTo": "1.2.3.1"
+                },
+                {
+                    "id": "q-consent",
+                    "text": "Check how Epic obtained permission from parents before collecting data",
+                    "leadsTo": "1.2.3.2"
+                }
+            ]
+        },
+        "1.2.3.1": {
+            "description": "Between July 2017 and September 2019, Epic never sent parents a direct notice describing what personal information Epic collected from their children through Fortnite, how Epic used that information, or whom Epic shared it with.",
+            "evidence": "NO_DIRECT_PARENTAL_NOTICE",
+            "options": []
+        },
+        "1.2.3.2": {
+            "description": "Between July 2017 and September 2019, Epic did not ask any parent to confirm permission before Epic collected personal information from their child through Fortnite.",
+            "evidence": "NO_PARENTAL_CONSENT",
+            "options": []
+        },
+        "1.3": {
+            "description": "Parents sometimes contact Epic asking to see or remove the personal information Epic has collected from their child through Fortnite. See how Epic handles those requests.",
+            "options": [
+                {
+                    "id": "q-review",
+                    "text": "Check what happens when a parent asks to see their child's data",
+                    "leadsTo": "1.3.1"
+                },
+                {
+                    "id": "q-delete",
+                    "text": "Check what happens when a parent asks to delete their child's data",
+                    "leadsTo": "1.3.2"
+                }
+            ]
+        },
+        "1.3.1": {
+            "description": "When a parent without account access asked Epic to review their child's data, Epic required the parent to supply IP addresses the child used, the account creation date, an invoice ID for an Epic Games purchase, the city and state of each purchase, the last 4 digits of the payment card, the date of the child's last login, the child's original display name, and the names of any consoles linked to the account.",
+            "evidence": "REVIEW_REQUIRES_HOOPS",
+            "options": []
+        },
+        "1.3.2": {
+            "description": "When a parent asked Epic to delete their child's data, Epic required the same verification information as for a review request. In some cases Epic also demanded the name of an in-game cosmetic item the child had purchased more than 30 days ago plus a copy of the parent's passport, ID card, or recent rent or mortgage statement.",
+            "evidence": "DELETE_REQUIRES_HOOPS",
+            "options": []
+        },
+        "1.4": {
+            "description": "Once in a match, Fortnite players can find each other, talk by voice, and exchange text chat. Investigate the default settings for those features and what has been reported about them.",
+            "options": [
+                {
+                    "id": "q-voice",
+                    "text": "Check Fortnite's voice chat settings",
+                    "leadsTo": "1.4.1"
+                },
+                {
+                    "id": "q-displayname",
+                    "text": "Check how Fortnite handles player display names",
+                    "leadsTo": "1.4.2"
+                },
+                {
+                    "id": "q-harm",
+                    "text": "Read player-support reports about young players' experiences",
+                    "leadsTo": "1.4.3"
+                }
+            ]
+        },
+        "1.4.1": {
+            "description": "Real-time voice chat is turned on by default for every Fortnite player, including children, and remains on unless the player finds and uses a toggle buried in a settings page. Epic's UX team repeatedly recommended switching to opt-in voice chat starting in 2017 but was overruled by Epic leadership.",
+            "evidence": "VOICE_CHAT_DEFAULT_ON",
+            "options": []
+        },
+        "1.4.2": {
+            "description": "By default, each player's chosen display name is publicly broadcast in Fortnite matches so other players can see, friend, and contact them. Players and their parents cannot turn off this broadcast on PC or mobile.",
+            "evidence": "PUBLIC_DISPLAY_NAME_BROADCAST",
+            "options": []
+        },
+        "1.4.3": {
+            "description": "Children and teens have been bullied, threatened, and sexually harassed through Fortnite by strangers reached through voice and text chat. Epic's player-support records include hundreds of cases mentioning suicide or self-harm tied to in-game interactions, including a 9-year-old whose Fortnite \"friend\" told him to kill himself.",
+            "evidence": "CHILDREN_HARMED_BY_DEFAULTS",
+            "options": []
+        }
+    },
+    "evidence": {
+        "FORTNITE_DIRECTED_TO_CHILDREN": {
+            "title": "Fortnite's design, child-oriented content, and licensed kids' merchandise show it is directed to children under 13.",
+            "category": "TARGET USER",
+            "key": "TU-1"
+        },
+        "EPIC_KNEW_CHILDREN_PLAY": {
+            "title": "Epic's own surveys, internal messages, and employee experiences confirm many Fortnite players are under 13.",
+            "category": "TARGET USER",
+            "key": "TU-2"
+        },
+        "ACCOUNT_NO_AGE_CHECK": {
+            "title": "From 2017 to September 2019, Epic created Fortnite accounts using only name, email, and display name.",
+            "category": "DATA COLLECTION",
+            "key": "DC-1"
+        },
+        "PRIVACY_POLICY_DISAVOWS_CHILDREN": {
+            "title": "Epic's privacy policy disavowed directing services to children or intentionally collecting personal information from them.",
+            "category": "NOTICE",
+            "key": "N-1"
+        },
+        "NO_DIRECT_PARENTAL_NOTICE": {
+            "title": "From July 2017 to September 2019, Epic sent no direct notice to parents about its collection of children's data.",
+            "category": "NOTICE",
+            "key": "N-2"
+        },
+        "NO_PARENTAL_CONSENT": {
+            "title": "From July 2017 to September 2019, Epic never asked parents for permission before collecting personal information from their children.",
+            "category": "PARENTAL RIGHTS",
+            "key": "PR-1"
+        },
+        "REVIEW_REQUIRES_HOOPS": {
+            "title": "Epic required parents asking to review a child's data to submit IP addresses, invoice IDs, and other unusual proof.",
+            "category": "PARENTAL RIGHTS",
+            "key": "PR-2"
+        },
+        "DELETE_REQUIRES_HOOPS": {
+            "title": "Epic required parents asking to delete a child's data to supply that same proof plus passports and cosmetic names.",
+            "category": "PARENTAL RIGHTS",
+            "key": "PR-3"
+        },
+        "VOICE_CHAT_DEFAULT_ON": {
+            "title": "Fortnite turned voice chat on by default for every player and buried the off switch in a settings page.",
+            "category": "DEFAULT SETTINGS",
+            "key": "DS-1"
+        },
+        "PUBLIC_DISPLAY_NAME_BROADCAST": {
+            "title": "Fortnite publicly broadcasts each player's display name in matches with no way for PC or mobile players to disable it.",
+            "category": "DEFAULT SETTINGS",
+            "key": "DS-2"
+        },
+        "CHILDREN_HARMED_BY_DEFAULTS": {
+            "title": "Children and teens have been bullied, harassed, and told to kill themselves through Fortnite's default voice and text chat.",
+            "category": "HARM",
+            "key": "H-1"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_COPPA_FAILURE_TO_PROVIDE_WEBSITE_NOTICE",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "FORTNITE_DIRECTED_TO_CHILDREN",
+                    "notice_failure": "PRIVACY_POLICY_DISAVOWS_CHILDREN",
+                    "topic": "online notice of children's data practices",
+                    "correctReportFeedback": "Fortnite is directed to children under 13, but Epic's privacy policy disavowed targeting children and never described what data Epic collects from them, how it uses that data, or who it shares it with. Failing to post a clear online notice of those practices to the public violates Section 312.4(d) of the COPPA Rule."
+                },
+                {
+                    "child_user_base": "EPIC_KNEW_CHILDREN_PLAY",
+                    "notice_failure": "PRIVACY_POLICY_DISAVOWS_CHILDREN",
+                    "topic": "online notice of children's data practices",
+                    "correctReportFeedback": "Epic had actual knowledge that many Fortnite players were children under 13, yet Epic's privacy policy disavowed targeting children and never described what data Epic collects from them, how it uses that data, or who it shares it with. Failing to post a clear online notice of those practices to the public violates Section 312.4(d) of the COPPA Rule."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_COPPA_FAILURE_TO_PROVIDE_PARENTAL_NOTICE",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "FORTNITE_DIRECTED_TO_CHILDREN",
+                    "parental_notice_failure": "NO_DIRECT_PARENTAL_NOTICE",
+                    "topic": "direct notice to parents",
+                    "correctReportFeedback": "Fortnite is directed to children under 13, but for over two years Epic never sent parents a direct notice describing what personal information Epic collected from their children or how Epic used it. Failing to send that direct notice violates Section 312.4(b) of the COPPA Rule."
+                },
+                {
+                    "child_user_base": "EPIC_KNEW_CHILDREN_PLAY",
+                    "parental_notice_failure": "NO_DIRECT_PARENTAL_NOTICE",
+                    "topic": "direct notice to parents",
+                    "correctReportFeedback": "Epic had actual knowledge that many Fortnite players were children under 13, yet for over two years Epic never sent parents a direct notice describing what personal information Epic collected from their children or how Epic used it. Failing to send that direct notice violates Section 312.4(b) of the COPPA Rule."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_COPPA_FAILURE_TO_OBTAIN_PARENTAL_CONSENT",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "FORTNITE_DIRECTED_TO_CHILDREN",
+                    "consent_failure": "NO_PARENTAL_CONSENT",
+                    "topic": "verifiable parental consent",
+                    "correctReportFeedback": "Fortnite is directed to children under 13, but Epic collected names, emails, and other personal data from those players for more than two years without ever asking parents for permission. Collecting children's personal information without verifiable parental consent violates Section 312.5(a)(1) of the COPPA Rule."
+                },
+                {
+                    "child_user_base": "EPIC_KNEW_CHILDREN_PLAY",
+                    "consent_failure": "NO_PARENTAL_CONSENT",
+                    "topic": "verifiable parental consent",
+                    "correctReportFeedback": "Epic had actual knowledge that many Fortnite players were children under 13, yet Epic collected names, emails, and other personal data from those players for more than two years without ever asking parents for permission. Collecting children's personal information without verifiable parental consent violates Section 312.5(a)(1) of the COPPA Rule."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_COPPA_FAILURE_TO_PROVIDE_PARENTAL_REVIEW",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "FORTNITE_DIRECTED_TO_CHILDREN",
+                    "review_obstruction": "REVIEW_REQUIRES_HOOPS",
+                    "topic": "parents' right to review their child's data",
+                    "correctReportFeedback": "Fortnite is directed to children under 13, but Epic forced parents who asked to see their child's data to supply IP addresses, invoice IDs, console names, and similar unusual proof. Failing to provide a reasonable means for parents to review their child's information violates Section 312.6(a)(3) of the COPPA Rule."
+                },
+                {
+                    "child_user_base": "EPIC_KNEW_CHILDREN_PLAY",
+                    "review_obstruction": "REVIEW_REQUIRES_HOOPS",
+                    "topic": "parents' right to review their child's data",
+                    "correctReportFeedback": "Epic had actual knowledge that many Fortnite players were children under 13, yet Epic forced parents who asked to see their child's data to supply IP addresses, invoice IDs, console names, and similar unusual proof. Failing to provide a reasonable means for parents to review their child's information violates Section 312.6(a)(3) of the COPPA Rule."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_COPPA_FAILURE_TO_DELETE_AT_REQUEST",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "FORTNITE_DIRECTED_TO_CHILDREN",
+                    "deletion_obstruction": "DELETE_REQUIRES_HOOPS",
+                    "topic": "parents' right to delete their child's data",
+                    "correctReportFeedback": "Fortnite is directed to children under 13, but Epic forced parents who asked to delete their child's data through the same unusual verification plus, sometimes, the name of a cosmetic the child bought 30 days ago and a copy of the parent's passport. Failing to delete a child's data at a parent's request violates Section 312.6(a)(2) of the COPPA Rule."
+                },
+                {
+                    "child_user_base": "EPIC_KNEW_CHILDREN_PLAY",
+                    "deletion_obstruction": "DELETE_REQUIRES_HOOPS",
+                    "topic": "parents' right to delete their child's data",
+                    "correctReportFeedback": "Epic had actual knowledge that many Fortnite players were children under 13, yet Epic forced parents who asked to delete their child's data through the same unusual verification plus, sometimes, the name of a cosmetic the child bought 30 days ago and a copy of the parent's passport. Failing to delete a child's data at a parent's request violates Section 312.6(a)(2) of the COPPA Rule."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_UNFAIR_DEFAULT_SETTINGS",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "default_setting": "VOICE_CHAT_DEFAULT_ON",
+                    "consumer_harm": "CHILDREN_HARMED_BY_DEFAULTS",
+                    "topic": "Fortnite's default voice chat",
+                    "correctReportFeedback": "Epic turned voice chat on by default for every Fortnite player, including children, and buried the off switch in settings. Through this default-on voice chat children have been bullied, harassed, and exposed to suicide and self-harm content from strangers — substantial injury that is not reasonably avoidable and not outweighed by benefits. Causing such injury is an unfair practice prohibited under Section 5 of the FTC Act."
+                },
+                {
+                    "default_setting": "PUBLIC_DISPLAY_NAME_BROADCAST",
+                    "consumer_harm": "CHILDREN_HARMED_BY_DEFAULTS",
+                    "topic": "Fortnite's public display-name broadcast",
+                    "correctReportFeedback": "Epic publicly broadcasts every player's display name in Fortnite matches with no way for PC or mobile players to turn it off. This default broadcast lets strangers find and contact children, who have then been bullied, harassed, and exposed to suicide and self-harm content. Causing such substantial, unavoidable injury that isn't outweighed by benefits is an unfair practice prohibited under Section 5 of the FTC Act."
+                }
+            ]
+        }
+    ],
+    "glossary": {
+        "COPPA": "The Children's Online Privacy Protection Act, a U.S. law and FTC rule that requires online services aimed at children under 13 to give clear notice and obtain verifiable parental consent before collecting personal information from those children.",
+        "Verifiable Parental Consent": "A process under COPPA for confirming that the person granting permission to collect a child's personal information is actually that child's parent — for example, via a refundable credit-card charge, a signed form, or a government-ID check.",
+        "Default-on setting": "A feature that is active automatically as soon as a product is opened, until a user finds and changes it. Compared to opt-in, default-on settings tend to be used by far more people because most never adjust them."
+    }
+}

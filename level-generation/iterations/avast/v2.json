@@ -1,0 +1,151 @@
+{
+    "id": "avast",
+    "title": "Avast",
+    "description": "Investigation of Avast's collection and sale of consumers' web browsing data while marketing its products as privacy tools",
+    "startNode": "1",
+    "nodes": {
+        "1": {
+            "description": "You are investigating Avast, a company that sold antivirus software and browser security tools to hundreds of millions of people. Its products included the Avast and AVG browser extensions, the Avast Secure Browser, and Avast Free Antivirus. Avast marketed these products to consumers as privacy and security tools.",
+            "options": [
+                {
+                    "id": "q-marketing",
+                    "text": "Examine how Avast marketed its products to users",
+                    "leadsTo": "1.1"
+                },
+                {
+                    "id": "q-data",
+                    "text": "Investigate what Avast did with users' browsing data",
+                    "leadsTo": "1.2"
+                },
+                {
+                    "id": "q-disclosures",
+                    "text": "Review what Avast told users about how their data was shared",
+                    "leadsTo": "1.3"
+                }
+            ]
+        },
+        "1.1": {
+            "description": "Avast advertised its products as privacy tools. The download page for the Avast Secure Browser highlighted an \"Anti-Tracking\" feature, stating it \"[p]rotects your privacy by preventing websites, advertising companies, and other web services from tracking your online activity.\" Avast's browser extensions made a similar promise, claiming to block annoying tracking cookies that collect data on users' browsing activities.",
+            "imageSrc": "assets/avast-anti-tracking.png",
+            "imageAttribution": "Avast Secure Browser download page (FTC complaint)",
+            "evidence": "MARKETING_ANTI_TRACKING_CLAIMS",
+            "options": []
+        },
+        "1.2": {
+            "description": "Avast's software ran on users' devices and continuously recorded their web browsing, including the web pages they visited and the search queries they typed.",
+            "options": [
+                {
+                    "id": "q-where",
+                    "text": "Trace where the collected browsing data went",
+                    "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-revealed",
+                    "text": "Examine what the browsing data could reveal about a person",
+                    "leadsTo": "1.2.2"
+                }
+            ]
+        },
+        "1.2.1": {
+            "description": "Avast did not keep the browsing data to itself. Through its subsidiary Jumpshot, an analytics company, Avast sold consumers' browsing information from 2014 through January 2020 to more than 100 third-party customers, including advertising companies and data brokers.",
+            "evidence": "BROWSING_DATA_COLLECTED_AND_SOLD",
+            "options": [
+                {
+                    "id": "q-form",
+                    "text": "Inspect the form of the data that was sold",
+                    "leadsTo": "1.2.1.1"
+                },
+                {
+                    "id": "q-retention",
+                    "text": "Check how long the data was kept",
+                    "leadsTo": "1.2.1.2"
+                }
+            ]
+        },
+        "1.2.1.1": {
+            "description": "Avast and Jumpshot ran an algorithm meant to strip identifying details before each transfer, but it was not sufficient to anonymize the data. Jumpshot sold the data in non-aggregate form, and most data feeds carried a unique, persistent device identifier that let buyers trace an individual across many websites over time. Some buyers were even free to match the data to their own records and re-identify users.",
+            "evidence": "DATA_SOLD_REIDENTIFIABLE",
+            "options": []
+        },
+        "1.2.1.2": {
+            "description": "Jumpshot never deleted any of the browsing data it received. By January 2020, it had accumulated more than eight petabytes of browsing information dating back to 2014.",
+            "evidence": "DATA_RETAINED_INDEFINITELY",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "A sample of just 100 entries from the data showed visits to pages revealing deeply personal traits, such as an academic paper on breast cancer symptoms, a presidential candidacy announcement, a financial-aid application, and a dating website with a unique member ID. Re-identifiable browsing data like this can expose a person's health concerns, religious beliefs, political leanings, location, and financial status.",
+            "evidence": "BROWSING_DATA_SENSITIVE",
+            "options": []
+        },
+        "1.3": {
+            "description": "Avast repeatedly assured users that sharing their data was harmless. A setting in the Avast mobile app stated, \"We may share anonymized information with third parties,\" and Avast's privacy policy described the browsing data it shared for analytics as \"an aggregated, de-identified data set of online trends.\"",
+            "imageSrc": "assets/avast-data-sharing-setting.png",
+            "imageAttribution": "Data-sharing setting in Avast mobile software (FTC complaint)",
+            "evidence": "CLAIM_ANONYMIZED_AGGREGATE",
+            "options": []
+        }
+    },
+    "evidence": {
+        "MARKETING_ANTI_TRACKING_CLAIMS": {
+            "title": "Avast marketed its browser products as privacy tools that block tracking and protect users' online activity.",
+            "category": "PRODUCT MARKETING",
+            "key": "PM-1"
+        },
+        "CLAIM_ANONYMIZED_AGGREGATE": {
+            "title": "Avast told users that any browsing data it shared with third parties was anonymized and aggregated.",
+            "category": "PRIVACY DISCLOSURES",
+            "key": "PD-1"
+        },
+        "BROWSING_DATA_COLLECTED_AND_SOLD": {
+            "title": "Avast's software collected users' browsing data and sold it to third parties through its subsidiary Jumpshot.",
+            "category": "BROWSING DATA",
+            "key": "BD-1"
+        },
+        "DATA_SOLD_REIDENTIFIABLE": {
+            "title": "The data Jumpshot sold was non-aggregate and carried a persistent device ID, letting buyers re-identify individuals.",
+            "category": "BROWSING DATA",
+            "key": "BD-2"
+        },
+        "DATA_RETAINED_INDEFINITELY": {
+            "title": "Jumpshot never deleted the data; by 2020 it held over eight petabytes dating back to 2014.",
+            "category": "BROWSING DATA",
+            "key": "BD-3"
+        },
+        "BROWSING_DATA_SENSITIVE": {
+            "title": "A sample of the sold data revealed individuals' health, religious, political, and financial details.",
+            "category": "BROWSING DATA",
+            "key": "BD-4"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "deficient_disclosure": "MARKETING_ANTI_TRACKING_CLAIMS",
+                    "undisclosed_practice": "BROWSING_DATA_COLLECTED_AND_SOLD",
+                    "topic": "Avast's tracking of users",
+                    "correctReportFeedback": "Avast marketed its browser products as privacy tools that block tracking and protect users' online activity, but it did not disclose that its own software collected users' browsing data and sold it to third parties through Jumpshot. Representing the opposite of what it actually did is a deceptive failure to disclose prohibited under FTC Act §5(a)."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "claim": "CLAIM_ANONYMIZED_AGGREGATE",
+                    "actual_practice": "DATA_SOLD_REIDENTIFIABLE",
+                    "topic": "how shared data was anonymized",
+                    "correctReportFeedback": "Avast told users that any browsing data it shared was anonymized and aggregated, but Jumpshot actually sold the data in non-aggregate form, tied to a persistent device identifier that let buyers re-identify individuals. Claiming the data was anonymous and aggregated when it was not is a deceptive practice prohibited under FTC Act §5(a)."
+                }
+            ]
+        }
+    ],
+    "glossary": {
+        "Data broker": "A company that collects personal or behavioral data about people and sells it to other businesses.",
+        "Anonymized data": "Data from which identifying details have been removed so that it supposedly cannot be traced back to a specific person.",
+        "Aggregate data": "Data combined and summarized across many people so that no single person's records can be picked out; 'non-aggregate' data keeps each person's records separate.",
+        "Re-identification": "Linking supposedly anonymous data back to the specific person it came from, often by combining it with other information.",
+        "Persistent identifier": "A unique ID, such as a device ID, that stays attached to a user over time, letting their activity be tracked across sites and sessions."
+    }
+}

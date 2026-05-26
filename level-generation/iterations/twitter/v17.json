@@ -1,0 +1,312 @@
+{
+    "id": "twitter",
+    "title": "Twitter",
+    "description": "Investigation of how Twitter collected phone numbers and email addresses for account security and then used them to target advertising.",
+    "startNode": "start",
+    "nodes": {
+        "1": {
+            "description": "Twitter asks users for a phone number or email address in three different situations. In each one, the request is framed as a way to protect the user's own account.",
+            "options": [
+                {
+                    "id": "q-2fa",
+                    "text": "Look at the two-factor authentication setup",
+                    "leadsTo": "1.1"
+                },
+                {
+                    "id": "q-recovery",
+                    "text": "Look at the account recovery prompts",
+                    "leadsTo": "1.2"
+                },
+                {
+                    "id": "q-reauth",
+                    "text": "Look at what happens when an account gets locked",
+                    "leadsTo": "1.3"
+                }
+            ]
+        },
+        "2": {
+            "description": "Twitter offers advertisers two targeting tools — Tailored Audiences and Partner Audiences. Each one reaches specific users by matching the phone numbers and emails Twitter holds against an advertiser's own marketing list or a list bought from a data broker.",
+            "evidence": "AD_TARGETING_TOOLS",
+            "options": []
+        },
+        "3": {
+            "description": "Twitter has made formal, binding commitments about how it handles users' personal information.",
+            "options": [
+                {
+                    "id": "q-2011-order",
+                    "text": "Review a 2011 FTC order against Twitter",
+                    "leadsTo": "3.1"
+                },
+                {
+                    "id": "q-shield-cert",
+                    "text": "See Twitter's Privacy Shield certification",
+                    "leadsTo": "3.2"
+                },
+                {
+                    "id": "q-shield-use",
+                    "text": "See how Twitter used the data it collected for account security",
+                    "leadsTo": "3.3"
+                }
+            ]
+        },
+        "start": {
+            "description": "You are investigating Twitter, an online communication service where registered users post short public messages called tweets. Twitter earns most of its revenue from advertising — $2.99 billion of the $3.4 billion it made in 2019. To use certain features, users give Twitter a phone number or email address.",
+            "imageSrc": "assets/twitter.png",
+            "imageAttribution": "Twitter logo",
+            "options": [
+                {
+                    "id": "q-collection",
+                    "text": "See the situations where Twitter asks users for a phone number or email",
+                    "leadsTo": "1"
+                },
+                {
+                    "id": "q-ad-use",
+                    "text": "Look into how Twitter's advertising business works",
+                    "leadsTo": "2"
+                },
+                {
+                    "id": "q-commitments",
+                    "text": "Review Twitter's privacy commitments and regulatory history",
+                    "leadsTo": "3"
+                }
+            ]
+        },
+        "1.1": {
+            "description": "When a user turns on two-factor authentication (2FA), Twitter asks for a phone number so it can text a one-time login code each time the user signs in from a new or unrecognized device.",
+            "options": [
+                {
+                    "id": "q-2fa-framing",
+                    "text": "Read what Twitter tells users when they enable two-factor authentication",
+                    "leadsTo": "1.1.1"
+                },
+                {
+                    "id": "q-2fa-other-use",
+                    "text": "Check whether the contact information was used for anything else",
+                    "leadsTo": "1.1.2"
+                }
+            ]
+        },
+        "1.1.1": {
+            "type": "policy",
+            "intro": "When users set up two-factor authentication, Twitter's help page explains why it asks for a phone number:",
+            "quote": "Two-factor authentication is an extra layer of security for your Twitter account. Instead of only entering a password to log in, you'll also enter a code or use a security key. This additional step helps make sure that you, and only you, can access your account.",
+            "quoteTitle": "How to use two-factor authentication",
+            "evidence": "TFA_SECURITY_PROMPT",
+            "options": []
+        },
+        "1.1.2": {
+            "description": "Until September 2019, nothing in Twitter's two-factor authentication setup told users that the phone number they provided would also be used to target advertising to them.",
+            "evidence": "TFA_AD_USE_NOT_DISCLOSED",
+            "options": []
+        },
+        "1.2": {
+            "description": "Twitter also prompts users to add a phone number or email address so they can get back into their account if they ever forget their password.",
+            "options": [
+                {
+                    "id": "q-recovery-framing",
+                    "text": "Read what Twitter tells users in the account recovery prompt",
+                    "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-recovery-other-use",
+                    "text": "Check whether the contact information was used for anything else",
+                    "leadsTo": "1.2.2"
+                }
+            ]
+        },
+        "1.2.1": {
+            "type": "policy",
+            "intro": "Starting in 2015, Twitter showed users a prompt like this (a matching version asks for an email address):",
+            "quote": "Safeguard your account. Add your phone number now to help ensure that you can log in to Twitter, even if you lose your password.",
+            "quoteTitle": "Account recovery prompt",
+            "evidence": "RECOVERY_SECURITY_PROMPT",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "Through September 2019, none of Twitter's account recovery prompts disclosed that the phone numbers and email addresses users provided would also be used to target advertising.",
+            "evidence": "RECOVERY_AD_USE_NOT_DISCLOSED",
+            "options": []
+        },
+        "1.3": {
+            "description": "When Twitter's systems flag an account for unusual or suspicious activity, Twitter locks it and requires the user to provide a phone number or email address before they can get back in.",
+            "options": [
+                {
+                    "id": "q-reauth-framing",
+                    "text": "Read what Twitter tells users when it locks an account",
+                    "leadsTo": "1.3.1"
+                },
+                {
+                    "id": "q-reauth-other-use",
+                    "text": "Check whether the contact information was used for anything else",
+                    "leadsTo": "1.3.2"
+                }
+            ]
+        },
+        "1.3.1": {
+            "type": "policy",
+            "intro": "When an account is locked, Twitter shows a message like this before letting the user back in:",
+            "quote": "Your account has been locked. What happened? We've locked your account because we've detected some unusual activity. What you can do: To unlock your account, you must do the following: Verify your phone number.",
+            "quoteTitle": "Account locked",
+            "evidence": "REAUTH_SECURITY_PROMPT",
+            "options": []
+        },
+        "1.3.2": {
+            "description": "Through September 2019, none of Twitter's re-authentication prompts disclosed that the phone numbers and email addresses users provided would also be used to target advertising.",
+            "evidence": "REAUTH_AD_USE_NOT_DISCLOSED",
+            "options": []
+        },
+        "3.1": {
+            "type": "policy",
+            "intro": "In 2011, Twitter settled an earlier FTC complaint. The resulting order became final in March 2011 and is still in effect. It defines \"nonpublic consumer information\" to include users' email addresses and phone numbers, and orders that Twitter:",
+            "quote": "shall not misrepresent in any manner ... the extent to which [it] maintains and protects the security, privacy, confidentiality, or integrity of any nonpublic consumer information.",
+            "quoteTitle": "2011 FTC Commission Order, Provision I",
+            "evidence": "COMMISSION_ORDER_2011",
+            "options": []
+        },
+        "3.2": {
+            "type": "policy",
+            "intro": "On November 16, 2016, Twitter self-certified to the EU-U.S. and Swiss-U.S. Privacy Shield frameworks and reaffirmed that certification every year afterward. The frameworks' Principle 5(a) requires:",
+            "quote": "An organization may not process personal information in a way that is incompatible with the purposes for which it has been collected or subsequently authorized by the individual.",
+            "quoteTitle": "Privacy Shield Principle 5(a)",
+            "evidence": "PRIVACY_SHIELD_SELF_CERT",
+            "options": []
+        },
+        "3.3": {
+            "description": "Through at least September 2019, Twitter used personal data it had collected for account-security purposes to target advertising. That use was incompatible with the security purpose users were given, and Twitter never got their separate authorization — contrary to the Privacy Shield principle that data not be processed in ways incompatible with why it was collected.",
+            "evidence": "PRIVACY_SHIELD_INCOMPATIBLE_USE",
+            "options": []
+        }
+    },
+    "evidence": {
+        "TFA_SECURITY_PROMPT": {
+            "id": "TFA_SECURITY_PROMPT",
+            "title": "Twitter told users a phone number added for two-factor authentication was an extra security layer.",
+            "category": "ACCOUNT SECURITY",
+            "key": "AS-1"
+        },
+        "RECOVERY_SECURITY_PROMPT": {
+            "id": "RECOVERY_SECURITY_PROMPT",
+            "title": "Twitter asked users to add a phone number or email to regain access if they forgot their password.",
+            "category": "ACCOUNT SECURITY",
+            "key": "AS-2"
+        },
+        "REAUTH_SECURITY_PROMPT": {
+            "id": "REAUTH_SECURITY_PROMPT",
+            "title": "Twitter required users to verify a phone number or email to unlock a flagged account.",
+            "category": "ACCOUNT SECURITY",
+            "key": "AS-3"
+        },
+        "TFA_AD_USE_NOT_DISCLOSED": {
+            "id": "TFA_AD_USE_NOT_DISCLOSED",
+            "title": "Twitter's two-factor authentication setup never disclosed it would also use the phone number to target advertising.",
+            "category": "UNDISCLOSED USE",
+            "key": "UU-1"
+        },
+        "RECOVERY_AD_USE_NOT_DISCLOSED": {
+            "id": "RECOVERY_AD_USE_NOT_DISCLOSED",
+            "title": "Twitter's account recovery prompts never disclosed it would also use the contact information to target advertising.",
+            "category": "UNDISCLOSED USE",
+            "key": "UU-2"
+        },
+        "REAUTH_AD_USE_NOT_DISCLOSED": {
+            "id": "REAUTH_AD_USE_NOT_DISCLOSED",
+            "title": "Twitter's re-authentication prompts never disclosed it would also use the contact information to target advertising.",
+            "category": "UNDISCLOSED USE",
+            "key": "UU-3"
+        },
+        "AD_TARGETING_TOOLS": {
+            "id": "AD_TARGETING_TOOLS",
+            "title": "Twitter sells ad targeting that matches advertisers' marketing lists against the contact data Twitter holds.",
+            "category": "AD TARGETING",
+            "key": "AT-1"
+        },
+        "COMMISSION_ORDER_2011": {
+            "id": "COMMISSION_ORDER_2011",
+            "title": "A 2011 FTC order bars Twitter from misrepresenting how it protects users' emails and phone numbers.",
+            "category": "FTC ORDER",
+            "key": "FO-1"
+        },
+        "PRIVACY_SHIELD_SELF_CERT": {
+            "id": "PRIVACY_SHIELD_SELF_CERT",
+            "title": "Twitter self-certified to the Privacy Shield, promising not to process personal data incompatibly with its collection purpose.",
+            "category": "PRIVACY SHIELD",
+            "key": "PS-1"
+        },
+        "PRIVACY_SHIELD_INCOMPATIBLE_USE": {
+            "id": "PRIVACY_SHIELD_INCOMPATIBLE_USE",
+            "title": "Twitter used security-collected data to target ads, incompatible with the purpose users were given.",
+            "category": "PRIVACY SHIELD",
+            "key": "PS-2"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "deficient_disclosure": "TFA_SECURITY_PROMPT",
+                    "undisclosed_practice": "TFA_AD_USE_NOT_DISCLOSED",
+                    "topic": "the phone numbers collected for two-factor authentication",
+                    "correctReportFeedback": "Twitter told users the phone number they added for two-factor authentication was an extra layer of account security. It failed to disclose that it also used that phone number to target advertising. Hiding this material use is a deceptive failure to disclose under FTC Act §5(a)."
+                },
+                {
+                    "deficient_disclosure": "RECOVERY_SECURITY_PROMPT",
+                    "undisclosed_practice": "RECOVERY_AD_USE_NOT_DISCLOSED",
+                    "topic": "the contact information collected for account recovery",
+                    "correctReportFeedback": "Twitter asked users to add a phone number or email so they could recover their account after losing a password. It failed to disclose that it also used that contact information to target advertising. Hiding this material use is a deceptive failure to disclose under FTC Act §5(a)."
+                },
+                {
+                    "deficient_disclosure": "REAUTH_SECURITY_PROMPT",
+                    "undisclosed_practice": "REAUTH_AD_USE_NOT_DISCLOSED",
+                    "topic": "the contact information collected for re-authentication",
+                    "correctReportFeedback": "When Twitter locked an account for suspicious activity, it required the user to verify a phone number or email to get back in. It failed to disclose that it also used that contact information to target advertising. Hiding this material use is a deceptive failure to disclose under FTC Act §5(a)."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "claim": "PRIVACY_SHIELD_SELF_CERT",
+                    "actual_practice": "PRIVACY_SHIELD_INCOMPATIBLE_USE",
+                    "topic": "Twitter's Privacy Shield compliance",
+                    "correctReportFeedback": "Twitter self-certified to the Privacy Shield, promising not to process personal data in ways incompatible with why it was collected. In fact, it used data collected for account security to target ads, without users' authorization. Claiming compliance while doing the opposite is a misrepresentation under FTC Act §5(a)."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_FTC_ORDER_MISREPRESENTATION",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "prior_order": "COMMISSION_ORDER_2011",
+                    "privacy_representation": "TFA_SECURITY_PROMPT",
+                    "undisclosed_use": "TFA_AD_USE_NOT_DISCLOSED",
+                    "topic": "the phone numbers collected for two-factor authentication",
+                    "correctReportFeedback": "A 2011 FTC order already barred Twitter from misrepresenting how it protects the privacy of users' phone numbers and emails. Twitter then told two-factor authentication users their phone number was for account security, while using it to target advertising without disclosure. That misrepresentation violates Provision I of the 2011 order — a separate charge from the §5(a) deception over the same conduct, because Twitter was already legally bound by the order."
+                },
+                {
+                    "prior_order": "COMMISSION_ORDER_2011",
+                    "privacy_representation": "RECOVERY_SECURITY_PROMPT",
+                    "undisclosed_use": "RECOVERY_AD_USE_NOT_DISCLOSED",
+                    "topic": "the contact information collected for account recovery",
+                    "correctReportFeedback": "A 2011 FTC order already barred Twitter from misrepresenting how it protects the privacy of users' phone numbers and emails. Twitter then collected contact information for account recovery while using it to target advertising without disclosure. That misrepresentation violates Provision I of the 2011 order — a separate charge from the §5(a) deception over the same conduct, because Twitter was already legally bound by the order."
+                },
+                {
+                    "prior_order": "COMMISSION_ORDER_2011",
+                    "privacy_representation": "REAUTH_SECURITY_PROMPT",
+                    "undisclosed_use": "REAUTH_AD_USE_NOT_DISCLOSED",
+                    "topic": "the contact information collected for re-authentication",
+                    "correctReportFeedback": "A 2011 FTC order already barred Twitter from misrepresenting how it protects the privacy of users' phone numbers and emails. Twitter then required locked-out users to provide contact information to regain access while using it to target advertising without disclosure. That misrepresentation violates Provision I of the 2011 order — a separate charge from the §5(a) deception over the same conduct, because Twitter was already legally bound by the order."
+                }
+            ]
+        }
+    ],
+    "glossary": {
+        "Privacy Shield": "The EU-U.S. and Swiss-U.S. Privacy Shield were frameworks that let companies legally move Europeans' personal data to the U.S. if they publicly promised to follow certain privacy rules.",
+        "Commission Order": "A binding order the FTC imposes on a company, often to settle an earlier investigation. Once final, breaking it is itself a violation that carries penalties.",
+        "FTC Act Section 5": "A federal law, enforced by the FTC, that bans unfair or deceptive business practices. Section 5(a) is the ban on deception; Section 5(l) sets the penalties for breaking a final FTC order.",
+        "Re-authentication": "Re-authentication is when a service makes you prove your identity again — for example, after it locks your account over suspicious activity.",
+        "Two-factor authentication": "Two-factor authentication (2FA) adds a second login step beyond a password — typically a one-time code sent to your phone — so a stolen password alone cannot unlock the account.",
+        "Self-certification": "Self-certification is when a company formally declares on its own that it follows a set of rules — here, the Privacy Shield privacy principles — rather than being audited by a regulator first."
+    }
+}

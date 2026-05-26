@@ -51,6 +51,10 @@
                     "description": "Evidence that the product or service targets children under 13"
                 },
                 {
+                    "label": "Data Collection from Children",
+                    "description": "Evidence that the operator collects personal information from those children"
+                },
+                {
                     "label": "Retention Duration",
                     "description": "Actual retention period for children's personal information"
                 }
@@ -79,8 +83,26 @@
                     "description": "Evidence that the product or service targets children under 13"
                 },
                 {
+                    "label": "Data Practice",
+                    "description": "A children's-data practice — collection, use, or disclosure — that the notice failed to disclose"
+                },
+                {
                     "label": "Parental Notice Omission",
                     "description": "Incomplete or untrue notice to parents about the collection, use, or disclosure of children's personal information"
+                }
+            ]
+        },
+        "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
+            "title": "Failure to Obtain Verifiable Parental Consent",
+            "description": "Collecting, using, or disclosing a child's personal information before obtaining verifiable parental consent (COPPA §312.5)",
+            "fields": [
+                {
+                    "label": "Information Collected Before Consent",
+                    "description": "Personal information the service collected from a child before any parent was asked to give verifiable consent"
+                },
+                {
+                    "label": "Consent Timing",
+                    "description": "Evidence that the information was collected before a parent was asked to give verifiable consent"
                 }
             ]
         },
@@ -180,7 +202,10 @@
             "near_match": {
                 "byField": {
                     "child_user_base": {
-                        "message": "Rethink the Child User Base: what evidence shows that the service collects personal information from children under 13."
+                        "message": "Rethink the Child User Base: what shows that children under 13 use or are targeted by the service."
+                    },
+                    "data_collection_from_children": {
+                        "message": "Rethink the Data Collection from Children: what personal information the operator collects from those children."
                     },
                     "retention_duration": {
                         "message": "Rethink the Retention Duration: are children's personal information kept longer than reasonably necessary?"
@@ -210,7 +235,10 @@
             "near_match": {
                 "byField": {
                     "child_user_base": {
-                        "message": "Rethink the Child User Base: what shows that children under 13 use the service or have their personal information collected."
+                        "message": "Rethink the Child User Base: what shows that children under 13 use or are targeted by the service."
+                    },
+                    "data_practice": {
+                        "message": "Rethink the Data Practice: which children's-data practice — collection, use, or disclosure — the notice failed to disclose."
                     },
                     "parental_notice_omission": {
                         "message": "Rethink the Parental Notice Omission: what the company did with children's personal information that was not completely and truthfully disclosed to parents."
@@ -231,6 +259,21 @@
             },
             "no_match": {
                 "messageTemplate": "Not a match yet. There is still a negative option marketing you haven't captured. Review the {topic} to see whether any design element treats consumer inaction or silence as acceptance of charges or ongoing services."
+            }
+        },
+        "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
+            "near_match": {
+                "byField": {
+                    "information_collected_before_consent": {
+                        "message": "Rethink the Information Collected Before Consent: what personal information the service gathered from a child before a parent was asked to consent."
+                    },
+                    "consent_timing": {
+                        "message": "Rethink the Consent Timing: was the information collected before a parent was asked to give verifiable consent?"
+                    }
+                }
+            },
+            "no_match": {
+                "messageTemplate": "Not a match yet. There is still a failure to obtain verifiable parental consent you haven't captured. Review {topic} to see whether the company collected a child's personal information before obtaining a parent's verifiable consent."
             }
         },
         "VIOLATION_FAILURE_CLEARLY_DISCLOSE_TRANSACTION": {

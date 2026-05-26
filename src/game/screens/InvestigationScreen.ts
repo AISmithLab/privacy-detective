@@ -1886,8 +1886,8 @@ export class InvestigationScreen extends BaseScreen {
     }
 
     private exitFinalReport(): void {
-        // Return to root node
-        this.currentNodeId = 'start'
+        // Return to root node (use the case's declared startNode, e.g. Dewey "1")
+        this.currentNodeId = this.caseData?.startNode || 'start'
 
         // Close any reporting UI
         this.reportingManager.reset()

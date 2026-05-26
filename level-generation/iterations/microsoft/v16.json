@@ -1,0 +1,258 @@
+{
+    "id": "microsoft",
+    "title": "Microsoft",
+    "description": "Investigation of how Microsoft handled children's personal information when they created Xbox accounts. The level traces what Xbox collected from children, when Microsoft involved a parent, the notices it gave parents, and how long it kept children's data.",
+    "startNode": "1",
+    "nodes": {
+        "1": {
+            "description": "You are investigating Microsoft's Xbox Live, the online gaming service for Xbox consoles. To play games online or message other players, a person must create a Microsoft account, which they can set up directly on the console.",
+            "imageSrc": "assets/xbox.png",
+            "options": [
+                {
+                    "id": "q-who-plays",
+                    "text": "Check who Microsoft knows is creating Xbox accounts",
+                    "leadsTo": "1.1"
+                },
+                {
+                    "id": "q-signup",
+                    "text": "Check what information Xbox collects when someone creates an account",
+                    "leadsTo": "1.2"
+                },
+                {
+                    "id": "q-consent",
+                    "text": "Check how and when Microsoft involves a parent",
+                    "leadsTo": "1.3"
+                },
+                {
+                    "id": "q-retention",
+                    "text": "Check what Microsoft does with the data from unfinished sign-ups",
+                    "leadsTo": "1.4"
+                }
+            ]
+        },
+        "1.1": {
+            "description": "Microsoft's Xbox Live promotions feature children and tweens, and from January 2017 through December 2021 about 218,000 users in the United States entered birthdates showing they were younger than 13 when creating accounts on a console.",
+            "evidence": "XBOX_CHILDREN_UNDER_13",
+            "options": []
+        },
+        "1.2": {
+            "description": "To create a Microsoft account on an Xbox console, a person must enter an email address, their first and last name, and their full date of birth.",
+            "evidence": "ACCOUNT_SIGNUP_COLLECTS_PII",
+            "options": [
+                {
+                    "id": "q-phone",
+                    "text": "Continue through the sign-up screens to see what else is requested",
+                    "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-profile",
+                    "text": "Look at what a child can add to their Xbox profile",
+                    "leadsTo": "1.2.2"
+                },
+                {
+                    "id": "q-sharing",
+                    "text": "Check who Microsoft shares a child's account data with",
+                    "leadsTo": "1.2.3"
+                },
+                {
+                    "id": "q-extras",
+                    "text": "Review the checkboxes shown during sign-up",
+                    "leadsTo": "1.2.4"
+                }
+            ]
+        },
+        "1.2.1": {
+            "description": "Until at least August 2021, the sign-up flow went on to prompt for a telephone number, including from users whose birthdates showed they were under 13.",
+            "evidence": "PHONE_NUMBER_FROM_CHILDREN",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "After the account is created, a child can set up a profile that may include their real name and an uploaded photo, called a gamerpic, that can show the child's likeness.",
+            "evidence": "PROFILE_PHOTO_REAL_NAME",
+            "options": []
+        },
+        "1.2.3": {
+            "description": "By default, Microsoft lets a child use third-party games and apps and shares the child's gamertag, persistent identifiers, and usage data with those outside developers.",
+            "evidence": "SHARING_WITH_THIRD_PARTY_DEVELOPERS",
+            "options": []
+        },
+        "1.2.4": {
+            "description": "Before 2019, the sign-up page included pre-checked boxes opting the user into promotional offers and letting Microsoft Advertising use their account information.",
+            "evidence": "PRECHECKED_AD_BOXES",
+            "options": []
+        },
+        "1.3": {
+            "description": "Microsoft collected the user's sign-up information first; only afterward, for a user whose birthdate showed they were under 13, did it prompt them to bring in a parent to continue.",
+            "evidence": "PARENT_INVOLVED_AFTER_COLLECTION",
+            "options": [
+                {
+                    "id": "q-parent-step",
+                    "text": "See what happens once a parent is brought in",
+                    "leadsTo": "1.3.1"
+                },
+                {
+                    "id": "q-notices",
+                    "text": "Read the notices Microsoft gives parents about its data practices",
+                    "leadsTo": "1.3.2"
+                }
+            ]
+        },
+        "1.3.1": {
+            "description": "When a parent is brought in, they sign into or create their own Microsoft account, approve the child's account, and Microsoft links the child's account to the parent's.",
+            "evidence": "PARENT_APPROVES_AND_LINKS",
+            "options": []
+        },
+        "1.3.2": {
+            "description": "Microsoft gives parents two kinds of notice about its data practices: a notice shown directly during account setup, and a Privacy Statement posted online.",
+            "options": [
+                {
+                    "id": "q-direct-notice",
+                    "text": "Read the notice shown to parents during setup",
+                    "leadsTo": "1.3.2.1"
+                },
+                {
+                    "id": "q-online-notice",
+                    "text": "Read the Privacy Statement posted on Microsoft's site",
+                    "leadsTo": "1.3.2.2"
+                }
+            ]
+        },
+        "1.3.2.1": {
+            "description": "Before April 2021, the notice shown to parents during setup did not describe what data Xbox collects from children or how it is used; it pointed parents to the online Privacy Statement instead.",
+            "evidence": "DIRECT_NOTICE_INCOMPLETE",
+            "options": []
+        },
+        "1.3.2.2": {
+            "description": "Until at least 2019, Microsoft's online Privacy Statement had a section titled \"Collection of data from children,\" but it spoke only in general terms and never said what data Xbox collects from children or how it is used.",
+            "evidence": "PRIVACY_STATEMENT_INCOMPLETE",
+            "options": []
+        },
+        "1.4": {
+            "description": "When a parent never finished setting up the child's account, Microsoft kept the data it had already collected from the child instead of deleting it.",
+            "evidence": "INDEFINITE_RETENTION_INCOMPLETE_SIGNUP",
+            "options": []
+        }
+    },
+    "evidence": {
+        "XBOX_CHILDREN_UNDER_13": {
+            "title": "Xbox Live promotions feature children, and ~218,000 U.S. under-13 users created console accounts (2017–2021).",
+            "category": "TARGET USER",
+            "key": "TU-1"
+        },
+        "ACCOUNT_SIGNUP_COLLECTS_PII": {
+            "title": "Creating a Microsoft account on an Xbox requires an email address, first and last name, and birthdate.",
+            "category": "DATA COLLECTION",
+            "key": "DC-1"
+        },
+        "PHONE_NUMBER_FROM_CHILDREN": {
+            "title": "Until August 2021, Xbox sign-up also prompted under-13 users for a telephone number.",
+            "category": "DATA COLLECTION",
+            "key": "DC-2"
+        },
+        "PROFILE_PHOTO_REAL_NAME": {
+            "title": "A child's Xbox profile can include their real name and an uploaded photo (gamerpic) of the child.",
+            "category": "DATA COLLECTION",
+            "key": "DC-3"
+        },
+        "SHARING_WITH_THIRD_PARTY_DEVELOPERS": {
+            "title": "By default, Microsoft shares a child's gamertag, persistent identifiers, and usage data with third-party developers.",
+            "category": "DATA SHARING",
+            "key": "DS-1"
+        },
+        "PRECHECKED_AD_BOXES": {
+            "title": "Before 2019, sign-up showed pre-checked boxes opting users into promotional offers and Microsoft Advertising's use of their data.",
+            "category": "MARKETING",
+            "key": "M-1"
+        },
+        "PARENT_INVOLVED_AFTER_COLLECTION": {
+            "title": "Microsoft asked the under-13 child to involve a parent only after collecting the sign-up information.",
+            "category": "CONSENT FLOW",
+            "key": "CF-1"
+        },
+        "PARENT_APPROVES_AND_LINKS": {
+            "title": "A parent signs in, approves the child's account, and Microsoft links it to the parent's account.",
+            "category": "CONSENT FLOW",
+            "key": "CF-2"
+        },
+        "DIRECT_NOTICE_INCOMPLETE": {
+            "title": "The setup notice to parents didn't describe Xbox's collection of children's data; it just linked to the Privacy Statement.",
+            "category": "PARENTAL NOTICE",
+            "key": "PN-1"
+        },
+        "PRIVACY_STATEMENT_INCOMPLETE": {
+            "title": "Microsoft's online Privacy Statement described its children's-data practices only generically, not what Xbox actually collects.",
+            "category": "PARENTAL NOTICE",
+            "key": "PN-2"
+        },
+        "INDEFINITE_RETENTION_INCOMPLETE_SIGNUP": {
+            "title": "From 2015 to October 2020, Microsoft held data from ~10 million unfinished sign-ups indefinitely, including children's.",
+            "category": "DATA RETENTION",
+            "key": "DR-1"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_FAILURE_TO_OBTAIN_PARENTAL_CONSENT",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "collected_information": "PHONE_NUMBER_FROM_CHILDREN",
+                    "consent_timing": "PARENT_INVOLVED_AFTER_COLLECTION",
+                    "topic": "the child's phone number",
+                    "correctReportFeedback": "Microsoft collected a child's phone number during sign-up, then asked the child to involve a parent only afterward. Collecting a child's phone number before getting verifiable parental consent violates COPPA's parental-consent requirement (16 C.F.R. § 312.5(a))."
+                },
+                {
+                    "collected_information": "ACCOUNT_SIGNUP_COLLECTS_PII",
+                    "consent_timing": "PARENT_INVOLVED_AFTER_COLLECTION",
+                    "topic": "the child's account information",
+                    "correctReportFeedback": "Microsoft collected a child's email, name, and birthdate during sign-up, then asked the child to involve a parent only afterward. Collecting personal information from a child before getting verifiable parental consent violates COPPA's parental-consent requirement (16 C.F.R. § 312.5(a))."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_INCOMPLETE_DIRECT_NOTICE_TO_PARENTS",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "deficient_notice": "DIRECT_NOTICE_INCOMPLETE",
+                    "undisclosed_practice": "PROFILE_PHOTO_REAL_NAME",
+                    "topic": "the child's profile photo",
+                    "correctReportFeedback": "The notice Microsoft showed parents during setup never described what Xbox collects from children, such as the gamerpic photo that can show a child's likeness. Failing to give parents complete direct notice violates COPPA's direct-notice rule (16 C.F.R. § 312.4(b))."
+                },
+                {
+                    "deficient_notice": "DIRECT_NOTICE_INCOMPLETE",
+                    "undisclosed_practice": "SHARING_WITH_THIRD_PARTY_DEVELOPERS",
+                    "topic": "sharing children's data with developers",
+                    "correctReportFeedback": "The notice Microsoft showed parents during setup never described how children's data is used or shared, such as that Microsoft shares a child's account data with third-party developers by default. Failing to give parents complete direct notice violates COPPA's direct-notice rule (16 C.F.R. § 312.4(b))."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_INCOMPLETE_ONLINE_NOTICE",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "XBOX_CHILDREN_UNDER_13",
+                    "deficient_online_notice": "PRIVACY_STATEMENT_INCOMPLETE",
+                    "topic": "the online Privacy Statement",
+                    "correctReportFeedback": "Microsoft knew children under 13 were creating Xbox accounts, yet its online Privacy Statement described its children's-data practices only in general terms. Failing to post complete online notice of its children's-data practices violates COPPA's online-notice rule (16 C.F.R. § 312.4(d))."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_EXCESSIVE_DATA_RETENTION",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "XBOX_CHILDREN_UNDER_13",
+                    "retention_practice": "INDEFINITE_RETENTION_INCOMPLETE_SIGNUP",
+                    "topic": "data from unfinished child sign-ups",
+                    "correctReportFeedback": "Microsoft knew children under 13 were creating Xbox accounts, yet when a parent never finished the sign-up it held the child's collected data indefinitely. Keeping children's data longer than reasonably necessary violates COPPA's data-retention rule (16 C.F.R. § 312.10)."
+                }
+            ]
+        }
+    ],
+    "glossary": {
+        "COPPA": "The Children's Online Privacy Protection Act, a U.S. law that requires online services to get a parent's permission before collecting personal information from children under 13.",
+        "Verifiable Parental Consent": "A COPPA requirement that an online service confirm a parent has approved before it collects, uses, or shares a child's personal information.",
+        "Gamertag": "A player's primary public identifier on Xbox Live, shown to and used by other players when communicating.",
+        "Gamerpic": "The profile picture a player chooses or uploads for their Xbox account.",
+        "Persistent Identifier": "A code, such as the Xbox User ID, that stays attached to a user over time so a service can recognize them across sessions."
+    }
+}

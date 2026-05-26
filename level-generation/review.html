@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Case Level Diagram</title>
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --panel: #ffffff;
+            --border: #d6dae5;
+            --text: #1d2230;
+            --muted: #5b6478;
+            --accent: #3a7ddc;
+            --choice: #cfe2ff;
+            --choice-stroke: #3a7ddc;
+            --desc: #fff3cd;
+            --desc-stroke: #b48a18;
+            --evidence: #cde9d6;
+            --evidence-stroke: #3d8557;
+            --field: #e5e7eb;
+            --field-stroke: #6b7280;
+            --violation: #fbcfd4;
+            --violation-stroke: #b53642;
+            --policy: #e6d6ff;
+            --policy-stroke: #693fae;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            padding: 10px 16px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            flex: 0 0 auto;
+            z-index: 5;
+        }
+        header h1 {
+            font-size: 13px;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        header .case-title { color: var(--accent); font-weight: 600; }
+        header .case-desc { color: var(--muted); font-size: 12px; flex: 1 1 280px; }
+        .file-input-wrap label {
+            cursor: pointer;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        .file-input-wrap label:hover { border-color: var(--accent); color: var(--accent); }
+        .file-input-wrap input { display: none; }
+        .filename { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .controls label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+        .controls button {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .controls button:hover { border-color: var(--accent); color: var(--accent); }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+            flex: 0 0 auto;
+        }
+        .legend .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend .swatch {
+            display: inline-block;
+            width: 36px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid;
+        }
+        .legend .arrow { color: var(--muted); }
+        .swatch.choice    { background: var(--choice);    border-color: var(--choice-stroke); }
+        .swatch.desc      { background: var(--desc);      border-color: var(--desc-stroke); }
+        .swatch.evidence  { background: var(--evidence);  border-color: var(--evidence-stroke); }
+        .swatch.field     { background: var(--field);     border-color: var(--field-stroke); }
+        .swatch.violation { background: var(--violation); border-color: var(--violation-stroke); }
+        .swatch.policy    { background: var(--policy);    border-color: var(--policy-stroke); }
+
+        main {
+            flex: 1 1 auto;
+            overflow: hidden;
+            position: relative;
+        }
+        #viewport {
+            position: absolute;
+            inset: 0;
+            overflow: auto;
+            background:
+                radial-gradient(circle at 10px 10px, rgba(0,0,0,0.05) 1px, transparent 1.5px) 0 0 / 20px 20px,
+                var(--bg);
+        }
+        #diagram { padding: 24px; min-width: 100%; min-height: 100%; }
+        #diagram svg { display: block; max-width: none !important; height: auto !important; }
+        .start-hint {
+            color: var(--muted);
+            text-align: center;
+            padding: 60px 20px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        .start-hint code {
+            font-family: ui-monospace, monospace;
+            background: var(--panel);
+            padding: 1px 6px;
+            border-radius: 3px;
+            border: 1px solid var(--border);
+        }
+        .error {
+            color: #8a1a1a;
+            background: #fde2e2;
+            border: 1px solid #f5b5b5;
+            border-radius: 4px;
+            padding: 10px 14px;
+            font-size: 13px;
+            margin: 20px;
+        }
+        .drop-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(58, 125, 220, 0.12);
+            border: 3px dashed var(--accent);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--accent);
+            z-index: 99;
+            pointer-events: none;
+        }
+        body.dragging .drop-overlay { display: flex; }
+    </style>
+</head>
+<body>
+<div class="drop-overlay">Drop a case JSON</div>
+<header>
+    <h1>Case Diagram</h1>
+    <span id="caseTitle" class="case-title">— no case loaded —</span>
+    <span id="caseDesc" class="case-desc"></span>
+    <div class="controls">
+        <label><input type="checkbox" id="showViolations" checked /> Violations</label>
+        <label><input type="checkbox" id="splitFields" checked /> Field labels</label>
+        <label>Wrap @ <input type="number" id="truncLen" min="10" max="200" step="1" value="36" style="width:55px" /> chars</label>
+        <button id="resetZoom">Fit</button>
+        <button id="zoomIn">+</button>
+        <button id="zoomOut">−</button>
+        <button id="downloadSvg">Save SVG</button>
+    </div>
+    <div class="file-input-wrap">
+        <label for="fileInput">Load case JSON</label>
+        <input id="fileInput" type="file" accept=".json,application/json" />
+        <span id="filename" class="filename"></span>
+    </div>
+</header>
+<div class="legend">
+    <span class="chip"><span class="swatch desc"></span>Description</span>
+    <span class="arrow">→</span>
+    <span class="chip"><span class="swatch choice"></span>Choice</span>
+    <span class="arrow">→</span>
+    <span class="chip"><span class="swatch desc"></span>Description</span>
+    <span class="arrow">→</span>
+    <span class="chip"><span class="swatch evidence"></span>Evidence</span>
+    <span class="arrow">⇢ (field) ⇢</span>
+    <span class="chip"><span class="swatch violation"></span>Violation</span>
+    <span class="chip" style="margin-left:18px"><span class="swatch policy"></span>Policy quote</span>
+</div>
+<main>
+    <div id="viewport">
+        <div id="diagram">
+            <div class="start-hint">
+                Drop or open a case JSON to render its diagram.<br/>
+                Try files in <code>level-generation/iterations/&lt;case-id&gt;/v*.json</code> or <code>src/game/data/cases/*.json</code>.
+            </div>
+        </div>
+    </div>
+</main>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({
+    startOnLoad: false,
+    flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "basis",
+        nodeSpacing: 30,
+        rankSpacing: 60,
+        padding: 8,
+    },
+    securityLevel: "loose",
+    theme: "base",
+    themeVariables: {
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        fontSize: "12px",
+    },
+});
+
+const el = {
+    fileInput: document.getElementById("fileInput"),
+    filename: document.getElementById("filename"),
+    caseTitle: document.getElementById("caseTitle"),
+    caseDesc: document.getElementById("caseDesc"),
+    diagram: document.getElementById("diagram"),
+    viewport: document.getElementById("viewport"),
+    showViolations: document.getElementById("showViolations"),
+    splitFields: document.getElementById("splitFields"),
+    truncLen: document.getElementById("truncLen"),
+    downloadSvg: document.getElementById("downloadSvg"),
+    resetZoom: document.getElementById("resetZoom"),
+    zoomIn: document.getElementById("zoomIn"),
+    zoomOut: document.getElementById("zoomOut"),
+};
+
+let lastData = null;
+
+el.fileInput.addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) loadFile(f);
+});
+["dragenter","dragover"].forEach(ev => window.addEventListener(ev, e => {
+    if (Array.from(e.dataTransfer.types || []).includes("Files")) {
+        e.preventDefault();
+        document.body.classList.add("dragging");
+    }
+}));
+["dragleave","drop"].forEach(ev => window.addEventListener(ev, e => {
+    if (ev === "drop") {
+        e.preventDefault();
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) loadFile(f);
+    }
+    document.body.classList.remove("dragging");
+}));
+
+[el.showViolations, el.splitFields, el.truncLen].forEach(c => c.addEventListener("change", () => {
+    if (lastData) renderDiagram(lastData);
+}));
+
+function loadFile(file) {
+    el.filename.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const data = JSON.parse(reader.result);
+            lastData = data;
+            el.caseTitle.textContent = data.title || data.id || "(untitled case)";
+            el.caseDesc.textContent = data.description || "";
+            renderDiagram(data);
+        } catch (e) {
+            showError("Could not parse JSON: " + e.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+function showError(msg) {
+    el.diagram.innerHTML = '<div class="error">' + escapeHtml(msg) + '</div>';
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// Mermaid-safe text: escape chars that confuse the parser.
+// Keeps `<` / `>` untouched because we use htmlLabels:true and need <br/> to survive.
+function mmText(s) {
+    if (!s) return "";
+    return String(s)
+        .replace(/[\r\n]+/g, " ")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/`/g, "&#96;")
+        .replace(/\|/g, "&#124;");
+}
+// Word-wrap to roughly `width` chars per line by inserting <br/> at word boundaries.
+// Long single words are kept intact rather than broken.
+function wrap(s, width) {
+    if (!s) return "";
+    width = Math.max(8, width | 0);
+    const words = String(s).split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+        if (!cur) { cur = w; continue; }
+        if ((cur.length + 1 + w.length) <= width) { cur += " " + w; }
+        else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    return lines.join("<br/>");
+}
+// Pipeline used everywhere: escape for mermaid, then wrap with <br/>.
+function fmt(s, width) {
+    return wrap(mmText(s), width);
+}
+function sanitizeId(s) {
+    return String(s).replace(/[^a-zA-Z0-9_]/g, "_");
+}
+// Pull a citation like "Section 312.4(d) of the COPPA Rule" or "Section 5(a) of the FTC Act"
+// out of a correctReportFeedback string. Returns "" if no match.
+function extractStatute(feedback) {
+    if (!feedback) return "";
+    const m = String(feedback).match(
+        /Section\s+\d+(?:\.\d+)*(?:\([a-z0-9]+\))*(?:\s+of\s+the\s+[A-Z][\w\s]+?(?:\s+Rule|\s+Act))?/
+    );
+    return m ? m[0] : "";
+}
+
+async function renderDiagram(data) {
+    const showV = el.showViolations.checked;
+    const splitF = el.splitFields.checked;
+    const wrapW = Math.max(10, Number(el.truncLen.value) || 36);
+
+    const lines = ["flowchart LR"];
+    lines.push("classDef desc fill:#fff3cd,stroke:#b48a18,stroke-width:1.2px,color:#3a2a00,rx:8,ry:8");
+    lines.push("classDef startDesc fill:#fff3cd,stroke:#a8870e,stroke-width:2.4px,color:#3a2a00,rx:8,ry:8");
+    lines.push("classDef choice fill:#cfe2ff,stroke:#3a7ddc,stroke-width:1.2px,color:#0d1b3d,rx:8,ry:8");
+    lines.push("classDef evidence fill:#cde9d6,stroke:#3d8557,stroke-width:1.2px,color:#0f3a1e,rx:8,ry:8");
+    lines.push("classDef violation fill:#fbcfd4,stroke:#b53642,stroke-width:1.2px,color:#54000e,rx:18,ry:18");
+    lines.push("classDef policy fill:#e6d6ff,stroke:#693fae,stroke-width:1.2px,color:#23034a,rx:8,ry:8");
+
+    const nodes = data.nodes || {};
+    const evidenceMap = data.evidence || {};
+    const startId = data.startNode;
+    const seen = new Set();
+    const evNodesEmitted = new Set();
+
+    function emitEvidence(evId) {
+        if (!evidenceMap[evId] || evNodesEmitted.has(evId)) return "e_" + sanitizeId(evId);
+        evNodesEmitted.add(evId);
+        const e = evidenceMap[evId];
+        const id = "e_" + sanitizeId(evId);
+        const head = e.key
+            ? `Evidence: <b>${mmText(e.key)}</b>`
+            : "Evidence";
+        const body = fmt(e.title || "", wrapW);
+        lines.push(`${id}["${head}<br/>${body}"]`);
+        lines.push(`class ${id} evidence`);
+        return id;
+    }
+
+    function visit(nodeId, isStart) {
+        if (seen.has(nodeId)) return;
+        seen.add(nodeId);
+        const n = nodes[nodeId];
+        if (!n) return;
+        const nid = "n_" + sanitizeId(nodeId);
+        if (n.type === "policy") {
+            const intro = n.intro ? n.intro + " " : "";
+            const quote = n.quote ? '"' + n.quote + '"' : "";
+            const heading = `<b>Privacy Policy${n.quoteTitle ? " — " + mmText(n.quoteTitle) : ""}</b>`;
+            const body = fmt(intro + quote, wrapW);
+            lines.push(`${nid}["${heading}<br/>${body}"]`);
+            lines.push(`class ${nid} policy`);
+        } else {
+            const body = fmt(n.description || "(no description)", wrapW);
+            lines.push(`${nid}["${body}"]`);
+            lines.push(`class ${nid} ${isStart ? "startDesc" : "desc"}`);
+        }
+
+        if (n.evidence) {
+            const eid = emitEvidence(n.evidence);
+            lines.push(`${nid} --> ${eid}`);
+        }
+
+        for (const opt of (n.options || [])) {
+            const qid = "q_" + sanitizeId(nodeId) + "_" + sanitizeId(opt.id || Math.random().toString(36).slice(2));
+            const qText = fmt(opt.text || "(no text)", wrapW);
+            lines.push(`${qid}["${qText}"]`);
+            lines.push(`class ${qid} choice`);
+            lines.push(`${nid} --> ${qid}`);
+            if (opt.leadsTo && nodes[opt.leadsTo]) {
+                if (seen.has(opt.leadsTo)) {
+                    // DAG join: link to existing node
+                    lines.push(`${qid} --> n_${sanitizeId(opt.leadsTo)}`);
+                } else {
+                    lines.push(`${qid} --> n_${sanitizeId(opt.leadsTo)}`);
+                    visit(opt.leadsTo, false);
+                }
+            } else if (opt.leadsTo) {
+                // Missing target — show a warning node
+                const wid = "warn_" + sanitizeId(opt.leadsTo);
+                lines.push(`${wid}["⚠ missing: ${mmText(opt.leadsTo)}"]`);
+                lines.push(`${qid} --> ${wid}`);
+            }
+        }
+    }
+
+    if (!startId || !nodes[startId]) {
+        showError("startNode not defined or not in nodes map.");
+        return;
+    }
+    visit(startId, true);
+
+    // Violations — one node per acceptable evidence set so each instance's
+    // inputs are visually unambiguous (per design discussion #5).
+    if (showV) {
+        for (const v of (data.violations || [])) {
+            const baseName = (v.violationId || "")
+                .replace(/^VIOLATION_/, "")
+                .replace(/_/g, " ")
+                .toLowerCase()
+                .replace(/\b\w/g, c => c.toUpperCase());
+            const sets = v.acceptableFieldEvidenceSets || [];
+            sets.forEach((set, i) => {
+                const suffix = sets.length > 1 ? "_" + (i + 1) : "";
+                const vid = "v_" + sanitizeId(v.violationId) + suffix;
+                const displayName = sets.length > 1
+                    ? `${baseName} #${i + 1}`
+                    : baseName;
+                const statute = extractStatute(set.correctReportFeedback);
+                const header = `<b>${fmt(displayName, wrapW)}</b>`;
+                const sub = statute
+                    ? `<br/><i>${mmText(statute)}</i>`
+                    : "";
+                lines.push(`${vid}(["${header}${sub}"])`);
+                lines.push(`class ${vid} violation`);
+
+                for (const [field, evId] of Object.entries(set)) {
+                    if (field === "topic" || field === "correctReportFeedback") continue;
+                    if (typeof evId !== "string" || !evidenceMap[evId]) continue;
+                    const eid = emitEvidence(evId);
+                    if (splitF) {
+                        lines.push(`${eid} -. "${mmText(field)}" .-> ${vid}`);
+                    } else {
+                        lines.push(`${eid} -.-> ${vid}`);
+                    }
+                }
+            });
+        }
+    }
+
+    const source = lines.join("\n");
+    try {
+        el.diagram.innerHTML = '<div class="mermaid">' + source + "</div>";
+        const { svg } = await mermaid.render("graph_" + Date.now(), source);
+        el.diagram.innerHTML = svg;
+        currentScale = 1;
+        applyScale();
+        const svgEl = el.diagram.querySelector("svg");
+        if (svgEl) enableNodeDrag(svgEl);
+    } catch (err) {
+        console.error(err);
+        showError("Mermaid render failed: " + (err && err.message ? err.message : String(err)) +
+            "\n\nFirst 60 lines of generated source:\n" + source.split("\n").slice(0, 60).join("\n"));
+    }
+}
+
+// --- node drag (post-render) ---
+// Mermaid renders a static SVG; we add a drag interaction that moves the
+// node's <g> via transform and redraws each connected edge as a simple
+// center-to-center cubic bezier. The original auto-layout is preserved
+// until the user starts dragging.
+function enableNodeDrag(svg) {
+    const nodeGroups = svg.querySelectorAll("g.node");
+    if (!nodeGroups.length) return;
+
+    // node group -> { x, y, id }
+    const nodeData = new Map();
+    // id -> node group
+    const byId = new Map();
+    nodeGroups.forEach(g => {
+        const t = g.getAttribute("transform") || "";
+        const m = t.match(/translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)/);
+        const x = m ? parseFloat(m[1]) : 0;
+        const y = m ? parseFloat(m[2]) : 0;
+        const idM = (g.id || "").match(/^flowchart-(.+?)-\d+$/);
+        const id = idM ? idM[1] : g.id;
+        nodeData.set(g, { x, y, id });
+        byId.set(id, g);
+        g.style.cursor = "grab";
+    });
+
+    // Discover edges by parsing the `LS-<src> LE-<tgt>` classes mermaid emits.
+    const edgePaths = svg.querySelectorAll("path.flowchart-link, .edgePath path, .edgePaths path");
+    const edges = []; // { path, source, target }
+    edgePaths.forEach(p => {
+        const tokens = (p.getAttribute("class") || "").split(/\s+/);
+        let source = null, target = null;
+        for (const tk of tokens) {
+            if (tk.startsWith("LS-")) source = tk.slice(3);
+            else if (tk.startsWith("LE-")) target = tk.slice(3);
+        }
+        if (source && target) edges.push({ path: p, source, target });
+    });
+
+    // Heuristic mapping for edge labels (foreignObject groups). Mermaid emits
+    // them in the same order as edges, so we line them up.
+    const labelGroups = svg.querySelectorAll(".edgeLabels g.edgeLabel");
+    const labelByIndex = new Map();
+    labelGroups.forEach((lg, i) => labelByIndex.set(i, lg));
+
+    let dragging = null;
+
+    nodeGroups.forEach(g => {
+        g.addEventListener("mousedown", e => {
+            if (isSpace || e.button !== 0) return; // let pan mode win
+            e.preventDefault();
+            e.stopPropagation();
+            const data = nodeData.get(g);
+            dragging = {
+                g,
+                startX: data.x,
+                startY: data.y,
+                mouseX: e.clientX,
+                mouseY: e.clientY,
+            };
+            g.style.cursor = "grabbing";
+            g.parentNode.appendChild(g); // bring to front
+        });
+    });
+
+    window.addEventListener("mousemove", e => {
+        if (!dragging) return;
+        const scale = currentScale || 1;
+        const dx = (e.clientX - dragging.mouseX) / scale;
+        const dy = (e.clientY - dragging.mouseY) / scale;
+        const nx = dragging.startX + dx;
+        const ny = dragging.startY + dy;
+        dragging.g.setAttribute("transform", `translate(${nx},${ny})`);
+        nodeData.get(dragging.g).x = nx;
+        nodeData.get(dragging.g).y = ny;
+        redrawConnected(nodeData.get(dragging.g).id);
+    });
+
+    window.addEventListener("mouseup", () => {
+        if (dragging) dragging.g.style.cursor = "grab";
+        dragging = null;
+    });
+
+    function center(id) {
+        const g = byId.get(id);
+        if (!g) return null;
+        return nodeData.get(g);
+    }
+
+    // Cache the half-extent of each node's bounding shape so we can clip
+    // edges to the box border instead of running them through the centers.
+    const boxCache = new Map();
+    function halfExtent(g) {
+        if (boxCache.has(g)) return boxCache.get(g);
+        const shape = g.querySelector("rect, polygon, ellipse, circle");
+        let half = null;
+        if (shape) {
+            try {
+                const bb = shape.getBBox();
+                half = { w: bb.width / 2, h: bb.height / 2 };
+            } catch (_) {}
+        }
+        boxCache.set(g, half);
+        return half;
+    }
+    function edgePoint(c, towards, half) {
+        if (!half) return c;
+        const dx = towards.x - c.x;
+        const dy = towards.y - c.y;
+        if (dx === 0 && dy === 0) return c;
+        const tx = dx !== 0 ? half.w / Math.abs(dx) : Infinity;
+        const ty = dy !== 0 ? half.h / Math.abs(dy) : Infinity;
+        const t = Math.min(tx, ty);
+        return { x: c.x + dx * t, y: c.y + dy * t };
+    }
+
+    function redrawConnected(nodeId) {
+        edges.forEach((e, idx) => {
+            if (e.source !== nodeId && e.target !== nodeId) return;
+            const sCenter = center(e.source);
+            const tCenter = center(e.target);
+            if (!sCenter || !tCenter) return;
+            const sHalf = halfExtent(byId.get(e.source));
+            const tHalf = halfExtent(byId.get(e.target));
+            const s = edgePoint(sCenter, tCenter, sHalf);
+            const t = edgePoint(tCenter, sCenter, tHalf);
+            const dx = t.x - s.x;
+            const cx1 = s.x + dx * 0.4;
+            const cx2 = s.x + dx * 0.6;
+            const d = `M ${s.x},${s.y} C ${cx1},${s.y} ${cx2},${t.y} ${t.x},${t.y}`;
+            e.path.setAttribute("d", d);
+            // Move the matching edge label, if any, to the new midpoint.
+            const lg = labelByIndex.get(idx);
+            if (lg) {
+                const mx = (s.x + t.x) / 2;
+                const my = (s.y + t.y) / 2;
+                lg.setAttribute("transform", `translate(${mx},${my})`);
+            }
+        });
+    }
+}
+
+// --- pan/zoom (basic) ---
+let currentScale = 1;
+function applyScale() {
+    const svg = el.diagram.querySelector("svg");
+    if (!svg) return;
+    svg.style.transformOrigin = "top left";
+    svg.style.transform = `scale(${currentScale})`;
+}
+el.resetZoom.addEventListener("click", () => {
+    const svg = el.diagram.querySelector("svg");
+    if (!svg) return;
+    const vp = el.viewport.getBoundingClientRect();
+    const bb = svg.getBoundingClientRect();
+    const naturalW = bb.width / currentScale;
+    const naturalH = bb.height / currentScale;
+    const sx = (vp.width - 60) / naturalW;
+    const sy = (vp.height - 60) / naturalH;
+    currentScale = Math.max(0.2, Math.min(1, Math.min(sx, sy)));
+    applyScale();
+    el.viewport.scrollTo(0, 0);
+});
+el.zoomIn.addEventListener("click", () => { currentScale = Math.min(currentScale * 1.2, 4); applyScale(); });
+el.zoomOut.addEventListener("click", () => { currentScale = Math.max(currentScale / 1.2, 0.15); applyScale(); });
+
+el.downloadSvg.addEventListener("click", () => {
+    const svg = el.diagram.querySelector("svg");
+    if (!svg) return;
+    const cloned = svg.cloneNode(true);
+    cloned.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    cloned.style.transform = "";
+    const blob = new Blob([cloned.outerHTML], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (lastData && (lastData.id || lastData.title) ? (lastData.id || lastData.title) : "case") + "-diagram.svg";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+});
+
+// Hold space + drag to pan
+let panStart = null;
+let isSpace = false;
+window.addEventListener("keydown", e => { if (e.code === "Space") isSpace = true; });
+window.addEventListener("keyup", e => { if (e.code === "Space") isSpace = false; });
+el.viewport.addEventListener("mousedown", e => {
+    if (!isSpace) return;
+    panStart = { x: e.clientX, y: e.clientY, sx: el.viewport.scrollLeft, sy: el.viewport.scrollTop };
+    e.preventDefault();
+});
+window.addEventListener("mousemove", e => {
+    if (!panStart) return;
+    el.viewport.scrollLeft = panStart.sx - (e.clientX - panStart.x);
+    el.viewport.scrollTop = panStart.sy - (e.clientY - panStart.y);
+});
+window.addEventListener("mouseup", () => { panStart = null; });
+</script>
+</body>
+</html>

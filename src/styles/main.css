@@ -73,6 +73,11 @@ body::before {
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    /* width:100% gives the container a definite width (instead of shrinking to
+       its content), so the bordered box and arrows size predictably and the box
+       stays the same width across pages. max-width + auto margins still center
+       it on very wide screens. */
+    width: 100%;
     max-width: 1400px;
     margin: 0 auto;
     height: 100vh;
@@ -267,22 +272,110 @@ body::before {
 }
 
 /* Levels Section */
+/* Carousel row: prev arrow | bordered box | next arrow */
+.levels-viewport {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+}
+
+/* The bordered box keeps a fixed (viewport-based) width so it does not resize
+   between pages — e.g. the last page with fewer cards. The width is independent
+   of the card count, and reserves room for the flanking arrows so it never
+   overflows. Fewer cards simply center within the same-width box. */
+.levels-viewport .landing-title-container {
+    flex: 0 0 auto;
+    width: min(1140px, calc(100vw - 220px));
+}
+
 .levels-section {
     padding: 0;
     width: 100%;
     margin: 0 auto;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
 }
 
 .levels-list {
     display: flex;
     flex-direction: row;
     gap: 30px;
-    justify-content: center;
+    /* Left-align so a page with fewer than 3 cards packs to the left instead of
+       centering. Full pages fill the row, so this is only visible on short pages. */
+    justify-content: flex-start;
     align-items: stretch;
     flex-wrap: nowrap;
+    flex: 1;
+}
+
+/* Pagination arrows */
+.levels-nav {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fffef8;
+    color: #2d2a1e;
+    border: 2px solid #2d2a1e;
+    border-radius: 4px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow:
+        0 3px 0 #2d2a1e,
+        0 4px 6px rgba(45, 42, 30, 0.2);
+}
+
+.levels-nav:hover:not(:disabled) {
+    transform: translateY(2px);
+    background: #fff8e1;
+    box-shadow:
+        0 1px 0 #2d2a1e,
+        0 2px 4px rgba(45, 42, 30, 0.2);
+}
+
+.levels-nav:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* Pagination dots */
+.levels-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.levels-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #2d2a1e;
+    background: #fffef8;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.levels-dot:hover {
+    background: #fff8e1;
+}
+
+.levels-dot.active {
+    background: #6b9b8a;
+    border-color: #2d2a1e;
 }
 
 .level-card {
@@ -346,6 +439,9 @@ body::before {
     line-height: 1.6;
     font-size: 0.95rem;
     margin: 0;
+    /* Reserve a uniform block (4 lines) so cards stay the same height across
+       pages even when descriptions wrap to a different number of lines. */
+    min-height: 6.4em;
 }
 
 .level-play-btn {
@@ -405,6 +501,17 @@ body::before {
         padding: 20px 15px;
     }
 
+    /* On narrow screens there isn't room to flank the box with arrows, so the
+       box takes the full width and the arrows float over its left/right edges. */
+    .levels-viewport {
+        position: relative;
+        gap: 0;
+    }
+
+    .levels-viewport .landing-title-container {
+        width: 100%;
+    }
+
     .levels-section {
         padding: 0;
     }
@@ -414,10 +521,32 @@ body::before {
         flex-wrap: wrap;
     }
 
+    .levels-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        width: 34px;
+        height: 34px;
+        font-size: 1.3rem;
+    }
+
+    .levels-nav:hover:not(:disabled) {
+        transform: translateY(-50%) translateY(2px);
+    }
+
+    .levels-nav-prev {
+        left: -6px;
+    }
+
+    .levels-nav-next {
+        right: -6px;
+    }
+
     .level-card {
         padding: 20px;
-        flex: 0 1 calc(50% - 10px);
-        min-width: 200px;
+        flex: 1 1 100%;
+        min-width: 0;
         max-width: none;
     }
 }
@@ -2978,8 +3107,8 @@ body::before {
     }
 
     .level-card {
-        flex: 0 1 calc(50% - 10px);
-        min-width: 180px;
+        flex: 1 1 100%;
+        min-width: 0;
         max-width: none;
         padding: 15px;
     }
