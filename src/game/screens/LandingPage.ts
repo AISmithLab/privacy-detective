@@ -95,7 +95,7 @@ export class LandingPage extends BaseScreen {
       <div class="landing-container">
         <div class="levels-viewport">
           <button class="levels-nav levels-nav-prev" aria-label="Previous page" ${isFirst ? 'disabled' : ''}>&#8249;</button>
-          <div class="landing-title-container" data-title="Ace Privacy Detective">
+          <div class="landing-title-container" data-title="Privacy Detective">
             <div class="levels-section" id="levels-section">
               <div class="levels-list">
                 ${this.renderLevelCards()}

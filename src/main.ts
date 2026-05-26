@@ -10,5 +10,5 @@ app.init()
     ; (window as any).game = app
 
 // Add development console
-console.log('Ace Privacy Detective - Development Mode')
+console.log('Privacy Detective - Development Mode')
 console.log('Use window.game to access the game instance')

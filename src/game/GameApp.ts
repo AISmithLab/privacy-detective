@@ -16,7 +16,7 @@ export class GameApp {
     }
 
     init(): void {
-        console.log('Initializing Ace Privacy Detective...')
+        console.log('Initializing Privacy Detective...')
 
         // Register screens
         this.screenManager.registerScreen('landing', new LandingPage(this.eventBus))

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "Setting up Ace Privacy Detective..."
+echo "Setting up Privacy Detective..."
 
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
