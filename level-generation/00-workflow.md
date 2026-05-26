@@ -43,10 +43,21 @@ When choosing a case, prioritize, roughly in this order:
 Avoid:
 
 - Cases that duplicate the privacy themes already covered by existing levels
-  in `src/game/data/cases/` (currently: Amazon, Alexa, Easy Healthcare). Pick
-  a case that introduces a meaningfully different brand or privacy theme.
+  in `src/game/data/cases/` (currently: Amazon, Alexa, Avast, BetterHelp,
+  Easy Healthcare, Microsoft, Twitter, Vitagene). Pick a case that introduces
+  a meaningfully different brand or privacy theme.
 - Cases that are not primarily about consumer privacy (e.g. pure antitrust,
   pure advertising substantiation with no privacy angle).
+- Cases that are *solely* about data security, not privacy. The FTC's index
+  mixes **privacy and security** actions; skip the security-only matters
+  (e.g. an "unreasonable security practices" or breach case with no
+  collection, use, sharing, or disclosure-deception angle). A case must have
+  a genuine consumer-privacy story, not just a failure to protect data.
+- Cases that don't yield at least **two objectively-specifiable violations** —
+  i.e. counts whose elements are determinate enough to prove from the
+  complaint's facts. When counting, exclude unfairness / balancing counts
+  (these are not objectively specifiable). A case resting on a single such
+  violation won't make a playable level.
 
 ### Output of This Step (Proposal)
 

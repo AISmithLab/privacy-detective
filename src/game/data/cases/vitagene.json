@@ -5,49 +5,54 @@
     "startNode": "1",
     "nodes": {
         "1": {
-            "description": "You are investigating Vitagene, a direct-to-consumer DNA testing service run by 1Health.io. Since 2015, Vitagene has sold DNA Health Test Kits: a consumer mails in a saliva sample, fills out an online health questionnaire about their health history and lifestyle, and a lab maps part of their genetic code. Vitagene turns this into Health Reports about the consumer's health risks and ancestry. The company built its brand on prominent promises about privacy and security, telling consumers on its website: \"Your DNA and health details are personal and private. We make your privacy our priority.\"",
-            "imageSrc": "assets/vitagene-privacy-homepage.png",
-            "imageAttribution": "Vitagene \"DNA Testing Privacy\" homepage (FTC complaint, ¶10)",
+            "description": "You are investigating Vitagene, a direct-to-consumer DNA testing service run by 1Health.io. Vitagene sells DNA Health Test Kits: a consumer mails in a saliva sample, fills out an online health questionnaire about their health history and lifestyle, and a lab maps part of their genetic code. Vitagene turns this into Health Reports about the consumer's health risks and ancestry, and also sells DNA-based nutrition plans and supplements.",
             "options": [
                 {
-                    "id": "q-security",
-                    "text": "Look into the promise Vitagene made about its security",
+                    "id": "q-promises",
+                    "text": "Read the privacy and security promises on Vitagene's website",
                     "leadsTo": "1.1"
                 },
                 {
                     "id": "q-storage",
-                    "text": "See how Vitagene says it stores DNA results",
+                    "text": "Look into how Vitagene stored and secured consumers' data",
                     "leadsTo": "1.2"
                 },
                 {
-                    "id": "q-deletion",
-                    "text": "Check Vitagene's promise that you can delete your data",
+                    "id": "q-reports",
+                    "text": "Examine what Vitagene's Health Reports contained",
                     "leadsTo": "1.3"
                 },
                 {
                     "id": "q-samples",
-                    "text": "Examine Vitagene's promise to destroy your saliva sample",
+                    "text": "See what Vitagene did with consumers' saliva samples",
                     "leadsTo": "1.4"
                 }
             ]
         },
         "1.1": {
-            "description": "Vitagene told consumers its security was better than the industry norm. Compare that promise with how it actually stored consumers' health and genetic data — and what happened as a result.",
+            "description": "Vitagene's website prominently featured its commitment to privacy and security. Its home page promised, beside a large padlock over a strand of DNA, \"Your DNA and health details are personal and private. We make your privacy our priority.\" Across its privacy page, \"How It Works\" page, and Frequently Asked Questions, it made several more specific promises about how it protects consumers' data.",
+            "imageSrc": "assets/vitagene-privacy-homepage.png",
+            "imageAttribution": "Vitagene \"DNA Testing Privacy\" homepage (FTC complaint, ¶10)",
             "options": [
                 {
                     "id": "q-security-promise",
-                    "text": "Read the security promise Vitagene showed consumers",
+                    "text": "Read its promise about keeping data secure",
                     "leadsTo": "1.1.1"
                 },
                 {
-                    "id": "q-security-reality",
-                    "text": "Check how Vitagene actually stored the data",
+                    "id": "q-identity-promise",
+                    "text": "See what it said about identifying information",
                     "leadsTo": "1.1.2"
                 },
                 {
-                    "id": "q-security-impact",
-                    "text": "See how affected consumers reacted to the exposure",
+                    "id": "q-deletion-promise",
+                    "text": "Check its promise about deleting your data",
                     "leadsTo": "1.1.3"
+                },
+                {
+                    "id": "q-destruction-promise",
+                    "text": "Look at its promise about your saliva sample",
+                    "leadsTo": "1.1.4"
                 }
             ]
         },
@@ -59,93 +64,68 @@
             "options": []
         },
         "1.1.2": {
-            "description": "Starting around 2016, Vitagene stored consumers' Health Reports and raw genetic data in Amazon cloud storage \"buckets\" that were configured for public access, with no access controls, no encryption, and no monitoring of who read them. This left the health and genetic information of more than 2,600 consumers exposed on the open internet. Between 2017 and 2019, Vitagene received at least three separate warnings that the buckets were publicly readable, but did not restrict access.",
-            "evidence": "ACTUAL_PUBLIC_BUCKET_EXPOSURE",
-            "options": []
-        },
-        "1.1.3": {
-            "description": "After the exposure became public in 2019, Vitagene notified the affected consumers, and many complained. One wrote, \"I am horrified that my dna is out there for anyone to use.\" Another said this was \"worse than credit card and financial info because it's related to my health.\"",
-            "evidence": "CONSUMER_BREACH_REACTIONS",
-            "options": []
-        },
-        "1.2": {
-            "description": "Vitagene promised that consumers' results and DNA samples were stored without their name or any other identifying information. Compare that promise with what its stored Health Reports actually contained.",
-            "options": [
-                {
-                    "id": "q-storage-promise",
-                    "text": "Read what Vitagene promised about identifying information",
-                    "leadsTo": "1.2.1"
-                },
-                {
-                    "id": "q-storage-reality",
-                    "text": "Check what the stored Health Reports actually contained",
-                    "leadsTo": "1.2.2"
-                }
-            ]
-        },
-        "1.2.1": {
             "description": "Among \"three of the ways we protect your privacy,\" Vitagene listed: \"Your results and DNA sample are stored without your name or any other common identifying information.\" It repeated this claim in its Frequently Asked Questions page.",
             "imageSrc": "assets/vitagene-stored-without-name.png",
             "imageAttribution": "Vitagene \"stored without your name\" claim (FTC complaint, ¶15)",
             "evidence": "CLAIM_STORED_WITHOUT_IDENTITY",
             "options": []
         },
-        "1.2.2": {
-            "description": "Vitagene stored its Health Reports with identifying information attached. One type of Health Report begins by listing the consumer's name, date of birth, and referring doctor or dietician, before showing their genetic results.",
-            "evidence": "ACTUAL_REPORTS_LIST_IDENTITY",
-            "options": []
-        },
-        "1.3": {
-            "description": "Vitagene promised that consumers could delete all of their data on request. Compare that promise with whether the company could actually find and remove that data.",
-            "options": [
-                {
-                    "id": "q-deletion-promise",
-                    "text": "Read Vitagene's promise about deleting your data",
-                    "leadsTo": "1.3.1"
-                },
-                {
-                    "id": "q-deletion-reality",
-                    "text": "Check whether Vitagene could honor a deletion request",
-                    "leadsTo": "1.3.2"
-                }
-            ]
-        },
-        "1.3.1": {
+        "1.1.3": {
             "description": "Under the sub-heading \"You're in control of your data,\" Vitagene told consumers: \"You can delete your data at any time. This will remove your information from all of our servers.\"",
             "imageSrc": "assets/vitagene-delete-your-data.png",
             "imageAttribution": "Vitagene \"You're in control of your data\" claim (FTC complaint, ¶17)",
             "evidence": "CLAIM_DELETE_FROM_ALL_SERVERS",
             "options": []
         },
-        "1.3.2": {
-            "description": "Vitagene did not keep an inventory of where it stored consumers' information. From 2016 through mid-2019, it could not search the publicly exposed buckets when consumers asked to delete their data, so in at least some cases it could not actually remove all of a consumer's information.",
-            "evidence": "ACTUAL_NO_INVENTORY_INCOMPLETE_DELETION",
-            "options": []
-        },
-        "1.4": {
-            "description": "Vitagene promised that it destroys a consumer's physical saliva sample once it has been analyzed. Compare that promise with the arrangements it actually had with its testing lab.",
-            "options": [
-                {
-                    "id": "q-samples-promise",
-                    "text": "Read Vitagene's promise to destroy your saliva sample",
-                    "leadsTo": "1.4.1"
-                },
-                {
-                    "id": "q-samples-reality",
-                    "text": "Check whether the samples were actually destroyed",
-                    "leadsTo": "1.4.2"
-                }
-            ]
-        },
-        "1.4.1": {
+        "1.1.4": {
             "description": "As another of its privacy protections, Vitagene told consumers: \"Vitagene destroys your physical DNA saliva sample after it has been analyzed.\" It repeated this claim in its Frequently Asked Questions page.",
             "imageSrc": "assets/vitagene-destroy-saliva-sample.png",
             "imageAttribution": "Vitagene \"destroys your physical DNA saliva sample\" claim (FTC complaint, ¶18)",
             "evidence": "CLAIM_DESTROY_SALIVA_SAMPLE",
             "options": []
         },
-        "1.4.2": {
-            "description": "Beginning around December 2016, Vitagene had no measures in place to make sure saliva samples were destroyed after analysis. In particular, its contract with the outside genotyping laboratory did not require the lab to destroy the samples.",
+        "1.2": {
+            "description": "Vitagene stored consumers' Health Reports and raw genetic data using Amazon's cloud storage service. Look at how that storage was set up, whether Vitagene could account for all of it, and what consumers were later told.",
+            "options": [
+                {
+                    "id": "q-storage-config",
+                    "text": "Check how the cloud storage was configured",
+                    "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-deletion-handling",
+                    "text": "See whether Vitagene could locate all of a consumer's data",
+                    "leadsTo": "1.2.2"
+                },
+                {
+                    "id": "q-consumer-reactions",
+                    "text": "See what consumers were told and how they responded",
+                    "leadsTo": "1.2.3"
+                }
+            ]
+        },
+        "1.2.1": {
+            "description": "Vitagene stored consumers' Health Reports and raw genetic data in Amazon cloud storage \"buckets\" that were configured for public access, with no access controls, no encryption, and no monitoring of who read them. This left the health and genetic information of more than 2,600 consumers exposed on the open internet. Vitagene received at least three separate warnings that the buckets were publicly readable, but did not restrict access.",
+            "evidence": "ACTUAL_PUBLIC_BUCKET_EXPOSURE",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "Vitagene did not keep an inventory of where it stored consumers' information. When a consumer asked to delete their data, it could not search all of the cloud storage holding that data, so in at least some cases it could not remove all of a consumer's information.",
+            "evidence": "ACTUAL_NO_INVENTORY_INCOMPLETE_DELETION",
+            "options": []
+        },
+        "1.2.3": {
+            "description": "Vitagene notified consumers that their health and genetic information had been left publicly accessible online, and many complained. One wrote, \"I am horrified that my dna is out there for anyone to use.\" Another said this was \"worse than credit card and financial info because it's related to my health.\"",
+            "evidence": "CONSUMER_BREACH_REACTIONS",
+            "options": []
+        },
+        "1.3": {
+            "description": "Vitagene stored its Health Reports with identifying information attached. One type of Health Report begins by listing the consumer's name, date of birth, and referring doctor or dietician, before showing their genetic results.",
+            "evidence": "ACTUAL_REPORTS_LIST_IDENTITY",
+            "options": []
+        },
+        "1.4": {
+            "description": "Vitagene had no measures in place to make sure saliva samples were destroyed after analysis. In particular, its contract with the outside genotyping laboratory did not require the lab to destroy the samples.",
             "evidence": "ACTUAL_NO_DESTRUCTION_MEASURES",
             "options": []
         }
@@ -177,7 +157,7 @@
             "key": "AP-1"
         },
         "ACTUAL_REPORTS_LIST_IDENTITY": {
-            "title": "Vitagene's Health Reports were stored listing the consumer's name, date of birth, and doctor.",
+            "title": "Vitagene's Health Reports were stored listing the consumer's name, date of birth, and referring doctor.",
             "category": "ACTUAL PRACTICES",
             "key": "AP-2"
         },
@@ -217,7 +197,7 @@
                     "claim": "CLAIM_DELETE_FROM_ALL_SERVERS",
                     "actual_practice": "ACTUAL_NO_INVENTORY_INCOMPLETE_DELETION",
                     "topic": "the deletion of consumer data",
-                    "correctReportFeedback": "Vitagene promised consumers could delete their data at any time and have it removed from all of its servers. In fact, because it kept no inventory of where data was stored, it could not find and delete all of a consumer's information on request. Promising a deletion it could not actually carry out is a misrepresentation under FTC Act §5(a)."
+                    "correctReportFeedback": "Vitagene promised consumers could delete their data at any time and have it removed from all of its servers. In fact, because it kept no inventory of where data was stored, it could not find and delete all of a consumer's information on request. Promising a deletion it could not carry out is a misrepresentation under FTC Act §5(a)."
                 },
                 {
                     "claim": "CLAIM_DESTROY_SALIVA_SAMPLE",

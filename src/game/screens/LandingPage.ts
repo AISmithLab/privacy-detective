@@ -61,6 +61,18 @@ export class LandingPage extends BaseScreen {
       description: 'A direct-to-consumer DNA service that turns a simple saliva sample into personal health and ancestry insights.',
       available: true
     },
+    {
+      id: 'everalbum',
+      title: 'Everalbum',
+      description: 'A photo app that backs up your pictures to the cloud, frees up phone space, and sorts them into albums.',
+      available: true
+    },
+    {
+      id: 'vizio',
+      title: 'VIZIO',
+      description: 'An affordable line of internet-connected smart TVs that bring streaming apps and live broadcast together on one big screen.',
+      available: true
+    },
   ]
 
   constructor(eventBus: EventBus) {

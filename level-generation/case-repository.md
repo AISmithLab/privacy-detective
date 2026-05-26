@@ -454,6 +454,287 @@ time.
 
 ---
 
+# Batch 2 — Additional Candidates (21–30)
+
+A second round of proposals, gathered the same way and excluding every case
+already in this file (1–20) and every built level (Amazon, Alexa, Avast,
+BetterHelp, Easy Healthcare, Microsoft, Twitter, Vitagene). Each entry flags
+its theme overlap and notes whether the case yields at least **two
+objectively-specifiable violations** (deception / COPPA / ROSCA / FCRA counts,
+excluding unfairness-balancing counts — see `00-workflow.md` and C18a in
+`01-search-space.md`).
+
+## 21. Flo Health
+
+- **Case name:** In the Matter of Flo Health, Inc.
+- **Respondent / brand:** Flo Health — the "Flo" period- and
+  fertility-tracking app.
+- **FTC case page:**
+  <https://www.ftc.gov/legal-library/browse/cases-proceedings/192-3133-flo-health-inc>
+- **Year:** 2021.
+- **Summary:** Flo's privacy policy promised that the intimate information
+  users logged — menstrual cycles, pregnancy status, and related health
+  details — would be kept private. In practice Flo handed that data to
+  marketing and analytics firms, including Facebook and Google, as app
+  "events" (e.g. an event signalling a user was pregnant), letting those
+  firms use it for their own purposes. Flo also told users it would honor the
+  privacy commitments of frameworks like the EU-U.S. Privacy Shield. It kept
+  sharing until a 2019 news investigation exposed the practice. The FTC order
+  required affirmative consent before sharing health data, user notification,
+  and instructions to recipients to destroy the data.
+- **Why this case:** Hugely recognizable consumer health app and a clean
+  "promised private, shared it anyway" deception story. Health-data-sharing
+  theme overlaps Easy Healthcare/Premom and BetterHelp — flag.
+- **Objectively-specifiable counts:** Strong — multiple §5 deception counts
+  (misrepresenting that data stayed private; misrepresenting Privacy Shield
+  adherence) plus an undisclosed-third-party-sharing theory. Clears the
+  two-violation bar without relying on unfairness.
+
+## 22. Cognosphere (Genshin Impact / HoYoverse)
+
+- **Case name:** United States v. Cognosphere, LLC.
+- **Respondent / brand:** Cognosphere / HoYoverse — the game *Genshin Impact*.
+- **FTC case page:**
+  <https://www.ftc.gov/legal-library/browse/cases-proceedings/222-3152-cognosphere-llc-us-v>
+- **Year:** 2025.
+- **Summary:** HoYoverse marketed the free-to-play game *Genshin Impact* to
+  children and collected personal information from players under 13 without
+  notifying parents or obtaining consent, in violation of COPPA. Separately,
+  the game's "loot box" gacha mechanic was charged as deceptive: players were
+  misled about the real odds of pulling rare "five-star" characters and about
+  how much the layered virtual-currency system actually cost to play, with the
+  pricing obscured behind multiple currency conversions. HoYoverse paid $20
+  million and agreed to block under-16 loot-box purchases without parental
+  consent and to disclose odds and exchange rates.
+- **Why this case:** The most recent candidate here and a marquee brand for the
+  CS-undergrad / gamer audience. Combines COPPA (overlaps Alexa) with loot-box
+  dark patterns (overlaps Amazon Prime and the deferred Epic Games candidate) —
+  flag both.
+- **Objectively-specifiable counts:** Good — COPPA notice/consent counts plus
+  §5 deception on loot-box odds and pricing are concrete. Any pure
+  "unfair lootbox practices" balancing count should be excluded under C18a and
+  confirmed with the user.
+
+## 23. NGL Labs
+
+- **Case name:** United States and People of the State of California v. NGL
+  Labs, LLC.
+- **Respondent / brand:** NGL Labs — the "NGL: ask me anything" anonymous
+  messaging app.
+- **FTC case page:**
+  <https://www.ftc.gov/legal-library/browse/cases-proceedings/ngl>
+- **Year:** 2024.
+- **Summary:** NGL marketed an anonymous-messaging app heavily to teenagers,
+  then sent users fake, computer-generated "anonymous" messages designed to
+  look like they came from real friends — baiting users into paying for an
+  "NGL Pro" subscription to find out who supposedly sent them. The company
+  failed to clearly disclose that the subscription billed on a recurring basis
+  and misrepresented what subscribers got. It also collected personal
+  information from children without parental consent (COPPA) and falsely
+  claimed its AI moderation filtered out bullying and harmful messages. NGL
+  paid $5 million and was barred from offering the app to under-18 users.
+- **Why this case:** Recent, with a vivid multi-thread fact pattern —
+  fake-message deception, a recurring-charge dark pattern (ROSCA), COPPA, and
+  deceptive AI claims. The anonymous-messaging + fabricated-content angle is
+  distinct from every built level; the ROSCA thread lightly echoes Amazon
+  Prime — flag.
+- **Objectively-specifiable counts:** Strong — §5 deception (fake messages;
+  AI-moderation claims), ROSCA (undisclosed recurring charges), and COPPA all
+  map to concrete elements. Clears the bar comfortably.
+
+## 24. Edmodo
+
+- **Case name:** United States v. Edmodo, LLC.
+- **Respondent / brand:** Edmodo — a K-12 education-technology (ed-tech)
+  platform.
+- **FTC case page:**
+  <https://www.ftc.gov/legal-library/browse/cases-proceedings/202-3129-edmodo-llc-us-v>
+- **Year:** 2023.
+- **Summary:** Edmodo collected personal information from schoolchildren —
+  names, email addresses, birthdates, and persistent identifiers — and used it
+  to serve advertising, without providing COPPA notice or obtaining verifiable
+  parental consent. Rather than getting consent itself, Edmodo pushed that
+  legal duty onto teachers and schools; the FTC held that schools can authorize
+  data collection only for an educational purpose, not for Edmodo's own ad
+  business. The order (a $6 million penalty, suspended) was the FTC's first to
+  bar an ed-tech provider from conditioning participation on handing over more
+  data than necessary.
+- **Why this case:** A brand the student audience recognizes, and a distinctive
+  COPPA wrinkle — outsourcing consent to schools and the school-authorization
+  limit — not present in other candidates. COPPA theme overlaps Alexa and the
+  Microsoft/Epic/Genshin candidates, and the ed-tech setting overlaps the Chegg
+  candidate — flag.
+- **Objectively-specifiable counts:** Good — COPPA notice and verifiable-
+  parental-consent failures are concrete, determinate elements. Two-plus
+  violations available.
+
+## 25. Support King / SpyFone
+
+- **Case name:** In the Matter of Support King, LLC (SpyFone.com) and Scott
+  Zuckerman.
+- **Respondent / brand:** Support King — the "SpyFone" stalkerware app; CEO
+  Scott Zuckerman named individually.
+- **FTC case page:**
+  <https://www.ftc.gov/legal-library/browse/cases-proceedings/192-3003-support-king-llc-spyfonecom-matter>
+- **Year:** 2021.
+- **Summary:** SpyFone was a covert phone-monitoring ("stalkerware") app: once
+  secretly installed on a target's device, it harvested their location,
+  emails, texts, photos, contacts, calendars, and web history and relayed them
+  to the purchaser through an online dashboard, with no check that the
+  purchaser had any legitimate reason to monitor that person. SpyFone also
+  promised it took "reasonable precautions to safeguard" the harvested data
+  but stored it unencrypted and exposed it. In a first-of-its-kind remedy, the
+  FTC banned Support King and its CEO from the surveillance business and
+  ordered deletion of the stolen data and notice to victims.
+- **Why this case:** Introduces a genuinely new theme — covert
+  stalkerware/surveillance — plus a CEO personal-liability beat (echoes the
+  Drizly candidate). No overlap with any built level.
+- **Objectively-specifiable counts:** **Risk — verify before approval.** The
+  complaint leans heavily on **unfairness** (selling covert surveillance; lax
+  data security), which C18a excludes. The clearest objectively-specifiable
+  count is the §5 **deception** about "reasonable precautions to safeguard"
+  data; whether a *second* non-unfairness count survives the filter needs a
+  read of the complaint. May fall short of the two-violation bar.
+
+## 26. Lenovo (Superfish / VisualDiscovery)
+
+- **Case name:** In the Matter of Lenovo (United States) Inc.
+- **Respondent / brand:** Lenovo — consumer laptops, with the preinstalled
+  "VisualDiscovery" software from Superfish, Inc.
+- **FTC case page (press release):**
+  <https://www.ftc.gov/news-events/news/press-releases/2017/09/lenovo-settles-ftc-charges-it-harmed-consumers-preinstalled-software-its-laptops-compromised-online>
+- **Year:** 2017.
+- **Summary:** Lenovo shipped laptops with preinstalled ad-injecting software,
+  VisualDiscovery, that inserted pop-up ads as users browsed. To do this on
+  encrypted (HTTPS) sites, the software acted as a "man-in-the-middle,"
+  installing its own root certificate so it could read and alter traffic the
+  browser believed was secure — giving it access to login credentials, Social
+  Security numbers, financial details, and other sensitive data, and breaking
+  the browser's security warnings. Users were not meaningfully told this was
+  happening. Lenovo settled with the FTC and 32 state attorneys general,
+  agreeing to get affirmative consent before such preinstalls and to run a
+  software-security program.
+- **Why this case:** Recognizable hardware brand and a technically crisp story
+  a CS student can reason about — a preinstalled root cert breaking TLS to
+  inject ads. The preinstalled-adware / interception theme is new. **Caveat:**
+  partly a security matter (see the "solely data security" exclusion); the
+  privacy hook is the silent interception of personal data to target ads.
+- **Objectively-specifiable counts:** **Risk — verify before approval.** The
+  charges skew toward **unfairness** (the security compromise; the
+  preinstallation). There is a §5 **deception/omission** theory (failing to
+  adequately disclose VisualDiscovery's interception). Confirm a second
+  non-unfairness count exists before committing.
+
+## 27. InMarket Media
+
+- **Case name:** In the Matter of InMarket Media, LLC.
+- **Respondent / brand:** InMarket Media — a location-data aggregator and
+  advertising company (apps include CheckPoints and ListEase).
+- **FTC case page:**
+  <https://www.ftc.gov/legal-library/browse/cases-proceedings/2023088-inmarket-media-llc>
+- **Year:** 2024.
+- **Summary:** InMarket gathered precise location data from its own apps and
+  from third-party apps that embedded its SDK, then combined it with other data
+  to sort consumers into nearly 2,000 targeting segments — including sensitive
+  inferences like "parents of preschoolers" and "Christian church goers" — for
+  advertising. The FTC alleged InMarket did not adequately inform consumers how
+  their location would be used and combined, and did not ensure the third-party
+  apps obtained meaningful consent. The order barred InMarket from selling or
+  licensing precise location data and required deletion of data collected
+  without consent.
+- **Why this case:** Recent and surfaces the invisible location-data /
+  sensitive-inference layer behind everyday apps. Theme overlaps the X-Mode
+  Social/Outlogic candidate (also a location broker) — flag — though no built
+  level covers it yet.
+- **Objectively-specifiable counts:** Moderate — a §5 **deception/omission**
+  count (inadequate disclosure of how location data is used and combined) and
+  a consent-failure theory are concrete. Some counts are framed as
+  **unfairness** (collecting/using location without consent); confirm at least
+  two survive C18a.
+
+## 28. Spokeo
+
+- **Case name:** United States v. Spokeo, Inc.
+- **Respondent / brand:** Spokeo — a "people-search" data broker.
+- **FTC case page (press release):**
+  <https://www.ftc.gov/news-events/news/press-releases/2012/06/spokeo-pay-800000-settle-ftc-charges-company-allegedly-marketed-information-employers-recruiters>
+- **Year:** 2012.
+- **Summary:** Spokeo compiled detailed personal profiles — name, address, age,
+  email, hobbies, ethnicity, religion, social-media activity, and photos — by
+  scraping hundreds of online and offline sources, and marketed those profiles
+  to HR departments, recruiters, and background screeners as a hiring tool.
+  Because it was effectively selling consumer reports for employment decisions,
+  the FTC charged that Spokeo operated as a consumer reporting agency and
+  violated the Fair Credit Reporting Act (FCRA): it didn't ensure the data was
+  used for permissible purposes, didn't ensure accuracy, and didn't give users
+  the FCRA notices employers owe applicants. Spokeo also posted fake
+  endorsements of its service. It paid $800,000.
+- **Why this case:** Introduces the **people-search data broker** theme — how
+  scattered online traces get assembled and sold to decide who gets hired —
+  which no built level touches. Distinct from the location-broker candidates.
+- **Objectively-specifiable counts:** Strong but **non-§5** — multiple
+  determinate **FCRA** counts (permissible-purpose, accuracy, user-notice
+  failures) plus a §5 **deceptive-endorsement** count. Clears the
+  two-violation bar; note the legal frame is FCRA, which may need a new
+  `violations.json` type (C25 — confirm with user).
+
+## 29. Turn Inc.
+
+- **Case name:** In the Matter of Turn Inc.
+- **Respondent / brand:** Turn Inc. — a digital-advertising ad-targeting
+  company.
+- **FTC case page (press release):**
+  <https://www.ftc.gov/news-events/news/press-releases/2016/12/digital-advertising-company-settles-ftc-charges-it-deceptively-tracked-consumers-both-online-through>
+- **Year:** 2016 (announced) / 2017 (finalized).
+- **Summary:** Turn told consumers they could opt out of being tracked for
+  targeted advertising. In reality, it kept tracking Verizon mobile users by
+  reading "X-UIDH" headers that Verizon injected into unencrypted traffic —
+  identifiers users could not delete, dubbed "zombie cookies" or
+  "supercookies." So even after a user cleared cookies or opted out, Turn
+  recreated their tracking profile. The FTC charged this as deceptive and
+  required Turn to provide a genuinely effective opt-out and a prominent
+  disclosure of what it collects.
+- **Why this case:** A precise, technical deception — an opt-out that didn't
+  actually stop tracking because the identifier couldn't be deleted — that a CS
+  student can reason about directly. The tracking-circumvention / "undeletable
+  identifier" theme is distinct from existing levels. **Caveat:** weaker brand
+  recognition than most picks.
+- **Objectively-specifiable counts:** Good — §5 **deception** about the
+  effectiveness and scope of the opt-out and the extent of tracking, across
+  online and mobile, gives concrete representation-vs-practice mismatches.
+  Available without unfairness.
+
+## 30. Goldenshores Technologies (Brightest Flashlight)
+
+- **Case name:** In the Matter of Goldenshores Technologies, LLC and Erik M.
+  Geidl.
+- **Respondent / brand:** Goldenshores — the "Brightest Flashlight Free"
+  Android app; owner Erik Geidl named individually.
+- **FTC case page (press release):**
+  <https://www.ftc.gov/news-events/news/press-releases/2013/12/android-flashlight-app-developer-settles-ftc-charges-it-deceived-consumers>
+- **Year:** 2013.
+- **Summary:** Brightest Flashlight was one of the most-downloaded Android
+  apps. Its privacy policy never disclosed that the app transmitted users'
+  precise geolocation and unique device identifier to third parties, including
+  advertising networks. Worse, on first launch it showed users an "accept /
+  refuse" choice over data sharing — but the app began transmitting location
+  before the user could even choose, and shared the data regardless of which
+  button they pressed, making the opt-out a sham. The FTC required just-in-time
+  disclosure, affirmative consent, and deletion of the collected data; it
+  sought no money because the app was free.
+- **Why this case:** A classic, memorable "why does a flashlight need your
+  location?" story with a clean two-part deception: an omission (the policy hid
+  the sharing) and an affirmative sham (the meaningless consent screen). The
+  free-app-monetizing-location-via-fake-consent angle is distinct from built
+  levels.
+- **Objectively-specifiable counts:** Strong — two distinct §5 **deception**
+  theories: (1) failure to disclose location/device-ID transmission, and
+  (2) presenting a consent choice that did nothing. Clears the bar cleanly and
+  maps well to a search space (the policy node vs. the sham-consent screenshot,
+  per C23a/C23b).
+
+---
+
 ## Selection Notes
 
 Strongest "introduces something new" picks, in rough order, if you want a

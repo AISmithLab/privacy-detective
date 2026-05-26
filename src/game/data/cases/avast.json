@@ -14,12 +14,12 @@
                 },
                 {
                     "id": "q-data",
-                    "text": "Investigate what Avast did with users' browsing data",
+                    "text": "Look at what data Avast's software collected from users",
                     "leadsTo": "1.2"
                 },
                 {
                     "id": "q-disclosures",
-                    "text": "Review what Avast told users about how their data was shared",
+                    "text": "Read the privacy disclosures Avast showed users",
                     "leadsTo": "1.3"
                 }
             ]
@@ -32,7 +32,7 @@
             "options": []
         },
         "1.2": {
-            "description": "Avast's software ran on users' devices and continuously recorded their web browsing, including the web pages they visited and the search queries they typed.",
+            "description": "Avast's software continuously recorded users' web browsing, including the web pages they visited and the search queries they typed.",
             "options": [
                 {
                     "id": "q-where",
@@ -47,7 +47,7 @@
             ]
         },
         "1.2.1": {
-            "description": "Avast did not keep the browsing data to itself. From 2014 through January 2020, it sold consumers' browsing information to more than 100 third-party customers — including advertising companies and data brokers — through its subsidiary Jumpshot, an analytics company.",
+            "description": "Avast sold the browsing data its software collected to more than 100 third-party customers — including advertising companies and data brokers — through its subsidiary Jumpshot, an analytics company.",
             "evidence": "BROWSING_DATA_COLLECTED_AND_SOLD",
             "options": [
                 {
@@ -63,12 +63,12 @@
             ]
         },
         "1.2.1.1": {
-            "description": "Avast and Jumpshot ran an algorithm meant to strip identifying details before each transfer, but it was not sufficient to anonymize the data. Jumpshot sold the data in non-aggregate form. Most data feeds also carried a unique, persistent device identifier that let buyers follow one person from site to site over time, and some buyers were free to match the data against their own records to re-identify users.",
+            "description": "Avast and Jumpshot ran an algorithm meant to strip identifying details before each transfer, but it failed to anonymize the data. Jumpshot sold the data in non-aggregate form, and most of it carried a unique, persistent device identifier. Some buyers were also free to match the data against their own records, allowing individual users to be re-identified.",
             "evidence": "DATA_SOLD_REIDENTIFIABLE",
             "options": []
         },
         "1.2.1.2": {
-            "description": "Jumpshot never deleted any of the browsing data it received. By January 2020, it had accumulated more than eight petabytes of browsing information dating back to 2014.",
+            "description": "Jumpshot never deleted any of the browsing data it received, eventually accumulating more than eight petabytes of it.",
             "evidence": "DATA_RETAINED_INDEFINITELY",
             "options": []
         },
@@ -78,7 +78,7 @@
             "options": []
         },
         "1.3": {
-            "description": "Avast repeatedly assured users that sharing their data was harmless. A setting in the Avast mobile app stated, \"We may share anonymized information with third parties,\" and Avast's privacy policy described the browsing data it shared for analytics as \"an aggregated, de-identified data set of online trends.\"",
+            "description": "Avast told users about the data it shared with third parties. A setting in the Avast mobile app stated, \"We may share anonymized information with third parties,\" and its privacy policy described the browsing data it shared for analytics as \"an aggregated, de-identified data set of online trends.\"",
             "imageSrc": "assets/avast-data-sharing-setting.png",
             "imageAttribution": "Data-sharing setting in Avast mobile software (FTC complaint)",
             "evidence": "CLAIM_ANONYMIZED_AGGREGATE",
@@ -107,12 +107,12 @@
             "key": "BD-2"
         },
         "DATA_RETAINED_INDEFINITELY": {
-            "title": "Jumpshot never deleted the data; by 2020 it held over eight petabytes dating back to 2014.",
+            "title": "Jumpshot never deleted the browsing data it received, eventually accumulating more than eight petabytes.",
             "category": "BROWSING DATA",
             "key": "BD-3"
         },
         "BROWSING_DATA_SENSITIVE": {
-            "title": "The browsing data captured highly sensitive activity, including searches about health, religion, politics, and finances.",
+            "title": "The browsing data captured highly sensitive activity, revealing things like health, religion, politics, and finances.",
             "category": "BROWSING DATA",
             "key": "BD-4"
         }
@@ -125,7 +125,7 @@
                     "deficient_disclosure": "MARKETING_ANTI_TRACKING_CLAIMS",
                     "undisclosed_practice": "BROWSING_DATA_COLLECTED_AND_SOLD",
                     "topic": "Avast's tracking of users",
-                    "correctReportFeedback": "Avast marketed its browser products as privacy tools that block tracking, yet its own software was quietly collecting users' browsing data and selling it to third parties through Jumpshot — the very tracking it claimed to prevent. Hiding a practice that flatly contradicts a privacy promise is a deceptive failure to disclose prohibited under FTC Act §5(a)."
+                    "correctReportFeedback": "Avast marketed its browser products as privacy tools that block tracking, yet its own software was collecting users' browsing data and selling it to third parties through Jumpshot — the very tracking it claimed to prevent. Never disclosing a practice that flatly contradicts a privacy promise is a deceptive failure to disclose prohibited under FTC Act §5(a)."
                 }
             ]
         },
@@ -136,7 +136,7 @@
                     "claim": "CLAIM_ANONYMIZED_AGGREGATE",
                     "actual_practice": "DATA_SOLD_REIDENTIFIABLE",
                     "topic": "how shared data was anonymized",
-                    "correctReportFeedback": "Avast affirmatively told users that any data it shared was anonymized and aggregated. In fact, Jumpshot sold the data in non-aggregate form, each record tied to a persistent device identifier that let buyers re-identify individuals. Stating something untrue about how the data was handled — not merely leaving it out — is a deceptive misrepresentation prohibited under FTC Act §5(a)."
+                    "correctReportFeedback": "Avast affirmatively told users that any data it shared was anonymized and aggregated. In fact, Jumpshot sold the data in non-aggregate form, most of it carrying a persistent device identifier that let buyers re-identify individuals. Stating something untrue about how the data was handled — not merely leaving it out — is a deceptive misrepresentation prohibited under FTC Act §5(a)."
                 }
             ]
         }

@@ -1,0 +1,157 @@
+{
+    "id": "everalbum",
+    "title": "Everalbum",
+    "description": "Investigation of how Everalbum's Ever app handled users' photos: whether users really controlled its face recognition, and whether deactivating an account deleted their photos.",
+    "startNode": "1",
+    "nodes": {
+        "1": {
+            "description": "You are investigating Everalbum, the company behind Ever — a photo storage and organization app. People use Ever to back up their photos and videos to the cloud and free up space on their devices, and the app automatically sorts those photos into albums. About 12 million people have installed it.",
+            "imageSrc": "assets/ever.png",
+            "imageAttribution": "Ever app logo",
+            "options": [
+                {
+                    "id": "q-face-recognition",
+                    "text": "Look at how Ever automatically organizes users' photos",
+                    "leadsTo": "1.1"
+                },
+                {
+                    "id": "q-statements",
+                    "text": "Review what Ever tells users about its privacy practices",
+                    "leadsTo": "1.2"
+                },
+                {
+                    "id": "q-deactivation",
+                    "text": "Find out what happens to a user's photos after they close their account",
+                    "leadsTo": "1.3"
+                }
+            ]
+        },
+        "1.1": {
+            "description": "Ever has a feature called “Friends” that uses face recognition to group a user's photos by the people who appear in them, so a user can tag someone by name or nickname.",
+            "options": [
+                {
+                    "id": "q-default-on",
+                    "text": "See how the Friends feature was switched on for users",
+                    "leadsTo": "1.1.1"
+                },
+                {
+                    "id": "q-popup",
+                    "text": "Check whether users could choose to use face recognition",
+                    "leadsTo": "1.1.2"
+                },
+                {
+                    "id": "q-training",
+                    "text": "Look into what Everalbum did with the faces in users' photos",
+                    "leadsTo": "1.1.3"
+                }
+            ]
+        },
+        "1.1.1": {
+            "description": "Everalbum turned the Friends feature's face recognition on by default for every Ever user, automatically scanning the faces in the photos they uploaded. The app gave users no setting to turn the feature off.",
+            "evidence": "FACE_REC_DEFAULT_ON",
+            "options": []
+        },
+        "1.1.2": {
+            "description": "Everalbum later added a pop-up asking users whether they wanted Ever to use face recognition, along with a setting to turn the feature on or off. About a quarter of the users who answered chose to turn it off.",
+            "imageSrc": "assets/ever-face-recognition-popup.png",
+            "imageAttribution": "Ever face recognition pop-up (FTC complaint, ¶6)",
+            "evidence": "OPT_OUT_POPUP",
+            "options": []
+        },
+        "1.1.3": {
+            "description": "Separately from the Friends feature, Everalbum pulled millions of facial images out of Ever users' photos and combined them with public datasets to train brand-new face-recognition software, which it later sold to businesses through its Paravision brand.",
+            "evidence": "PHOTOS_USED_FOR_TRAINING",
+            "options": []
+        },
+        "1.2": {
+            "description": "Everalbum describes its practices to users in a Help Center article about face recognition and in messages and policies about closing an account.",
+            "options": [
+                {
+                    "id": "q-help-article",
+                    "text": "Read Ever's Help Center article on face recognition",
+                    "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-deletion-promise",
+                    "text": "Read what Ever tells users who deactivate their account",
+                    "leadsTo": "1.2.2"
+                }
+            ]
+        },
+        "1.2.1": {
+            "type": "policy",
+            "intro": "Ever's Help Center article, “What is Face Recognition?”, tells users:",
+            "quote": "When face recognition is turned on, you are letting us know that it’s ok for us to use the face embeddings of the people in your photos and videos, including you, and that you have the approval of everyone featured in your photos and videos.",
+            "quoteTitle": "What is Face Recognition? — Ever Help Center",
+            "evidence": "HELP_ARTICLE_OPT_IN",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "When a user starts to deactivate their Ever account, the app warns them they will permanently lose their photos. Everalbum's support replies and privacy policy say the same: deactivating “will permanently delete all photos and videos stored on your account.”",
+            "imageSrc": "assets/ever-deactivation-message.png",
+            "imageAttribution": "Ever account-deactivation message (FTC complaint, ¶18)",
+            "evidence": "DELETION_PROMISE",
+            "options": []
+        },
+        "1.3": {
+            "description": "Around 36,000 people have closed their Ever accounts. After a user deactivated, Everalbum kept all of their photos and videos on its servers indefinitely.",
+            "evidence": "PHOTOS_RETAINED",
+            "options": []
+        }
+    },
+    "evidence": {
+        "FACE_REC_DEFAULT_ON": {
+            "title": "Ever's Friends feature ran face recognition on users' photos by default, with no off switch.",
+            "category": "FACE RECOGNITION",
+            "key": "FR-1"
+        },
+        "OPT_OUT_POPUP": {
+            "title": "Everalbum later added a pop-up and a setting letting users choose whether to use face recognition.",
+            "category": "FACE RECOGNITION",
+            "key": "FR-2"
+        },
+        "PHOTOS_USED_FOR_TRAINING": {
+            "title": "Everalbum used faces from users' photos to train new face-recognition software, separate from the Friends feature.",
+            "category": "FACE RECOGNITION",
+            "key": "FR-3"
+        },
+        "HELP_ARTICLE_OPT_IN": {
+            "title": "Ever's Help article said face recognition uses your photos only when you turn the feature on.",
+            "category": "EVER'S STATEMENTS",
+            "key": "ES-1"
+        },
+        "DELETION_PROMISE": {
+            "title": "Everalbum told users that deactivating their account would permanently delete their photos and videos.",
+            "category": "EVER'S STATEMENTS",
+            "key": "ES-2"
+        },
+        "PHOTOS_RETAINED": {
+            "title": "After users deactivated their accounts, Everalbum kept their photos and videos stored indefinitely.",
+            "category": "ACCOUNT DEACTIVATION",
+            "key": "AD-1"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "claim": "HELP_ARTICLE_OPT_IN",
+                    "actual_practice": "FACE_REC_DEFAULT_ON",
+                    "topic": "how users control Ever's face recognition",
+                    "correctReportFeedback": "Ever's Help article told users that the app uses face recognition on their photos only when they turn the feature on. In fact, the Friends feature ran face recognition on users' photos by default, and the app gave them no way to turn it off. Claiming users controlled a feature that ran automatically is a misrepresentation under FTC Act §5(a)."
+                },
+                {
+                    "claim": "DELETION_PROMISE",
+                    "actual_practice": "PHOTOS_RETAINED",
+                    "topic": "deletion of photos when an account is deactivated",
+                    "correctReportFeedback": "Everalbum told users that deactivating their account would permanently delete their photos and videos. In fact, it kept deactivated users' photos and videos stored on its servers indefinitely. Promising deletion while keeping the data is a misrepresentation under FTC Act §5(a)."
+                }
+            ]
+        }
+    ],
+    "glossary": {
+        "Face embedding": "A face embedding is a string of numbers a computer creates from a face in a photo, used to recognize or match that face later.",
+        "FTC Act Section 5": "A federal law, enforced by the FTC, that bans unfair or deceptive business practices. Section 5(a) is the ban on deception."
+    }
+}

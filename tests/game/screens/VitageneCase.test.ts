@@ -106,3 +106,53 @@ describe('Vitagene case — reporting grader over real data', () => {
         expect(attached).toBe(true)
     })
 })
+
+/**
+ * Structural guard for the C5a restructure (search-space rule: organize the tree
+ * by investigative source, never co-locate a violation's claim + actual_practice
+ * under a "matchmaker" split). These assertions fail if a future edit reverts to
+ * grouping each violation's two halves under one parent — which would hand the
+ * player the pairing for free.
+ */
+describe('Vitagene case — C5a source-based structure', () => {
+    const nodes: Record<string, any> = caseData.nodes
+    const sets = caseData.violations[0].acceptableFieldEvidenceSets
+
+    // The evidence each split node exposes directly through its child options.
+    function childEvidence(nodeId: string): Set<string> {
+        const out = new Set<string>()
+        for (const opt of nodes[nodeId].options || []) {
+            const child = nodes[opt.leadsTo]
+            if (child?.evidence) out.add(child.evidence)
+        }
+        return out
+    }
+
+    it('groups all four claims under the website-promises branch (1.1)', () => {
+        const claimIds = sets.map((s: any) => s.claim)
+        for (const claimId of claimIds) {
+            const nodeId = Object.keys(nodes).find(id => nodes[id].evidence === claimId)
+            expect(nodeId, `claim ${claimId} should sit on a node`).toBeDefined()
+            expect(nodeId!.startsWith('1.1'), `claim ${claimId} should live under the 1.1 promises branch, found at ${nodeId}`).toBe(true)
+        }
+    })
+
+    it('scatters each contradicting practice outside the promises branch', () => {
+        for (const set of sets) {
+            const nodeId = Object.keys(nodes).find(id => nodes[id].evidence === set.actual_practice)
+            expect(nodeId, `practice ${set.actual_practice} should sit on a node`).toBeDefined()
+            expect(nodeId!.startsWith('1.1'), `practice ${set.actual_practice} must NOT live under the claims branch 1.1 (found at ${nodeId})`).toBe(false)
+        }
+    })
+
+    it('never co-locates a claim with its matching practice under one split', () => {
+        const splitIds = Object.keys(nodes).filter(id => (nodes[id].options || []).length > 0)
+        for (const splitId of splitIds) {
+            const exposed = childEvidence(splitId)
+            for (const set of sets) {
+                const both = exposed.has(set.claim) && exposed.has(set.actual_practice)
+                expect(both, `split ${splitId} co-locates a claim with its matching practice (${set.claim} + ${set.actual_practice}) — matchmaker structure forbidden by C5a`).toBe(false)
+            }
+        }
+    })
+})

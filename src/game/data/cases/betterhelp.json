@@ -5,206 +5,196 @@
     "startNode": "1",
     "nodes": {
         "1": {
-            "description": "You are investigating BetterHelp, an online counseling service that matches people with licensed therapists for mental-health therapy over video, phone, text, and chat. BetterHelp also runs specialized versions of the service, including Faithful Counseling for Christian users, Pride Counseling for LGBTQ users, and Teen Counseling for teenagers. To sign up, a visitor first fills out an intake questionnaire about their mental health, then provides an email address and payment information. Millions of people have signed up, each paying $60 to $90 per week.",
-            "imageSrc": "assets/betterhelp.png",
-            "imageAttribution": "BetterHelp logo",
+            "description": "You are investigating BetterHelp, an online counseling service that matches people with licensed therapists for therapy over video, phone, text, and chat. Alongside its main service, BetterHelp runs versions aimed at specific communities, including Faithful Counseling for Christian users, Pride Counseling for LGBTQ users, and Teen Counseling for teenagers. To sign up, a visitor fills out an intake questionnaire and provides an email address, then pays a weekly fee. Millions of people have signed up.",
+            "imageSrc": "assets/betterhelp-homepage.png",
+            "imageAttribution": "BetterHelp homepage (FTC complaint, ¶20)",
             "options": [
                 {
-                    "id": "q-promises",
-                    "text": "Review the privacy promises BetterHelp made to users",
+                    "id": "q-signup",
+                    "text": "Go through BetterHelp's sign-up process",
                     "leadsTo": "1.1"
                 },
                 {
-                    "id": "q-data",
-                    "text": "See what BetterHelp actually did with users' information",
+                    "id": "q-policy",
+                    "text": "Read BetterHelp's written privacy policy",
                     "leadsTo": "1.2"
                 },
                 {
-                    "id": "q-sensitivity",
-                    "text": "Understand what made this information sensitive",
+                    "id": "q-marketing",
+                    "text": "Look at how BetterHelp marketed its trustworthiness",
                     "leadsTo": "1.3"
+                },
+                {
+                    "id": "q-data",
+                    "text": "Trace what happened to users' information",
+                    "leadsTo": "1.4"
                 }
             ]
         },
         "1.1": {
-            "description": "BetterHelp made privacy-related promises to users in several different places.",
+            "description": "Signing up for BetterHelp takes a visitor through several screens before they reach a therapist.",
             "options": [
                 {
-                    "id": "q-signup-assurances",
-                    "text": "Look at the privacy assurances shown during sign-up",
+                    "id": "q-intake-questions",
+                    "text": "See what the intake questionnaire asked",
                     "leadsTo": "1.1.1"
                 },
                 {
-                    "id": "q-privacy-policy",
-                    "text": "Read what BetterHelp's written privacy policy said",
+                    "id": "q-intake-assurance",
+                    "text": "Read the notice shown during the intake questionnaire",
                     "leadsTo": "1.1.2"
                 },
                 {
-                    "id": "q-hipaa",
-                    "text": "Check how BetterHelp presented its HIPAA compliance",
+                    "id": "q-email-step",
+                    "text": "Look at the email step when signing up",
                     "leadsTo": "1.1.3"
                 }
             ]
         },
         "1.1.1": {
-            "description": "While visitors filled out the intake questionnaire and created an account, BetterHelp displayed privacy reassurances directly on the screen.",
-            "options": [
-                {
-                    "id": "q-intake-assurance",
-                    "text": "Read the notice shown next to the intake questions",
-                    "leadsTo": "1.1.1.1"
-                },
-                {
-                    "id": "q-email-promise",
-                    "text": "Read the notice about email privacy",
-                    "leadsTo": "1.1.1.2"
-                }
-            ]
-        },
-        "1.1.1.1": {
-            "type": "policy",
-            "intro": "As visitors answered the intake questionnaire's mental-health questions, BetterHelp showed a reassurance alongside them. From January to September 2021 it read:",
-            "quote": "Rest assured — your health information will stay private between you and your counselor.",
-            "quoteTitle": "Intake questionnaire notice",
-            "evidence": "INTAKE_PRIVACY_ASSURANCE",
-            "options": []
-        },
-        "1.1.1.2": {
-            "type": "policy",
-            "intro": "During sign-up on Faithful Counseling, Pride Counseling, and Teen Counseling, BetterHelp displayed a \"Notes about the privacy of your email\" box stating:",
-            "quote": "Your email address is kept strictly private. It is never shared, sold or disclosed to anyone. Even your counselor won't know your real email address.",
-            "quoteTitle": "Notes about the privacy of your email",
-            "evidence": "EMAIL_STRICTLY_PRIVATE_PROMISE",
+            "description": "The intake questionnaire asked visitors detailed mental-health questions — for example, whether they were experiencing depression, were having thoughts of self-harm, were taking medication, or had previously been in therapy.",
+            "evidence": "INTAKE_COLLECTS_SENSITIVE",
             "options": []
         },
         "1.1.2": {
-            "description": "BetterHelp also published a written privacy policy describing how it used and shared users' information. The policy's wording changed over the years.",
-            "options": [
-                {
-                    "id": "q-policy-early",
-                    "text": "Read the privacy policy used from 2013 to 2018",
-                    "leadsTo": "1.1.2.1"
-                },
-                {
-                    "id": "q-policy-later",
-                    "text": "Read how the privacy policy changed in 2018",
-                    "leadsTo": "1.1.2.2"
-                }
-            ]
-        },
-        "1.1.2.1": {
-            "description": "From August 2013 to November 2018, BetterHelp's privacy policy said it used and disclosed users' information to connect them with therapists and to operate the service. It made no mention of using or disclosing that information for advertising, and said nothing about letting third parties use it for their own purposes.",
-            "evidence": "POLICY_EARLY_OMISSION",
-            "options": []
-        },
-        "1.1.2.2": {
-            "description": "From November 2018, BetterHelp's privacy policy affirmatively stated that it would use and disclose users' information only for limited purposes, such as to operate and improve the service. The stated purposes did not include advertising.",
-            "evidence": "POLICY_LATER_LIMITED_PURPOSES",
+            "description": "As visitors answered the intake questionnaire's mental-health questions, BetterHelp displayed a reassurance alongside them that read: \"Rest assured — your health information will stay private between you and your counselor.\"",
+            "imageSrc": "assets/betterhelp-intake-assurance.png",
+            "imageAttribution": "BetterHelp intake-questionnaire privacy assurance (FTC complaint, ¶25)",
+            "evidence": "INTAKE_PRIVACY_ASSURANCE",
             "options": []
         },
         "1.1.3": {
-            "description": "BetterHelp also signaled to users that it complied with HIPAA.",
+            "description": "After the questionnaire, BetterHelp asked visitors for an email address to create their account.",
             "options": [
                 {
-                    "id": "q-hipaa-seal",
-                    "text": "Look at the HIPAA seals BetterHelp displayed",
+                    "id": "q-email-notice",
+                    "text": "Read the notice about email privacy",
                     "leadsTo": "1.1.3.1"
                 },
                 {
-                    "id": "q-hipaa-review",
-                    "text": "Check whether anyone actually verified HIPAA compliance",
+                    "id": "q-email-meaning",
+                    "text": "Consider what providing an email address reveals",
                     "leadsTo": "1.1.3.2"
                 }
             ]
         },
         "1.1.3.1": {
-            "description": "From 2013 to December 2020, BetterHelp displayed \"HIPAA\" seals on its websites, placed among trust seals from other organizations, and its customer service representatives told users the service was \"HIPAA certified.\"",
-            "evidence": "HIPAA_SEAL",
+            "description": "During sign-up on Faithful Counseling, Pride Counseling, and Teen Counseling, BetterHelp displayed a \"Notes about the privacy of your email\" box stating: \"Your email address is kept strictly private. It is never shared, sold or disclosed to anyone. Even your counselor won't know your real email address.\"",
+            "imageSrc": "assets/betterhelp-email-privacy.png",
+            "imageAttribution": "BetterHelp \"Notes about the privacy of your email\" box (FTC complaint, ¶28)",
+            "evidence": "EMAIL_STRICTLY_PRIVATE_PROMISE",
             "options": []
         },
         "1.1.3.2": {
-            "description": "In fact, no government agency or other third party ever reviewed BetterHelp's privacy and security practices for HIPAA compliance, let alone determined that they met HIPAA's requirements.",
-            "evidence": "NO_HIPAA_REVIEW",
+            "description": "BetterHelp collected a user's email address only when that person took steps to seek therapy through the service. Because of that, a user's email address by itself identifies them as someone seeking or receiving mental-health treatment.",
+            "evidence": "EMAIL_REVEALS_THERAPY",
             "options": []
         },
         "1.2": {
-            "description": "When users signed up, BetterHelp collected their intake answers, email addresses, and other information, then used and shared it in several ways.",
+            "description": "BetterHelp published a written privacy policy describing how it used and shared users' information. Its wording changed over time.",
             "options": [
                 {
-                    "id": "q-disclosures",
-                    "text": "See what BetterHelp shared with advertising platforms",
+                    "id": "q-policy-earlier",
+                    "text": "Read the earlier privacy policy",
                     "leadsTo": "1.2.1"
                 },
                 {
-                    "id": "q-ad-use",
-                    "text": "See how BetterHelp used the information for advertising",
+                    "id": "q-policy-later",
+                    "text": "Read how the privacy policy was later rewritten",
                     "leadsTo": "1.2.2"
-                },
-                {
-                    "id": "q-third-party-use",
-                    "text": "Check what the receiving companies could do with the data",
-                    "leadsTo": "1.2.3"
                 }
             ]
         },
         "1.2.1": {
-            "description": "BetterHelp shared users' information with outside advertising platforms in more than one way.",
+            "description": "An earlier version of BetterHelp's privacy policy said it used and disclosed users' information to connect them with therapists and to operate the service. It made no mention of using or disclosing that information for advertising, and said nothing about letting third parties use it for their own purposes.",
+            "evidence": "POLICY_EARLY_OMISSION",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "BetterHelp later rewrote its privacy policy to state affirmatively that it would use and disclose users' information only for limited purposes, such as to operate and improve the service. The stated purposes did not include advertising.",
+            "evidence": "POLICY_LATER_LIMITED_PURPOSES",
+            "options": []
+        },
+        "1.3": {
+            "description": "BetterHelp displayed \"HIPAA\" seals on its websites, placed among trust seals from other organizations, and its customer service representatives told users the service was \"HIPAA certified.\"",
+            "imageSrc": "assets/betterhelp-hipaa-seal.png",
+            "imageAttribution": "BetterHelp HIPAA seal among other trust seals (FTC complaint, ¶65)",
+            "evidence": "HIPAA_SEAL",
+            "options": []
+        },
+        "1.4": {
+            "description": "Investigators traced how BetterHelp handled the information it collected from users.",
+            "options": [
+                {
+                    "id": "q-shared-platforms",
+                    "text": "Look at who received users' information",
+                    "leadsTo": "1.4.1"
+                },
+                {
+                    "id": "q-data-use",
+                    "text": "See how the information was used afterward",
+                    "leadsTo": "1.4.2"
+                },
+                {
+                    "id": "q-oversight",
+                    "text": "Check whether BetterHelp's practices were ever reviewed",
+                    "leadsTo": "1.4.3"
+                }
+            ]
+        },
+        "1.4.1": {
+            "description": "BetterHelp sent users' information to outside advertising platforms in more than one way.",
             "options": [
                 {
                     "id": "q-intake-to-fb",
                     "text": "See how BetterHelp shared users' intake answers",
-                    "leadsTo": "1.2.1.1"
+                    "leadsTo": "1.4.1.1"
                 },
                 {
-                    "id": "q-emails-to-advertisers",
+                    "id": "q-emails-shared",
                     "text": "See how BetterHelp shared users' email addresses",
-                    "leadsTo": "1.2.1.2"
+                    "leadsTo": "1.4.1.2"
                 }
             ]
         },
-        "1.2.1.1": {
+        "1.4.1.1": {
             "description": "BetterHelp placed Facebook's web beacons (tracking pixels) on its sites and used them to send Facebook \"Events\" that recorded users' answers to the intake questionnaire — for example, that a user had previously been in therapy.",
             "evidence": "SHARED_INTAKE_EVENTS_FB",
             "options": []
         },
-        "1.2.1.2": {
+        "1.4.1.2": {
             "description": "BetterHelp uploaded users' email addresses to Facebook to match them to Facebook accounts for advertising, and disclosed the same addresses to Snapchat, Criteo, and Pinterest to target ads.",
             "evidence": "DISCLOSED_EMAILS_TO_ADVERTISERS",
             "options": []
         },
-        "1.2.2": {
-            "description": "BetterHelp used users' health information to target and optimize its advertising. For example, it drew on Pride Counseling users' mental-health status and LGBTQ identity to find and target similar people with ads on Facebook.",
+        "1.4.2": {
+            "description": "BetterHelp put the information it collected to further use, and so did the platforms it shared the data with.",
+            "options": [
+                {
+                    "id": "q-ad-optimization",
+                    "text": "See how BetterHelp itself used the information",
+                    "leadsTo": "1.4.2.1"
+                },
+                {
+                    "id": "q-third-party-terms",
+                    "text": "Check what the receiving companies could do with the data",
+                    "leadsTo": "1.4.2.2"
+                }
+            ]
+        },
+        "1.4.2.1": {
+            "description": "BetterHelp used the health information it collected to run and optimize its own advertising. For example, it drew on Pride Counseling users' mental-health status and LGBTQ identity to build audiences of similar people to target with ads on Facebook.",
             "evidence": "USED_HEALTH_FOR_AD_OPTIMIZATION",
             "options": []
         },
-        "1.2.3": {
+        "1.4.2.2": {
             "description": "When BetterHelp shared users' information with Facebook, Pinterest, and other platforms, it did not contractually limit how they could use it. Those companies' standard terms let them use the data for their own purposes, including research and product development.",
             "evidence": "THIRD_PARTY_OWN_USE",
             "options": []
         },
-        "1.3": {
-            "description": "Whether information counts as sensitive health information depends on what it can reveal about a person. Two aspects of BetterHelp's data make this clear.",
-            "options": [
-                {
-                    "id": "q-email-reveals",
-                    "text": "Consider what a user's email address alone reveals",
-                    "leadsTo": "1.3.1"
-                },
-                {
-                    "id": "q-intake-content",
-                    "text": "Consider what the intake questionnaire asked",
-                    "leadsTo": "1.3.2"
-                }
-            ]
-        },
-        "1.3.1": {
-            "description": "BetterHelp collected a user's email address only when that person took steps to seek therapy through the service. So sharing a user's email address with an outside company also reveals that the person was seeking or receiving mental-health treatment.",
-            "evidence": "EMAIL_REVEALS_THERAPY",
-            "options": []
-        },
-        "1.3.2": {
-            "description": "The intake questionnaire asked visitors detailed mental-health questions — for example, whether they were experiencing depression, were having thoughts of self-harm, were taking medication, or had previously been in therapy.",
-            "evidence": "INTAKE_COLLECTS_SENSITIVE",
+        "1.4.3": {
+            "description": "No government agency or other third party ever reviewed BetterHelp's privacy and security practices for HIPAA compliance, let alone determined that they met HIPAA's requirements.",
+            "evidence": "NO_HIPAA_REVIEW",
             "options": []
         }
     },
@@ -220,17 +210,17 @@
             "key": "SA-2"
         },
         "POLICY_EARLY_OMISSION": {
-            "title": "BetterHelp's 2013–2018 privacy policy never mentioned advertising or letting third parties use data for their own purposes.",
+            "title": "An earlier BetterHelp privacy policy never mentioned advertising or third parties' own use of the data.",
             "category": "PRIVACY POLICY",
             "key": "PP-1"
         },
         "POLICY_LATER_LIMITED_PURPOSES": {
-            "title": "BetterHelp's 2018 privacy policy affirmatively claimed it used data only for limited purposes, excluding advertising.",
+            "title": "BetterHelp's later privacy policy affirmatively claimed it used data only for limited purposes, excluding advertising.",
             "category": "PRIVACY POLICY",
             "key": "PP-2"
         },
         "HIPAA_SEAL": {
-            "title": "BetterHelp displayed HIPAA seals and called itself \"HIPAA certified,\" implying an authority had approved its practices.",
+            "title": "BetterHelp displayed HIPAA seals on its websites and told users it was \"HIPAA certified.\"",
             "category": "HIPAA",
             "key": "H-1"
         },
@@ -255,12 +245,12 @@
             "key": "DS-3"
         },
         "USED_HEALTH_FOR_AD_OPTIMIZATION": {
-            "title": "BetterHelp used users' mental-health and LGBTQ information to target and optimize its advertising.",
+            "title": "BetterHelp used users' mental-health and LGBTQ information to run and optimize its own advertising.",
             "category": "ADVERTISING USE",
             "key": "AU-1"
         },
         "EMAIL_REVEALS_THERAPY": {
-            "title": "Because BetterHelp collected emails only from therapy seekers, sharing an email revealed the person sought mental-health treatment.",
+            "title": "BetterHelp collected emails only from therapy seekers, so an email alone identified someone seeking treatment.",
             "category": "SENSITIVITY",
             "key": "SN-1"
         },
@@ -290,7 +280,7 @@
                     "claim": "POLICY_LATER_LIMITED_PURPOSES",
                     "actual_practice": "USED_HEALTH_FOR_AD_OPTIMIZATION",
                     "topic": "the use of health information for advertising",
-                    "correctReportFeedback": "BetterHelp's 2018 privacy policy affirmatively stated it used and disclosed users' information only for limited purposes that did not include advertising, but BetterHelp used users' health information to target and optimize its advertising. Because the policy made a false affirmative claim (rather than merely staying silent), this is a misrepresentation prohibited under FTC Act §5(a)."
+                    "correctReportFeedback": "BetterHelp's later privacy policy affirmatively stated it used and disclosed users' information only for limited purposes that did not include advertising, yet BetterHelp used users' health information to run and optimize its own advertising. Because the policy made a false affirmative claim (rather than merely staying silent), this is a misrepresentation prohibited under FTC Act §5(a)."
                 },
                 {
                     "claim": "HIPAA_SEAL",
@@ -307,13 +297,13 @@
                     "deficient_disclosure": "POLICY_EARLY_OMISSION",
                     "undisclosed_practice": "THIRD_PARTY_OWN_USE",
                     "topic": "third parties' use of the shared data",
-                    "correctReportFeedback": "From 2013 to 2018, BetterHelp's privacy policy said nothing about letting outside companies use users' information for their own purposes. Yet BetterHelp shared the data with Facebook and Pinterest without limiting how they could use it, and their terms let them use it for their own research and product development. Staying silent about this practice — an omission rather than a false claim — is a deceptive failure to disclose under FTC Act §5(a)."
+                    "correctReportFeedback": "BetterHelp's earlier privacy policy said nothing about letting outside companies use users' information for their own purposes. Yet BetterHelp shared the data with Facebook and Pinterest without limiting how they could use it, and their terms let them use it for their own research and product development. Staying silent about this practice — an omission rather than a false claim — is a deceptive failure to disclose under FTC Act §5(a)."
                 },
                 {
                     "deficient_disclosure": "POLICY_EARLY_OMISSION",
                     "undisclosed_practice": "USED_HEALTH_FOR_AD_OPTIMIZATION",
                     "topic": "using health information for advertising",
-                    "correctReportFeedback": "From 2013 to 2018, BetterHelp's privacy policy made no mention of using users' information for advertising, yet BetterHelp used their health information to target and optimize ads. Because the policy stayed silent about this practice (an omission rather than a false claim), this is a deceptive failure to disclose under FTC Act §5(a)."
+                    "correctReportFeedback": "BetterHelp's earlier privacy policy made no mention of using users' information for advertising, yet BetterHelp used their health information to run and optimize its own advertising. Because the policy stayed silent about this practice (an omission rather than a false claim), this is a deceptive failure to disclose under FTC Act §5(a)."
                 }
             ]
         }
