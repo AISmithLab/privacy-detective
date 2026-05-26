@@ -78,6 +78,16 @@ Conventions:
   *Caveat:* source layout removes signposting but doesn't by itself guarantee
   difficulty — supplying confusable, plausible-but-wrong per-field alternatives
   is a separate concern.
+- **C5b — No unintroduced definite references.** A description must not refer to
+  an entity with a definite article ("the child", "the parent", "the photo")
+  unless it was introduced by the start node, by an ancestor on *every* path to
+  this node, or within this node itself. When a fact only holds under a condition
+  revealed elsewhere, state it conditionally ("if a user's birthdate showed they
+  were under 13, …") rather than asserting the condition as already known. (A
+  consent node reachable directly from the start can't open with "the child's
+  sign-up data" — say "the sign-up information" and gate the child case on the
+  birthdate.) A specialization of C5: order-independent comprehension fails the
+  moment a node presumes an entity a player may not have met yet.
 - **C6 — Single start.** Exactly one `startNode`, introducing the
   company/product/situation in neutral, descriptive terms. Its id is the Dewey
   root `"1"` (C24).
@@ -212,14 +222,31 @@ Conventions:
   report. (Generalizes C22 to all investigation text. Say "Twitter used the data
   it collected for security to target advertising," not "…, contrary to its
   promise not to process data incompatibly.")
-- **C16c — Drop incidental dates.** When a date/range merely marks *when* a
-  practice occurred and the violation doesn't turn on it, omit it and state the
-  practice in neutral past tense ("Xbox required children to provide a phone
-  number"). **Keep** load-bearing timing: relative sequence that *is* the
+- **C16c — Drop incidental dates and quantities.** When a date/range merely marks
+  *when* a practice occurred and the violation doesn't turn on it, omit it and
+  state the practice in neutral past tense ("Xbox required children to provide a
+  phone number"). **Keep** load-bearing timing: relative sequence that *is* the
   violation or a C11 disambiguator (data collected *before* a parent is
   involved; a photo uploaded *after* approval); a change over time that is the
   charged conduct; or a charged duration (prefer "indefinitely"/"for years" over
-  dates). Note in the report which dates were dropped and kept.
+  dates). The same rule governs counts/quantities: **keep** a figure that measures
+  a charged legal element or the evidence for one — the size of the protected
+  child population (~218,000 under-13 users) establishing that children used the
+  service, or a charged duration ("indefinitely"); **drop** a figure that merely
+  sizes a practice whose illegality doesn't depend on magnitude (the ~10 million
+  retained sign-ups). *Test: would the violation analysis change if the number
+  changed or disappeared? If no, drop it.* Note in the report which dates and
+  figures were dropped and kept.
+- **C16d — Omissions: lead with what was disclosed, name the gap once.** An
+  omission lives in an *absence*, so the missing item must be named or the player
+  can't spot it. Lead the description with what the notice actually did ("directed
+  parents to the general Privacy Statement"); then name the undisclosed item once,
+  as a flat closing fact ("It did not mention that Xbox would collect a photo that
+  can show the child's likeness") — never the headline, never with "failed
+  to"/"even though," and never tied to the collected practice or legal duty (that
+  inference stays the player's, plus C13). The **evidence** mirrors this shape and
+  must name the item, to fill the omission slot unambiguously (C11) — a
+  deliberate, omission-only relaxation of **C7**.
 
 ## Size and Shape
 
@@ -272,6 +299,15 @@ Conventions:
   where Twitter asks for a phone number for two-factor authentication.") Pair
   with C6a: if the start withholds a specific, the options out of it must not
   reintroduce it.
+- **C22b — Option order tracks the description.** When a node's description
+  mentions several things its options drill into, list the options in the order
+  those things appear in the description, so each reads as asking for more detail
+  on something just mentioned ("see what details are required" before "review the
+  checkboxes," matching a description that names details then checkboxes). Players
+  may still explore branches in any order (C5), so this is a readability aid, not
+  a dependency. *Caveat:* a diagram renderer (e.g. Mermaid in `review.html`) may
+  lay sibling choices out in its own order — verify option order against the JSON
+  or the running game, not the diagram.
 - **C23 — Asset references must resolve.** Any `imageSrc` must point to an
   existing file (or one listed as a to-be-added asset in the report). Don't
   invent paths.
