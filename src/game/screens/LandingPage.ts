@@ -9,9 +9,6 @@ interface LevelInfo {
 }
 
 export class LandingPage extends BaseScreen {
-  private static readonly PAGE_SIZE = 3
-  private currentPage = 0
-
   private readonly levels: LevelInfo[] = [
     {
       id: 'easyhealthcare',
@@ -80,103 +77,100 @@ export class LandingPage extends BaseScreen {
     this.render()
   }
 
-  private get totalPages(): number {
-    return Math.max(1, Math.ceil(this.levels.length / LandingPage.PAGE_SIZE))
-  }
-
   render(): void {
-    // Clamp in case the page index is stale (e.g. the level list shrank).
-    this.currentPage = Math.min(Math.max(this.currentPage, 0), this.totalPages - 1)
-
-    const isFirst = this.currentPage === 0
-    const isLast = this.currentPage === this.totalPages - 1
-
     this.element.innerHTML = `
       <div class="landing-container">
-        <div class="levels-viewport">
-          <button class="levels-nav levels-nav-prev" aria-label="Previous page" ${isFirst ? 'disabled' : ''}>&#8249;</button>
-          <div class="landing-title-container" data-title="Privacy Detective">
-            <div class="levels-section" id="levels-section">
-              <div class="levels-list">
-                ${this.renderLevelCards()}
-              </div>
+        <div class="landing-title-container" data-title="Privacy Detective">
+          <div class="levels-section" id="levels-section">
+            <div class="levels-list">
+              ${this.renderLevelCards()}
             </div>
           </div>
-          <button class="levels-nav levels-nav-next" aria-label="Next page" ${isLast ? 'disabled' : ''}>&#8250;</button>
+          <div class="levels-scroll-cue" aria-hidden="true">&#9660; more</div>
         </div>
-        ${this.renderPagination()}
       </div>
     `
 
     this.attachEventListeners()
+    this.setupScrollAffordance()
   }
 
   private renderLevelCards(): string {
-    const start = this.currentPage * LandingPage.PAGE_SIZE
-    const pageLevels = this.levels.slice(start, start + LandingPage.PAGE_SIZE)
-
-    return pageLevels.map(level => this.renderLevelCard(level)).join('')
-  }
-
-  private renderPagination(): string {
-    if (this.totalPages <= 1) return ''
-
-    const dots = Array.from({ length: this.totalPages }, (_, i) =>
-      `<span class="levels-dot ${i === this.currentPage ? 'active' : ''}" data-page="${i}"></span>`
-    ).join('')
-
-    return `<div class="levels-pagination">${dots}</div>`
+    return this.levels.map(level => this.renderLevelCard(level)).join('')
   }
 
   private renderLevelCard(level: LevelInfo): string {
-    const availableClass = level.available ? 'available' : 'locked'
-
-    return `
-      <div class="level-card ${availableClass}" data-level-id="${level.id}">
+    if (!level.available) {
+      return `
+      <div class="level-card locked" data-level-id="${level.id}">
         <div class="level-card-content">
           <h3 class="level-title">${level.title}</h3>
           <p class="level-description">${level.description}</p>
-          ${level.available ?
-        '<button class="level-play-btn">Start Investigation</button>' :
-        '<button class="level-play-btn level-locked-btn" disabled>Locked</button>'
-      }
+          <span class="level-locked-label">Locked</span>
+        </div>
+      </div>
+    `
+    }
+
+    // No button: the whole card is the click target, so it carries the button
+    // semantics (role/tabindex) and lights up on hover via CSS.
+    return `
+      <div class="level-card available" data-level-id="${level.id}" role="button" tabindex="0" aria-label="Start investigation: ${level.title}">
+        <div class="level-card-content">
+          <h3 class="level-title">${level.title}</h3>
+          <p class="level-description">${level.description}</p>
         </div>
       </div>
     `
   }
 
-  private goToPage(page: number): void {
-    const clamped = Math.min(Math.max(page, 0), this.totalPages - 1)
-    if (clamped === this.currentPage) return
-    this.currentPage = clamped
-    this.render()
+  // Recomputes the scroll-state classes (set on render and on each scroll/
+   // resize). Reassigned in setupScrollAffordance once the elements exist.
+  private refreshScrollAffordance: () => void = () => {}
+
+  // Hidden scrollbar means the only "there's more below" signal is the bottom
+  // fade + cue, so the box gets can-scroll-up/can-scroll-down classes that CSS
+  // keys the fade and cue off of.
+  private setupScrollAffordance(): void {
+    const section = this.element.querySelector('.levels-section') as HTMLElement | null
+    const box = this.element.querySelector('.landing-title-container') as HTMLElement | null
+    if (!section || !box) return
+
+    this.refreshScrollAffordance = () => {
+      const maxScroll = section.scrollHeight - section.clientHeight
+      const scrollable = maxScroll > 1
+      box.classList.toggle('can-scroll-up', scrollable && section.scrollTop > 1)
+      box.classList.toggle('can-scroll-down', scrollable && section.scrollTop < maxScroll - 1)
+    }
+
+    section.addEventListener('scroll', this.refreshScrollAffordance, { passive: true })
+    window.addEventListener('resize', this.refreshScrollAffordance)
+    this.refreshScrollAffordance()
+  }
+
+  // scrollHeight/clientHeight are only meaningful once the element is in the DOM,
+  // which is guaranteed by the time the screen is shown.
+  protected onShow(): void {
+    this.refreshScrollAffordance()
   }
 
   private attachEventListeners(): void {
-    // Level selection buttons
     const levelCards = this.element.querySelectorAll('.level-card.available')
     levelCards.forEach(card => {
       const levelId = card.getAttribute('data-level-id')
-      const playButton = card.querySelector('.level-play-btn')
-
-      playButton?.addEventListener('click', () => {
+      const startLevel = () => {
         console.log(`Starting level: ${levelId}`)
         this.eventBus.emit('game:start-level', levelId)
-      })
-    })
+      }
 
-    // Pagination controls
-    const prevButton = this.element.querySelector('.levels-nav-prev')
-    prevButton?.addEventListener('click', () => this.goToPage(this.currentPage - 1))
-
-    const nextButton = this.element.querySelector('.levels-nav-next')
-    nextButton?.addEventListener('click', () => this.goToPage(this.currentPage + 1))
-
-    const dots = this.element.querySelectorAll('.levels-dot')
-    dots.forEach(dot => {
-      dot.addEventListener('click', () => {
-        const page = Number(dot.getAttribute('data-page'))
-        this.goToPage(page)
+      card.addEventListener('click', startLevel)
+      // Keyboard support, since the click target is a <div> with role="button".
+      card.addEventListener('keydown', event => {
+        const key = (event as KeyboardEvent).key
+        if (key === 'Enter' || key === ' ') {
+          event.preventDefault()
+          startLevel()
+        }
       })
     })
   }

@@ -68,29 +68,39 @@ body::before {
 
 /* Landing Page */
 .landing-container {
-    flex: 1;
     display: flex;
     flex-direction: column;
+    /* Vertically center the (now short) box in the viewport. */
     justify-content: center;
     align-items: center;
     /* width:100% gives the container a definite width (instead of shrinking to
-       its content), so the bordered box and arrows size predictably and the box
-       stays the same width across pages. max-width + auto margins still center
-       it on very wide screens. */
+       its content), so the bordered box sizes predictably. max-width + auto
+       margins still center it on very wide screens. */
     width: 100%;
     max-width: 1400px;
     margin: 0 auto;
-    height: 100vh;
+    /* An explicit, bounded height is what actually caps the page: the ancestors
+       are all min-height:100vh with no ceiling, so flex:1 would just grow with
+       the content. 40px = the .screen wrapper's 20px top+bottom padding, so
+       container + that padding = exactly one viewport and the page never
+       scrolls. The dvh variant overrides on browsers that support it, avoiding
+       the mobile address-bar overshoot. The cards scroll inside the box. */
+    flex: none;
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
     overflow: hidden;
-    padding: 20px;
+    padding: 60px 20px;
 }
 
 .landing-title-container {
     background: #fffef8;
     border: 3px solid #2d2a1e;
     border-radius: 0;
-    padding: 60px;
-    padding-top: 80px;
+    /* Generous top (clears the title tab), normal sides, tight bottom so the
+       scrolling cards reach close to the bottom border instead of leaving a
+       white shelf — and so that reclaimed height lets one more row's borders
+       show. */
+    padding: 80px 60px 16px;
     box-shadow:
         0 2px 4px rgba(45, 42, 30, 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
@@ -98,6 +108,16 @@ body::before {
     font-family: 'Inter', sans-serif;
     width: 100%;
     max-width: 1200px;
+    /* Wrap the cards: shrink to content (so a short grid leaves no empty space
+       at the bottom) but cap at the container height (so a tall grid scrolls
+       inside via .levels-section). No overflow:hidden here — it would clip the
+       title tab, which sits above the box's top edge; the inner levels-section
+       does the scroll-clipping. */
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 .landing-title-container::before {
@@ -271,130 +291,103 @@ body::before {
     animation: fadeInUp 0.8s ease-out;
 }
 
-/* Levels Section */
-/* Carousel row: prev arrow | bordered box | next arrow */
-.levels-viewport {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: 24px;
-    width: 100%;
-}
-
-/* The bordered box keeps a fixed (viewport-based) width so it does not resize
-   between pages — e.g. the last page with fewer cards. The width is independent
-   of the card count, and reserves room for the flanking arrows so it never
-   overflows. Fewer cards simply center within the same-width box. */
-.levels-viewport .landing-title-container {
-    flex: 0 0 auto;
-    width: min(1140px, calc(100vw - 220px));
-}
-
+/* Levels Section — the scroll region inside the box. The box shrinks to wrap
+   this, so capping its height here caps the box: ~2 card rows tall (each row is
+   roughly 207px + a 30px grid gap) plus a partial third row to signal that more
+   cards are below. Tune this single value to show more/fewer rows. */
 .levels-section {
-    padding: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 540px;
+    overflow-y: auto;
+    /* 4px inset on top/sides so edge cards' left tab, offset shadow, and focus
+       outline aren't clipped against the scroll boundary. The larger bottom
+       inset is scroll-end breathing room: combined with the box's 16px bottom
+       padding it gives the last row ~80px below it (matching the box's 80px top
+       padding) when scrolled to the end, without adding a permanent shelf. */
+    padding: 4px 4px 64px;
     width: 100%;
     margin: 0 auto;
-    display: flex;
-    justify-content: center;
-    align-items: stretch;
+    /* Hide the native scrollbar; scrollability is signalled by the edge fade
+       and the "more" cue instead. Scrolling still works via wheel/trackpad/
+       touch/keyboard. */
+    scrollbar-width: none;            /* Firefox */
+    -ms-overflow-style: none;         /* legacy Edge */
+    /* Edge fade sizes, set by JS (0 = no fade). One mask covers both ends so any
+       combination of top/bottom fade works; at 0px each end is fully opaque. */
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
 }
 
-.levels-list {
-    display: flex;
-    flex-direction: row;
-    gap: 30px;
-    /* Left-align so a page with fewer than 3 cards packs to the left instead of
-       centering. Full pages fill the row, so this is only visible on short pages. */
-    justify-content: flex-start;
-    align-items: stretch;
-    flex-wrap: nowrap;
-    flex: 1;
+.levels-section::-webkit-scrollbar {
+    display: none;                    /* Chrome/Safari/WebKit */
 }
 
-/* Pagination arrows */
-.levels-nav {
-    flex: 0 0 auto;
-    align-self: center;
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fffef8;
-    color: #2d2a1e;
-    border: 2px solid #2d2a1e;
-    border-radius: 4px;
+/* JS toggles these on the box as the user scrolls. */
+.landing-title-container.can-scroll-up .levels-section {
+    --fade-top: 40px;
+}
+
+.landing-title-container.can-scroll-down .levels-section {
+    --fade-bottom: 56px;
+}
+
+/* "more" cue floating over the bottom fade; decorative (aria-hidden). */
+.levels-scroll-cue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    text-align: center;
     font-family: 'Courier Prime', monospace;
-    font-size: 1.8rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow:
-        0 3px 0 #2d2a1e,
-        0 4px 6px rgba(45, 42, 30, 0.2);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #2d2a1e;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 
-.levels-nav:hover:not(:disabled) {
-    transform: translateY(2px);
-    background: #fff8e1;
-    box-shadow:
-        0 1px 0 #2d2a1e,
-        0 2px 4px rgba(45, 42, 30, 0.2);
+.landing-title-container.can-scroll-down .levels-scroll-cue {
+    opacity: 1;
+    animation: scroll-cue-bob 1.6s ease-in-out infinite;
 }
 
-.levels-nav:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-    box-shadow: none;
-    transform: none;
+@keyframes scroll-cue-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
 }
 
-/* Pagination dots */
-.levels-pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    margin-top: 30px;
+/* Responsive grid: columns are sized by the viewport, not the card count, so
+   they reflow automatically (3–4 across on desktop down to 1 on mobile) without
+   per-breakpoint rules. */
+.levels-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    align-items: stretch;
 }
 
-.levels-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 2px solid #2d2a1e;
-    background: #fffef8;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.levels-dot:hover {
-    background: #fff8e1;
-}
-
-.levels-dot.active {
-    background: #6b9b8a;
-    border-color: #2d2a1e;
-}
-
+/* Speaks the same grammar as the investigation options/buttons it leads into:
+   square corners, black ink border, a teal left-edge index tab, and a hard
+   offset shadow — no rounded corners, soft blur, or glow. */
 .level-card {
     background: #fffef8;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 25px;
+    border: 2px solid #2d2a1e;
+    border-left: 6px solid #6b9b8a;
     box-shadow:
-        0 2px 4px rgba(45, 42, 30, 0.15),
-        0 0 0 1px rgba(139, 125, 95, 0.2),
+        0 4px 0 #2d2a1e,
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    border: 2px solid #8b7d5f;
-    border-top: 4px solid #6b9b8a;
     transition: all 0.2s ease;
     position: relative;
-    overflow: visible;
     font-family: 'Inter', sans-serif;
-    flex: 1 1 0;
     min-width: 0;
-    max-width: 350px;
     display: flex;
     flex-direction: column;
 }
@@ -403,26 +396,45 @@ body::before {
     cursor: pointer;
 }
 
+/* No button: the whole card is the target. Hovering presses it down — the
+   offset shadow compresses, like the report button — and the left tab turns
+   the old play button's yellow and thickens slightly. The other three borders
+   stay black. */
 .level-card.available:hover {
-    transform: translateY(-2px);
+    transform: translateY(2px);
+    border-left-width: 8px;
+    border-left-color: #ffc107;
     box-shadow:
-        0 4px 8px rgba(45, 42, 30, 0.2),
-        0 0 0 1px rgba(139, 125, 95, 0.3),
+        0 2px 0 #2d2a1e,
         inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    border-top-color: #7fb3a3;
+}
+
+.level-card.available:active {
+    transform: translateY(4px);
+    box-shadow:
+        0 0 0 #2d2a1e,
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.level-card.available:focus-visible {
+    outline: 2px solid #6b9b8a;
+    outline-offset: 3px;
 }
 
 .level-card.locked {
     opacity: 0.5;
     background: #f5f0d8;
     border-color: #c4b8a0;
-    border-top-color: #c4b8a0;
+    border-left-color: #c4b8a0;
+    box-shadow:
+        0 4px 0 #c4b8a0,
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .level-card-content {
     display: flex;
     flex-direction: column;
-    gap: 25px;
+    gap: 20px;
     height: 100%;
 }
 
@@ -439,115 +451,38 @@ body::before {
     line-height: 1.6;
     font-size: 0.95rem;
     margin: 0;
-    /* Reserve a uniform block (4 lines) so cards stay the same height across
-       pages even when descriptions wrap to a different number of lines. */
+    /* Reserve a uniform block (4 lines) so cards in a row stay the same height
+       even when descriptions wrap to a different number of lines. */
     min-height: 6.4em;
 }
 
-.level-play-btn {
-    width: 100%;
-    padding: 12px 20px;
-    background: linear-gradient(135deg, #ffd93d 0%, #ffc107 100%);
-    color: #2d2a1e;
-    border: 2px solid #2d2a1e;
-    border-radius: 4px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
+.level-locked-label {
     font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    box-shadow:
-        0 3px 0 #2d2a1e,
-        0 4px 6px rgba(45, 42, 30, 0.2);
-}
-
-.level-play-btn:hover {
-    transform: translateY(2px);
-    box-shadow:
-        0 1px 0 #2d2a1e,
-        0 2px 4px rgba(45, 42, 30, 0.2);
-    background: linear-gradient(135deg, #ffe066 0%, #ffca28 100%);
-}
-
-.level-locked-btn {
-    background: linear-gradient(135deg, #c4b8a0 0%, #a89d87 100%) !important;
-    color: #2d2a1e !important;
-    border: 2px solid #8b7d5f !important;
-    cursor: not-allowed !important;
-    opacity: 0.6;
-}
-
-.level-locked-btn:hover {
-    transform: none !important;
-    box-shadow:
-        0 3px 0 #2d2a1e,
-        0 4px 6px rgba(45, 42, 30, 0.2) !important;
-    background: linear-gradient(135deg, #c4b8a0 0%, #a89d87 100%) !important;
+    letter-spacing: 0.5px;
+    color: #a89d87;
 }
 
 
 /* Responsive Design for Level Selection */
 @media (max-width: 768px) {
     .landing-container {
-        height: auto;
-        min-height: 100vh;
-        padding: 20px;
-        gap: 30px;
+        padding: 40px 20px;
     }
 
     .landing-title-container {
         padding: 20px 15px;
-    }
-
-    /* On narrow screens there isn't room to flank the box with arrows, so the
-       box takes the full width and the arrows float over its left/right edges. */
-    .levels-viewport {
-        position: relative;
-        gap: 0;
-    }
-
-    .levels-viewport .landing-title-container {
-        width: 100%;
-    }
-
-    .levels-section {
-        padding: 0;
+        padding-top: 40px;
     }
 
     .levels-list {
         gap: 15px;
-        flex-wrap: wrap;
-    }
-
-    .levels-nav {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        z-index: 2;
-        width: 34px;
-        height: 34px;
-        font-size: 1.3rem;
-    }
-
-    .levels-nav:hover:not(:disabled) {
-        transform: translateY(-50%) translateY(2px);
-    }
-
-    .levels-nav-prev {
-        left: -6px;
-    }
-
-    .levels-nav-next {
-        right: -6px;
     }
 
     .level-card {
         padding: 20px;
-        flex: 1 1 100%;
-        min-width: 0;
-        max-width: none;
     }
 }
 
@@ -3098,18 +3033,14 @@ body::before {
 
     .levels-section {
         width: 100%;
-        padding: 0;
     }
 
     .levels-list {
         gap: 15px;
-        flex-wrap: wrap;
     }
 
     .level-card {
-        flex: 1 1 100%;
         min-width: 0;
-        max-width: none;
         padding: 15px;
     }
 

@@ -5,16 +5,15 @@ import { EventBus } from '@/game/core/EventBus'
 import { LandingPage } from '@/game/screens/LandingPage'
 
 /**
- * Regression guard for the landing page case list + pagination.
+ * Regression guard for the landing page case grid.
  *
  * The homepage renders from a hardcoded `levels` array, NOT from the case files
  * in src/game/data/cases/. Adding a case JSON without a matching card silently
- * hides it (this is why only 3 of the cases originally showed). Cards are now
- * paginated 3 at a time, so the test pages through every page to collect the
- * full rendered set and compares it to the case files on disk.
+ * hides it (this is why only 3 of the cases originally showed). All cards now
+ * render together in a responsive grid, so the test reads the full rendered set
+ * in one pass and compares it to the case files on disk.
  */
 const CASES_DIR = resolve(__dirname, '../../../src/game/data/cases')
-const PAGE_SIZE = 3
 
 function caseIdsFromDisk(): string[] {
     return readdirSync(CASES_DIR)
@@ -25,29 +24,15 @@ function caseIdsFromDisk(): string[] {
         })
 }
 
-function cardIdsOnCurrentPage(page: LandingPage): string[] {
+function renderedCardIds(page: LandingPage): string[] {
     const cards = page.getElement().querySelectorAll('.level-card[data-level-id]')
     return Array.from(cards).map(c => c.getAttribute('data-level-id') as string)
 }
 
-// Walks the carousel from the first page to the last, clicking "next" each time,
-// and returns the ids seen across all pages (in order, no dedup).
-function allRenderedCardIds(page: LandingPage): string[] {
-    const seen: string[] = []
-    // Guard against an infinite loop if "next" ever fails to advance.
-    for (let guard = 0; guard < 100; guard++) {
-        seen.push(...cardIdsOnCurrentPage(page))
-        const next = page.getElement().querySelector('.levels-nav-next') as HTMLButtonElement | null
-        if (!next || next.disabled) break
-        next.click()
-    }
-    return seen
-}
-
 describe('LandingPage — every case file has a card', () => {
-    it('renders one card per case JSON on disk across all pages', () => {
+    it('renders one card per case JSON on disk', () => {
         const onDisk = caseIdsFromDisk().sort()
-        const rendered = [...new Set(allRenderedCardIds(new LandingPage(new EventBus())))].sort()
+        const rendered = [...new Set(renderedCardIds(new LandingPage(new EventBus())))].sort()
 
         const missing = onDisk.filter(id => !rendered.includes(id))
         expect(missing, `case files with no landing-page card: ${missing.join(', ')}`).toEqual([])
@@ -55,51 +40,45 @@ describe('LandingPage — every case file has a card', () => {
 
     it('does not render cards for cases that have no JSON file', () => {
         const onDisk = caseIdsFromDisk()
-        const rendered = allRenderedCardIds(new LandingPage(new EventBus()))
+        const rendered = renderedCardIds(new LandingPage(new EventBus()))
 
         const orphans = rendered.filter(id => !onDisk.includes(id))
         expect(orphans, `landing-page cards with no case file: ${orphans.join(', ')}`).toEqual([])
     })
 })
 
-describe('LandingPage — pagination', () => {
-    it('shows at most PAGE_SIZE cards per page', () => {
+describe('LandingPage — grid', () => {
+    it('renders all cases at once (no pagination)', () => {
         const page = new LandingPage(new EventBus())
-        expect(cardIdsOnCurrentPage(page).length).toBeLessThanOrEqual(PAGE_SIZE)
+        const rendered = renderedCardIds(page)
+
+        // Every case is visible in a single render — no carousel controls remain.
+        expect(rendered.length).toBe(caseIdsFromDisk().length)
+        expect(page.getElement().querySelector('.levels-nav')).toBeNull()
+        expect(page.getElement().querySelector('.levels-pagination')).toBeNull()
     })
 
-    it('disables the prev arrow on the first page', () => {
-        const page = new LandingPage(new EventBus())
-        const prev = page.getElement().querySelector('.levels-nav-prev') as HTMLButtonElement
-        const next = page.getElement().querySelector('.levels-nav-next') as HTMLButtonElement
-        expect(prev.disabled).toBe(true)
-        expect(next.disabled).toBe(false)
+    it('renders each card with no duplicates', () => {
+        const rendered = renderedCardIds(new LandingPage(new EventBus()))
+        expect(new Set(rendered).size).toBe(rendered.length)
     })
 
-    it('advances to a fresh set of cards when next is clicked', () => {
+    it('renders a decorative scroll cue for the hidden-scrollbar overflow', () => {
         const page = new LandingPage(new EventBus())
-        const firstPage = cardIdsOnCurrentPage(page)
-
-        const next = page.getElement().querySelector('.levels-nav-next') as HTMLButtonElement
-        next.click()
-
-        const secondPage = cardIdsOnCurrentPage(page)
-        expect(secondPage).not.toEqual(firstPage)
-        // No card repeats between consecutive pages.
-        expect(secondPage.some(id => firstPage.includes(id))).toBe(false)
-        // The prev arrow is now enabled.
-        const prev = page.getElement().querySelector('.levels-nav-prev') as HTMLButtonElement
-        expect(prev.disabled).toBe(false)
+        const cue = page.getElement().querySelector('.levels-scroll-cue')
+        expect(cue).not.toBeNull()
+        expect(cue?.getAttribute('aria-hidden')).toBe('true')
     })
 
-    it('disables the next arrow on the last page', () => {
-        const page = new LandingPage(new EventBus())
-        let next = page.getElement().querySelector('.levels-nav-next') as HTMLButtonElement | null
-        for (let guard = 0; guard < 100 && next && !next.disabled; guard++) {
-            next.click()
-            next = page.getElement().querySelector('.levels-nav-next') as HTMLButtonElement | null
-        }
-        expect(next).not.toBeNull()
-        expect((next as HTMLButtonElement).disabled).toBe(true)
+    it('emits game:start-level with the case id when the whole card is clicked', () => {
+        const bus = new EventBus()
+        let received: string | undefined
+        bus.on('game:start-level', (id: string) => { received = id })
+
+        const page = new LandingPage(bus)
+        const card = page.getElement().querySelector('.level-card.available[data-level-id]') as HTMLElement
+        card.click()
+
+        expect(received).toBe(card.getAttribute('data-level-id'))
     })
 })
