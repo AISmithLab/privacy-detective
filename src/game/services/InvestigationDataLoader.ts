@@ -18,6 +18,10 @@ export interface InvestigationNode {
     quoteTitle?: string
     imageSrc?: string
     imageAttribution?: string
+    // 1-based index of the description sentence the image illustrates. When set,
+    // the image is shown only while that sentence is on screen (not on every
+    // sentence "page"). Omit to keep the image visible throughout the node.
+    imageSentence?: number
 }
 
 export interface Evidence {

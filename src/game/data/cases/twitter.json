@@ -6,95 +6,137 @@
     "nodes": {
         "1": {
             "description": "You are investigating Twitter, an online communication service where registered users post short public messages called tweets. The service is free to use and is supported by advertising.",
-            "imageSrc": "assets/twitter.png",
+            "imageSrc": "assets/twitter-logo.jpg",
             "imageAttribution": "Twitter logo",
             "options": [
                 {
+                    "id": "q-service",
+                    "text": "Look at how people use the Twitter service",
+                    "leadsTo": "1.1"
+                },
+                {
                     "id": "q-collection",
                     "text": "Look at the personal information Twitter asks users for",
-                    "leadsTo": "1.1"
+                    "leadsTo": "1.2"
                 },
                 {
                     "id": "q-ad-use",
                     "text": "Look into how Twitter's advertising business works",
-                    "leadsTo": "1.2"
+                    "leadsTo": "1.3"
                 },
                 {
                     "id": "q-commitments",
                     "text": "Review the privacy promises Twitter has made",
-                    "leadsTo": "1.3"
+                    "leadsTo": "1.4"
                 }
             ]
         },
         "1.1": {
+            "description": "Twitter's service is widely used; its users include journalists, celebrities, commercial brands, and government officials. Ordinary users and businesses each use it in their own way.",
+            "options": [
+                {
+                    "id": "q-user-activity",
+                    "text": "See what ordinary users do on Twitter",
+                    "leadsTo": "1.1.1"
+                },
+                {
+                    "id": "q-business-use",
+                    "text": "See how businesses use Twitter",
+                    "leadsTo": "1.1.2"
+                }
+            ]
+        },
+        "1.1.1": {
+            "description": "Registered users post tweets — short public messages — that others can like, reply to, or retweet. A user's timeline shows a stream of tweets from the accounts they follow, along with trending topics and recommended accounts.",
+            "evidence": "PRODUCT_OVERVIEW",
+            "options": []
+        },
+        "1.1.2": {
+            "description": "Commercial entities regularly use Twitter to promote offers and advertise to consumers. Many tweets contain links to other websites, including online stores where users can buy products or services.",
+            "evidence": "COMMERCIAL_USE",
+            "options": []
+        },
+        "1.2": {
             "description": "Twitter asks users for a phone number or email address in three situations, each presented as a way to protect the account: turning on two-factor authentication, recovering an account after a lost password, and getting back into an account locked for unusual activity.",
             "options": [
                 {
                     "id": "q-2fa",
                     "text": "See the two-factor authentication prompt",
-                    "leadsTo": "1.1.1"
+                    "leadsTo": "1.2.1"
                 },
                 {
                     "id": "q-recovery",
                     "text": "See the account-recovery prompt",
-                    "leadsTo": "1.1.2"
+                    "leadsTo": "1.2.2"
                 },
                 {
                     "id": "q-reauth",
                     "text": "See the prompt for a locked account",
-                    "leadsTo": "1.1.3"
+                    "leadsTo": "1.2.3"
                 }
             ]
         },
-        "1.1.1": {
-            "description": "Twitter urged users to turn on two-factor authentication — which it labeled “login verification” — a feature that texts a login code to the phone number the user provides. The prompt presented it purely as a security measure: “An extra layer of security helps make sure that you, and only you, can access your account.”",
+        "1.2.1": {
+            "description": "Twitter urged users to turn on two-factor authentication, a security feature it called “login verification.” To use it, a user gives Twitter a phone number. The prompt presented it purely as a security measure: “An extra layer of security helps make sure that you, and only you, can access your Twitter account.”",
             "imageSrc": "assets/twitter-2fa-prompt.png",
             "imageAttribution": "Twitter two-factor authentication prompt (FTC complaint, ¶35)",
+            "imageSentence": 2,
             "evidence": "TFA_SECURITY_PROMPT",
             "options": []
         },
-        "1.1.2": {
-            "description": "Beginning in 2015 for phone numbers (and 2018 for email addresses), Twitter prompted users to add a phone number or email so they could regain access after forgetting a password. The prompt cast it as protecting the account: “Add your phone number now to help ensure that you can log in to Twitter, even if you lose your password.”",
+        "1.2.2": {
+            "description": "Twitter prompted users to add a phone number or email so they could regain access after forgetting a password. The prompt cast it as protecting the account: “Add your phone number now to help ensure that you can log in to Twitter, even if you lose your password.”",
             "imageSrc": "assets/twitter-recovery-prompt.png",
             "imageAttribution": "Twitter account-recovery prompt (FTC complaint, ¶40)",
+            "imageSentence": 2,
             "evidence": "RECOVERY_SECURITY_PROMPT",
             "options": []
         },
-        "1.1.3": {
-            "description": "When Twitter flagged an account for unusual activity, it locked the account and made the user verify a phone number or email before restoring access: “We’ve locked your account because we’ve detected some unusual activity … To unlock your account, you must … verify your phone number.”",
+        "1.2.3": {
+            "description": "When Twitter flagged an account for unusual activity, it locked the account and made the user verify a phone number or email before restoring access: “We’ve locked your account because we’ve detected some unusual activity. … To unlock your account, you must … Verify your phone number.”",
             "imageSrc": "assets/twitter-account-locked.png",
             "imageAttribution": "Twitter account-locked prompt (FTC complaint, ¶46)",
             "evidence": "REAUTH_SECURITY_PROMPT",
             "options": []
         },
-        "1.2": {
-            "description": "Most of Twitter's revenue comes from advertising — $2.99 billion of the $3.4 billion it earned in 2019. Two parts of that business are worth a look: the data its ad targeting draws on, and the tools it offers advertisers.",
+        "1.3": {
+            "description": "Most of Twitter's revenue comes from advertising. To run an ad, an advertiser picks a format, uses Twitter's tools to aim it at specific users, and the aiming draws on the personal data Twitter holds.",
             "options": [
                 {
-                    "id": "q-ad-data",
-                    "text": "Look at the data behind Twitter's ad targeting",
-                    "leadsTo": "1.2.1"
+                    "id": "q-ad-formats",
+                    "text": "See the formats Twitter's ads appear in",
+                    "leadsTo": "1.3.1"
                 },
                 {
                     "id": "q-ad-tools",
                     "text": "Look at the tools Twitter offers advertisers",
-                    "leadsTo": "1.2.2"
+                    "leadsTo": "1.3.2"
+                },
+                {
+                    "id": "q-ad-data",
+                    "text": "Look at the data behind Twitter's ad targeting",
+                    "leadsTo": "1.3.3"
                 }
             ]
         },
-        "1.2.1": {
-            "description": "Through at least September 2019, Twitter used the phone numbers and email addresses it had collected from users for account-security purposes to target advertising to those users.",
-            "evidence": "SECURITY_DATA_USED_FOR_ADS",
+        "1.3.1": {
+            "description": "Twitter sells advertising it calls Promoted Products, which come in three forms. Promoted Tweets appear within a user's timeline, search results, or profile. Promoted Accounts appear among recommended accounts, and Promoted Trends sit at the top of the trending-topics list.",
+            "evidence": "PROMOTED_PRODUCTS",
             "options": []
         },
-        "1.2.2": {
-            "description": "Twitter offers advertisers two targeting tools — Tailored Audiences and Partner Audiences. Each one reaches specific users by matching the phone numbers and emails Twitter holds against an advertiser's own marketing list or a list bought from a data broker.",
+        "1.3.2": {
+            "description": "Twitter's Tailored Audiences and Partner Audiences let advertisers reach their own customers on Twitter. Advertisers supply the customer list themselves, or buy one from a data broker such as Acxiom or Datalogix.",
             "evidence": "AD_TARGETING_TOOLS",
             "options": []
         },
-        "1.3": {
+        "1.3.3": {
+            "description": "Twitter used the phone numbers and email addresses it had collected from users for account-security purposes to target advertising to those users.",
+            "evidence": "SECURITY_DATA_USED_FOR_ADS",
+            "options": []
+        },
+        "1.4": {
             "type": "policy",
-            "intro": "On November 16, 2016, Twitter self-certified to the EU-U.S. and Swiss-U.S. Privacy Shield frameworks and reaffirmed that certification every year afterward. The frameworks' Principle 5(a) requires:",
+            "intro": "Twitter self-certified to the EU-U.S. and Swiss-U.S. Privacy Shield frameworks. The frameworks' Principle 5(a) requires:",
             "quote": "An organization may not process personal information in a way that is incompatible with the purposes for which it has been collected or subsequently authorized by the individual.",
             "quoteTitle": "Privacy Shield Principle 5(a)",
             "evidence": "PRIVACY_SHIELD_SELF_CERT",
@@ -102,35 +144,50 @@
         }
     },
     "evidence": {
+        "PRODUCT_OVERVIEW": {
+            "title": "Twitter users post short tweets and read a timeline of posts from accounts they follow.",
+            "category": "PLATFORM",
+            "key": "PL-1"
+        },
+        "COMMERCIAL_USE": {
+            "title": "Businesses use Twitter to promote offers, and many tweets link to sites selling products.",
+            "category": "PLATFORM",
+            "key": "PL-2"
+        },
         "TFA_SECURITY_PROMPT": {
             "title": "Twitter told users a phone number added for two-factor authentication was an extra security layer.",
-            "category": "ACCOUNT SECURITY",
-            "key": "AS-1"
+            "category": "DATA COLLECTION",
+            "key": "DC-1"
         },
         "RECOVERY_SECURITY_PROMPT": {
             "title": "Twitter asked users to add a phone number or email to regain access after a lost password.",
-            "category": "ACCOUNT SECURITY",
-            "key": "AS-2"
+            "category": "DATA COLLECTION",
+            "key": "DC-2"
         },
         "REAUTH_SECURITY_PROMPT": {
             "title": "Twitter required users to verify a phone number or email to unlock a flagged account.",
-            "category": "ACCOUNT SECURITY",
-            "key": "AS-3"
+            "category": "DATA COLLECTION",
+            "key": "DC-3"
+        },
+        "PROMOTED_PRODUCTS": {
+            "title": "Twitter sells ads as Promoted Tweets, Promoted Accounts, and Promoted Trends shown across the service.",
+            "category": "ADVERTISING USE",
+            "key": "AU-1"
+        },
+        "AD_TARGETING_TOOLS": {
+            "title": "Advertisers reach their own customers on Twitter using lists they upload or buy from data brokers.",
+            "category": "ADVERTISING USE",
+            "key": "AU-2"
         },
         "SECURITY_DATA_USED_FOR_ADS": {
             "title": "Twitter used the phone numbers and email addresses it collected for account security to target advertising.",
-            "category": "ADVERTISING",
-            "key": "AD-1"
-        },
-        "AD_TARGETING_TOOLS": {
-            "title": "Twitter sells ad targeting that matches advertisers' marketing lists against the phone numbers and emails it holds.",
-            "category": "ADVERTISING",
-            "key": "AD-2"
+            "category": "ADVERTISING USE",
+            "key": "AU-3"
         },
         "PRIVACY_SHIELD_SELF_CERT": {
             "title": "Twitter self-certified to the Privacy Shield, promising not to process personal data incompatibly with its collection purpose.",
-            "category": "PRIVACY SHIELD",
-            "key": "PS-1"
+            "category": "PRIVACY COMMITMENTS",
+            "key": "PC-1"
         }
     },
     "violations": [

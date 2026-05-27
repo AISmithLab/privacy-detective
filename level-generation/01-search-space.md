@@ -114,6 +114,13 @@ Conventions:
   ≥1 node (no dangling definitions). Evidence need not be used by any violation
   — unused evidence is expected (real complaints carry non-probative
   background). Distractors still come from the complaint (C1), not invented.
+- **C9a — Enough distractors that answers aren't guessable by elimination.** If
+  nearly every evidence piece is a correct answer, the case is solved by reporting
+  all of it. Include enough complaint-sourced distractors that the probative
+  pieces don't stand out — as a rule of thumb, distractors should be a meaningful
+  share of the evidence, roughly comparable to the number of answer pieces (where
+  in the tree they sit doesn't matter). Distractors must still satisfy C11 (fill
+  no violation field) and C1 (complaint-sourced).
 - **C10 — One node, one evidence (at most).** A node carries at most one
   evidence piece. Pure branching (split) nodes carry none.
 - **C10a — Leaves usually carry evidence.** Most leaf nodes should carry
@@ -211,7 +218,12 @@ Conventions:
   Avoid awkward embedded clauses and noun piles; an option label should be a
   clean action phrase. Read it aloud; if it's stilted, rewrite. ("Check who
   Microsoft knows is creating Xbox accounts" → "Check who is creating Xbox
-  accounts.")
+  accounts.") **Don't stack constructions in one sentence:** avoid combining an
+  em-dash/parenthetical aside with a trailing relative clause (and a quotation) in
+  a single sentence — split it. A clause that needs three commas or two dashes to
+  parse is a sign to break it up. ("Twitter urged users to turn on two-factor
+  authentication — which it labeled "login verification" — a feature that texts a
+  login code to the phone number the user provides." → three short sentences.)
 - **C16b — Neutral facts; the player assembles the contrast.** Descriptions and
   evidence titles state each fact on its own terms. They must not spell out the
   contradiction that *is* the violation, nor label conduct with "contrary to…",
@@ -285,6 +297,11 @@ Conventions:
   - Evidence keys: `SCREAMING_SNAKE_CASE` (e.g. `AUTO_RENEWAL_WITHOUT_CONSENT`).
   - Evidence `key` field: short category prefix + number (`C-2`, `CF-1`),
     numbered in document order.
+  - Evidence `category` field: a short, ALL-CAPS topical label with no leading
+    article; its initials form the `key` prefix above. Group by topic or
+    data-lifecycle stage, not by a piece's violation role (which leaks the
+    claim↔practice pairing the player must infer; C5a/C16b). One category may hold
+    an answer and distractors together.
   - Violation IDs: `VIOLATION_<UPPER_SNAKE>`.
 - **C22 — No spoilers in option labels.** Option `text` describes what the player
   is *about to investigate*, not the conclusion ("See how Prime members can

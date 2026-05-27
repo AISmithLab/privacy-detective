@@ -365,6 +365,16 @@ export class InvestigationScreenRPG {
         }
     }
 
+    // When a node declares `imageSentence` (rendered as data-image-sentence on the
+    // figure), show the image only while that 1-based sentence is the current page;
+    // hide it on the others so a screenshot doesn't repeat across every sentence.
+    private updateContextImageVisibility(currentIndex: number): void {
+        const figure = this.element.querySelector('.root-context-figure[data-image-sentence]') as HTMLElement | null
+        if (!figure) return
+        const target = parseInt(figure.getAttribute('data-image-sentence') || '0', 10) - 1
+        figure.style.display = currentIndex === target ? '' : 'none'
+    }
+
     private displayNextFactPart(forceAnimate: boolean = false): void {
         if (!this.state.factDisplayElement || this.state.currentFactPartIndex >= this.state.factParts.length) {
             const currentNode = this.getCurrentNode()
@@ -384,6 +394,9 @@ export class InvestigationScreenRPG {
         const part = this.state.factParts[this.state.currentFactPartIndex]
         const isLastPart = this.state.currentFactPartIndex === this.state.factParts.length - 1
         this.state.isWaitingForInput = false
+
+        // Show a sentence-aligned context image only while its sentence is on screen.
+        this.updateContextImageVisibility(this.state.currentFactPartIndex)
 
         this.state.factDisplayElement.textContent = ''
         this.state.factDisplayElement.dataset.animating = 'false'

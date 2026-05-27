@@ -13,8 +13,10 @@
 export function parseIntoSentences(text: string, splitByNewlines: boolean = false): string[] {
     const sentences: string[] = []
 
-    // Common abbreviations that should not end sentences (with period)
-    const abbreviations = ['e.g.', 'i.e.', 'etc.', 'vs.', 'Inc.', 'Ltd.', 'Co.', 'Corp.']
+    // Common abbreviations that should not end sentences (with period).
+    // Includes country/region abbreviations like "U.S." so framework names such
+    // as "EU-U.S." / "Swiss-U.S." are not split mid-sentence before a capital.
+    const abbreviations = ['e.g.', 'i.e.', 'etc.', 'vs.', 'Inc.', 'Ltd.', 'Co.', 'Corp.', 'U.S.', 'U.K.', 'E.U.']
 
     // Replace abbreviations with placeholders to protect them from sentence splitting
     const placeholders: string[] = []
@@ -45,9 +47,9 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
         const sentenceSliceEnd = match.index + (match[0] === '\n' ? 0 : match[0].length)
         let sentence = protectedText.substring(lastIndex, sentenceSliceEnd).trim()
 
-        // Restore abbreviations
+        // Restore abbreviations (global: one placeholder may repeat in a sentence)
         placeholders.forEach((abbr, index) => {
-            sentence = sentence.replace(`__ABBR${index}__`, abbr)
+            sentence = sentence.split(`__ABBR${index}__`).join(abbr)
         })
 
         // Restore quoted text
@@ -65,9 +67,9 @@ export function parseIntoSentences(text: string, splitByNewlines: boolean = fals
     // Add remaining text if any
     if (lastIndex < protectedText.length) {
         let remaining = protectedText.substring(lastIndex).trim()
-        // Restore abbreviations
+        // Restore abbreviations (global: one placeholder may repeat in a sentence)
         placeholders.forEach((abbr, index) => {
-            remaining = remaining.replace(`__ABBR${index}__`, abbr)
+            remaining = remaining.split(`__ABBR${index}__`).join(abbr)
         })
         // Restore quoted text
         quotedTextPlaceholders.forEach((quotedText, index) => {

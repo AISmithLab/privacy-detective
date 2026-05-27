@@ -290,7 +290,7 @@ export class InvestigationScreen extends BaseScreen {
                             <div class="current-facts">
                                 ${questionTitle ? `<h3>${questionTitle}</h3>` : ''}
                                 ${currentNode.imageSrc ? `
-                                <figure class="root-context-figure">
+                                <figure class="root-context-figure"${typeof currentNode.imageSentence === 'number' ? ` data-image-sentence="${currentNode.imageSentence}" style="display:none;"` : ''}>
                                     <img class="root-context-image" src="${this.getImagePath(currentNode.imageSrc)}" alt="Case context image"/>
                                 </figure>
                                 ` : ''}
