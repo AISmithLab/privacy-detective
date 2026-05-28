@@ -60,6 +60,15 @@ export class InvestigationScreen extends BaseScreen {
             const reportingState = this.reportingManager.getState()
             return reportingState.isReportingMode && reportingState.reportingStep === 2
         })
+        // Tap-to-place fallback for touch devices: a tapped card routes into the
+        // reporting flow, and the picked-up card is highlighted on re-render.
+        this.evidenceManager.setPickedEvidenceGetter(() => this.reportingManager.getTapSelectedEvidenceId())
+        this.evidenceManager.setChipTapHandler((evidenceId) => {
+            const reportingState = this.reportingManager.getState()
+            if (!reportingState.isReportingMode || reportingState.reportingStep !== 2) return
+            this.reportingManager.handleEvidenceTap(evidenceId)
+            this.updateReportStep2()
+        })
         this.rpgDisplay = new InvestigationScreenRPG(
             this.element,
             () => this.getCurrentNode(),
@@ -1270,14 +1279,20 @@ export class InvestigationScreen extends BaseScreen {
     }
 
     private setupDropZone(): void {
-        this.reportingManager.setupDropZone((fieldIndex: number | null, evidenceId: string) => {
-            if (fieldIndex !== null) {
-                this.reportingManager.addEvidenceToField(fieldIndex, evidenceId)
-            } else {
-                this.reportingManager.addEvidenceToSelection(evidenceId)
+        this.reportingManager.setupDropZone(
+            (fieldIndex: number | null, evidenceId: string) => {
+                if (fieldIndex !== null) {
+                    this.reportingManager.addEvidenceToField(fieldIndex, evidenceId)
+                } else {
+                    this.reportingManager.addEvidenceToSelection(evidenceId)
+                }
+                this.updateReportStep2()
+            },
+            (fieldIndex: number) => {
+                this.reportingManager.handleFieldTap(fieldIndex)
+                this.updateReportStep2()
             }
-            this.updateReportStep2()
-        })
+        )
     }
 
     private updateReportStep2(): void {

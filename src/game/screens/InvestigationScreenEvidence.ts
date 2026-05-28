@@ -6,6 +6,8 @@ export class InvestigationScreenEvidence {
     private itemsPerPage: number = 5
     private selectedCategories: Set<string> = new Set()
     private isDraggableEnabled: () => boolean = () => false
+    private onChipTap: ((evidenceId: string) => void) | null = null
+    private pickedEvidenceGetter: () => string | null = () => null
     private resizeObserver: ResizeObserver | null = null
 
     constructor(private element: HTMLElement) {
@@ -15,6 +17,15 @@ export class InvestigationScreenEvidence {
 
     setDraggableCheck(checkFn: () => boolean): void {
         this.isDraggableEnabled = checkFn
+    }
+
+    // Tap-to-place fallback wiring (touch devices, where native drag won't fire).
+    setChipTapHandler(handler: (evidenceId: string) => void): void {
+        this.onChipTap = handler
+    }
+
+    setPickedEvidenceGetter(getter: () => string | null): void {
+        this.pickedEvidenceGetter = getter
     }
 
     getEvidence(): Evidence[] {
@@ -209,10 +220,11 @@ export class InvestigationScreenEvidence {
         const pageItems = filteredEvidence.slice(startIndex, endIndex)
 
         const isDraggable = this.isDraggableEnabled()
+        const pickedId = this.pickedEvidenceGetter()
         return pageItems.map((evidence) => {
             const key = evidence.key || evidence.id
             return `
-            <div class="evidence-chip" ${isDraggable ? 'draggable="true"' : ''} data-evidence-id="${evidence.id}">
+            <div class="evidence-chip ${evidence.id === pickedId ? 'tap-selected' : ''}" ${isDraggable ? 'draggable="true"' : ''} data-evidence-id="${evidence.id}">
                 <div class="evidence-chip-badge">
                     <span class="evidence-chip-key">${key}</span>
                     <span class="evidence-chip-category">${this.getCategory(evidence)}</span>
@@ -339,6 +351,15 @@ export class InvestigationScreenEvidence {
 
             newChip.addEventListener('dragend', () => {
                 newChip.classList.remove('dragging')
+            })
+
+            // Tap fallback (no-op drag on touch): a plain click/tap picks up the
+            // card. A real drag suppresses the click, so the two don't conflict.
+            newChip.addEventListener('click', () => {
+                const evidenceId = newChip.getAttribute('data-evidence-id')
+                if (evidenceId) {
+                    this.onChipTap?.(evidenceId)
+                }
             })
         })
     }

@@ -33,6 +33,11 @@ export interface ReportingState {
     foundViolationData: Map<string, FoundViolationData>
     submissionHistory: SubmissionHistoryEntry[]
     disableSubmit: boolean
+    // Tap-to-place fallback for touch devices (drag-and-drop doesn't fire on
+    // touchscreens): the picked-up evidence card, and/or a field awaiting one.
+    // At most one is non-null at a time.
+    tapSelectedEvidenceId: string | null
+    tapTargetFieldIndex: number | null
 }
 
 type ViolationInstance = {
@@ -64,7 +69,9 @@ export class InvestigationScreenReporting {
         foundViolationInstances: new Set(),
         foundViolationData: new Map(),
         submissionHistory: [],
-        disableSubmit: false
+        disableSubmit: false,
+        tapSelectedEvidenceId: null,
+        tapTargetFieldIndex: null
     }
 
     private dataLoader: InvestigationDataLoader
@@ -103,7 +110,9 @@ export class InvestigationScreenReporting {
         this.state.selectedEvidenceByField = new Map()
         this.state.matchedFeedback = null
         this.state.isDuplicateSubmission = false
-        // Note: submissionHistory, reportAttempts, foundViolationData, foundViolations, 
+        this.state.tapSelectedEvidenceId = null
+        this.state.tapTargetFieldIndex = null
+        // Note: submissionHistory, reportAttempts, foundViolationData, foundViolations,
         // and foundViolationInstances are NOT cleared here - they persist across reporting sessions
         // They should only be cleared when loading a new case
     }
@@ -122,6 +131,8 @@ export class InvestigationScreenReporting {
         this.state.selectedViolationId = null
         this.state.selectedEvidenceIds = new Set()
         this.state.selectedEvidenceByField = new Map()
+        this.state.tapSelectedEvidenceId = null
+        this.state.tapTargetFieldIndex = null
 
         this.onRender()
         this.onAttachEventListeners()
@@ -169,21 +180,26 @@ export class InvestigationScreenReporting {
         const evidence = this.getEvidence()
 
         if (pickedViolation?.fields && pickedViolation.fields.length > 0) {
+            const hasPickedCard = this.state.tapSelectedEvidenceId !== null
             return `
                 <div class="report-step">
                     <p>Select evidence to support: <strong>${pickedTitle}</strong></p>
+                    <p class="report-tap-hint">${hasPickedCard ? 'Now tap a slot below to place the selected card.' : 'Tap a card in the evidence chest, then tap a slot — or drag a card into a slot.'}</p>
                     <div class="report-structured-fields">
                         ${pickedViolation.fields.map((field, index) => {
                 const evidenceId = this.state.selectedEvidenceByField.get(index)
                 const ev = evidenceId ? evidence.find(e => e.id === evidenceId) : null
+                const isTapTarget = this.state.tapTargetFieldIndex === index
+                // An empty slot lights up as a drop target while a card is picked.
+                const isTapReady = hasPickedCard && !ev
                 return `
                                 <div class="report-field-container">
                                     <div class="report-field-header">
                                         <label class="report-field-label">${field.label}</label>
                                         ${field.description ? `<div class="report-field-description">${field.description}</div>` : ''}
                                     </div>
-                                    <div class="report-evidence-drop-zone ${ev ? 'occupied' : ''}" 
-                                         data-field-index="${index}" 
+                                    <div class="report-evidence-drop-zone ${ev ? 'occupied' : ''} ${isTapTarget ? 'tap-target' : ''} ${isTapReady ? 'tap-ready' : ''}"
+                                         data-field-index="${index}"
                                          id="report-evidence-drop-zone-${index}">
                                         ${ev ? `
                                             <div class="dropped-evidence-item" data-evidence-id="${ev.id}">
@@ -197,7 +213,7 @@ export class InvestigationScreenReporting {
                                                 <button class="remove-evidence-btn" data-field-index="${index}" data-evidence-id="${ev.id}" aria-label="Remove">×</button>
                                             </div>
                                         ` : `
-                                            <div class="drop-zone-placeholder">Drag one evidence here</div>
+                                            <div class="drop-zone-placeholder">${isTapReady ? 'Tap to place here' : isTapTarget ? 'Tap an evidence card to place it here' : 'Tap or drag an evidence card here'}</div>
                                         `}
                                     </div>
                                 </div>
@@ -284,9 +300,65 @@ export class InvestigationScreenReporting {
 
     setReportingStep(step: 1 | 2 | 3): void {
         this.state.reportingStep = step
+        // Any step transition abandons an in-progress tap selection.
+        this.clearTapSelection()
         if (step === 2) {
             this.updateSubmitButtonState()
         }
+    }
+
+    getTapSelectedEvidenceId(): string | null {
+        return this.state.tapSelectedEvidenceId
+    }
+
+    getTapTargetFieldIndex(): number | null {
+        return this.state.tapTargetFieldIndex
+    }
+
+    private clearTapSelection(): void {
+        this.state.tapSelectedEvidenceId = null
+        this.state.tapTargetFieldIndex = null
+    }
+
+    /**
+     * Tap fallback for placing evidence without dragging. Pairs a tapped card
+     * with a tapped field in either order; tapping the already-picked card again
+     * releases it.
+     */
+    handleEvidenceTap(evidenceId: string): void {
+        const violation = this.getViolations().find(v => v.id === this.state.selectedViolationId)
+        const hasFields = !!(violation?.fields && violation.fields.length > 0)
+
+        if (!hasFields) {
+            // Single drop-zone violations have no slots to pair with — a tap just
+            // adds the card, mirroring a drop.
+            this.addEvidenceToSelection(evidenceId)
+            return
+        }
+
+        if (this.state.tapTargetFieldIndex !== null) {
+            // A slot is already waiting → fill it.
+            this.addEvidenceToField(this.state.tapTargetFieldIndex, evidenceId)
+            this.clearTapSelection()
+            return
+        }
+
+        // Otherwise pick up this card (or release it if tapped again).
+        this.state.tapSelectedEvidenceId =
+            this.state.tapSelectedEvidenceId === evidenceId ? null : evidenceId
+    }
+
+    handleFieldTap(fieldIndex: number): void {
+        if (this.state.tapSelectedEvidenceId !== null) {
+            // A card is already picked up → drop it into this slot.
+            this.addEvidenceToField(fieldIndex, this.state.tapSelectedEvidenceId)
+            this.clearTapSelection()
+            return
+        }
+
+        // Otherwise mark this slot as the target (or unmark it if tapped again).
+        this.state.tapTargetFieldIndex =
+            this.state.tapTargetFieldIndex === fieldIndex ? null : fieldIndex
     }
 
     addEvidenceToField(fieldIndex: number, evidenceId: string): void {
@@ -770,7 +842,8 @@ export class InvestigationScreenReporting {
     }
 
     setupDropZone(
-        onEvidenceDropped: (fieldIndex: number | null, evidenceId: string) => void
+        onEvidenceDropped: (fieldIndex: number | null, evidenceId: string) => void,
+        onFieldTap?: (fieldIndex: number) => void
     ): void {
         const structuredDropZones = this.element.querySelectorAll('.report-evidence-drop-zone[data-field-index]')
         if (structuredDropZones.length > 0) {
@@ -781,6 +854,16 @@ export class InvestigationScreenReporting {
 
                 const newDropZone = zone.cloneNode(true) as HTMLElement
                 zone.parentNode?.replaceChild(newDropZone, zone)
+
+                // Tap fallback: tapping the slot (but not its remove button) targets
+                // it or drops the picked-up card. Cloning above keeps this listener
+                // from stacking across re-renders.
+                if (onFieldTap) {
+                    newDropZone.addEventListener('click', (e) => {
+                        if ((e.target as HTMLElement).closest('.remove-evidence-btn')) return
+                        onFieldTap(fieldIndex)
+                    })
+                }
 
                 newDropZone.addEventListener('dragover', (e) => {
                     e.preventDefault()
@@ -987,14 +1070,25 @@ export class InvestigationScreenReporting {
             })
 
             if (this.state.reportingStep === 2) {
-                this.setupDropZone((fieldIndex, evidenceId) => {
-                    if (fieldIndex !== null) {
-                        this.addEvidenceToField(fieldIndex, evidenceId)
-                    } else {
-                        this.addEvidenceToSelection(evidenceId)
+                // Pass onFieldTap so this path stays symmetric with the live
+                // overlay's setupDropZone. setupDropZone matches drop zones across
+                // the whole element (including the live overlay's), so omitting
+                // onFieldTap here would re-clone those zones without the field-tap
+                // listener on any render() that runs at step 2.
+                this.setupDropZone(
+                    (fieldIndex, evidenceId) => {
+                        if (fieldIndex !== null) {
+                            this.addEvidenceToField(fieldIndex, evidenceId)
+                        } else {
+                            this.addEvidenceToSelection(evidenceId)
+                        }
+                        this.onUpdateReportStep2()
+                    },
+                    (fieldIndex) => {
+                        this.handleFieldTap(fieldIndex)
+                        this.onUpdateReportStep2()
                     }
-                    this.onUpdateReportStep2()
-                })
+                )
             }
 
             reportBody.addEventListener('click', (ev) => {

@@ -786,3 +786,194 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
         })
     })
 })
+
+describe('InvestigationScreenReporting - Tap-to-place fallback', () => {
+    let reporting: InvestigationScreenReporting
+    let mockGetViolations: any
+
+    const fieldViolation: ViolationType = {
+        id: 'VIOLATION_UNFAIR_OR_DECEPTIVE',
+        title: 'Unfair or Deceptive Practices',
+        description: 'Test violation',
+        fields: [
+            { label: 'Claim', description: 'The promise' },
+            { label: 'Actual Behavior', description: 'The behavior' },
+        ],
+        acceptableFieldEvidenceSets: [],
+    }
+
+    // A violation with no structured fields uses the single drop-zone path.
+    const singleZoneViolation: ViolationType = {
+        id: 'VIOLATION_SINGLE',
+        title: 'Single Zone',
+        description: 'No structured fields',
+    } as ViolationType
+
+    const state = () => (reporting as any).state
+
+    beforeEach(() => {
+        mockGetViolations = vi.fn(() => [fieldViolation, singleZoneViolation])
+        vi.spyOn(InvestigationDataLoader, 'getInstance').mockReturnValue({
+            getFeedbackTemplates: vi.fn(),
+            getViolationDefinition: vi.fn(),
+        } as any)
+
+        reporting = new InvestigationScreenReporting(
+            document.createElement('div'),
+            vi.fn(() => []),
+            mockGetViolations,
+            vi.fn(() => 'CATEGORY'),
+            vi.fn((t) => t),
+            vi.fn(),
+            vi.fn(),
+            vi.fn()
+        )
+        state().selectedViolationId = 'VIOLATION_UNFAIR_OR_DECEPTIVE'
+    })
+
+    it('places a card into a field when the card is tapped first, then the field', () => {
+        reporting.handleEvidenceTap('EVIDENCE_1')
+        expect(reporting.getTapSelectedEvidenceId()).toBe('EVIDENCE_1')
+
+        reporting.handleFieldTap(1)
+        expect(state().selectedEvidenceByField.get(1)).toBe('EVIDENCE_1')
+        // Selection clears after a placement.
+        expect(reporting.getTapSelectedEvidenceId()).toBeNull()
+        expect(reporting.getTapTargetFieldIndex()).toBeNull()
+    })
+
+    it('places a card into a field when the field is tapped first, then the card', () => {
+        reporting.handleFieldTap(0)
+        expect(reporting.getTapTargetFieldIndex()).toBe(0)
+
+        reporting.handleEvidenceTap('EVIDENCE_9')
+        expect(state().selectedEvidenceByField.get(0)).toBe('EVIDENCE_9')
+        expect(reporting.getTapSelectedEvidenceId()).toBeNull()
+        expect(reporting.getTapTargetFieldIndex()).toBeNull()
+    })
+
+    it('toggles a picked-up card off when tapped again', () => {
+        reporting.handleEvidenceTap('EVIDENCE_1')
+        reporting.handleEvidenceTap('EVIDENCE_1')
+        expect(reporting.getTapSelectedEvidenceId()).toBeNull()
+        expect(state().selectedEvidenceByField.size).toBe(0)
+    })
+
+    it('switches the picked-up card when a different card is tapped', () => {
+        reporting.handleEvidenceTap('EVIDENCE_1')
+        reporting.handleEvidenceTap('EVIDENCE_2')
+        expect(reporting.getTapSelectedEvidenceId()).toBe('EVIDENCE_2')
+    })
+
+    it('toggles a target field off when tapped again', () => {
+        reporting.handleFieldTap(1)
+        reporting.handleFieldTap(1)
+        expect(reporting.getTapTargetFieldIndex()).toBeNull()
+    })
+
+    it('moves a card to a new field instead of duplicating it across fields', () => {
+        reporting.handleEvidenceTap('EVIDENCE_1')
+        reporting.handleFieldTap(0)
+        reporting.handleEvidenceTap('EVIDENCE_1')
+        reporting.handleFieldTap(1)
+
+        expect(state().selectedEvidenceByField.has(0)).toBe(false)
+        expect(state().selectedEvidenceByField.get(1)).toBe('EVIDENCE_1')
+    })
+
+    it('adds the card to the selection set for single-zone violations (no fields)', () => {
+        state().selectedViolationId = 'VIOLATION_SINGLE'
+        reporting.handleEvidenceTap('EVIDENCE_5')
+        // No field pairing for single-zone; the tap just collects the card.
+        expect(state().selectedEvidenceIds.has('EVIDENCE_5')).toBe(true)
+        expect(reporting.getTapSelectedEvidenceId()).toBeNull()
+    })
+
+    it('clears any in-progress tap selection on a step transition', () => {
+        reporting.handleEvidenceTap('EVIDENCE_1')
+        reporting.handleFieldTap(0) // places EVIDENCE_1, but pick another to leave state dirty
+        reporting.handleEvidenceTap('EVIDENCE_2')
+        expect(reporting.getTapSelectedEvidenceId()).toBe('EVIDENCE_2')
+
+        reporting.setReportingStep(1)
+        expect(reporting.getTapSelectedEvidenceId()).toBeNull()
+        expect(reporting.getTapTargetFieldIndex()).toBeNull()
+    })
+})
+
+describe('InvestigationScreenReporting - Tap-to-place DOM wiring', () => {
+    let reporting: InvestigationScreenReporting
+    let element: HTMLElement
+    let onUpdate: any
+
+    const fieldViolation: ViolationType = {
+        id: 'V',
+        title: 'V',
+        description: 'd',
+        fields: [
+            { label: 'Claim', description: '' },
+            { label: 'Actual', description: '' },
+        ],
+        acceptableFieldEvidenceSets: [],
+    }
+
+    beforeEach(() => {
+        element = document.createElement('div')
+        onUpdate = vi.fn()
+        vi.spyOn(InvestigationDataLoader, 'getInstance').mockReturnValue({
+            getFeedbackTemplates: vi.fn(),
+            getViolationDefinition: vi.fn(),
+        } as any)
+        reporting = new InvestigationScreenReporting(
+            element,
+            vi.fn(() => []),
+            vi.fn(() => [fieldViolation]),
+            vi.fn(() => 'CAT'),
+            vi.fn((t) => t),
+            vi.fn(),
+            vi.fn(),
+            onUpdate
+        )
+        ;(reporting as any).state.selectedViolationId = 'V'
+        ;(reporting as any).state.reportingStep = 2
+    })
+
+    it('setupDropZone wires a click on a field slot to onFieldTap', () => {
+        element.innerHTML = `<div class="report-evidence-drop-zone" data-field-index="1" id="z1"></div>`
+        const onFieldTap = vi.fn()
+        reporting.setupDropZone(vi.fn(), onFieldTap)
+        element.querySelector('#z1')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        expect(onFieldTap).toHaveBeenCalledWith(1)
+    })
+
+    it('a click on the remove button inside a slot does not trigger a field tap', () => {
+        element.innerHTML = `<div class="report-evidence-drop-zone" data-field-index="0" id="z0"><button class="remove-evidence-btn" id="rm">x</button></div>`
+        const onFieldTap = vi.fn()
+        reporting.setupDropZone(vi.fn(), onFieldTap)
+        element.querySelector('#rm')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        expect(onFieldTap).not.toHaveBeenCalled()
+    })
+
+    // Regression guard: the modal-path attach must wire field tap too, or a
+    // render() at step 2 would re-clone the live drop zones without it.
+    it('attachReportModalListeners wires field tap at step 2', () => {
+        element.innerHTML = `
+            <div id="report-modal">
+                <div id="report-modal-body">
+                    <div class="report-evidence-drop-zone" data-field-index="0" id="z0"></div>
+                </div>
+            </div>`
+        const noop = () => { }
+        reporting.attachReportModalListeners(noop, noop, noop, noop, noop)
+        element.querySelector('#z0')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        expect(reporting.getTapTargetFieldIndex()).toBe(0)
+        expect(onUpdate).toHaveBeenCalled()
+    })
+
+    it('lights up empty slots as tap-ready while a card is picked up', () => {
+        ;(reporting as any).state.tapSelectedEvidenceId = 'E1'
+        const html = reporting.renderReportModalBody()
+        expect(html).toContain('tap-ready')
+        expect(html).toContain('Now tap a slot')
+    })
+})

@@ -713,8 +713,19 @@ body::before {
     }
 
     .landing-title-container {
-        padding: 20px 15px;
-        padding-top: 40px;
+        padding: 32px 16px 14px;
+    }
+
+    /* Shrink the title tab so "Privacy Detective" stays on ONE line. At the
+       desktop 28px it wraps on a phone and the second line drops into the first
+       card. nowrap + the smaller size keeps it a clean folder tab clear of the
+       cards. */
+    .landing-title-container::before {
+        font-size: 16px;
+        letter-spacing: 1px;
+        padding: 4px 10px;
+        top: -22px;
+        white-space: nowrap;
     }
 
     .levels-list {
@@ -735,13 +746,23 @@ body::before {
     margin: 0 auto;
     padding: 20px;
     gap: 15px;
-    min-height: calc(100vh - 40px);
-    overflow-x: hidden;
-    overflow-y: visible;
+    /* Lock the investigation screen to exactly one viewport (40px = the .screen
+       wrapper's 20px top+bottom padding) so the page itself never scrolls. The
+       inner regions — facts, options, the report form, and the evidence chest —
+       each scroll within their own bounds instead. The dvh variant tracks the
+       mobile address bar; it wins where supported. */
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
+    overflow: hidden;
     position: relative;
 }
 
+/* The case-summary view manages its own scroll and may exceed one viewport, so
+   let the page grow again there. */
 .main-layout-container:has(.investigation-container.final-report-mode) {
+    height: auto;
+    min-height: calc(100vh - 40px);
+    min-height: calc(100dvh - 40px);
     overflow: visible;
 }
 
@@ -885,6 +906,9 @@ body::before {
     position: relative;
     z-index: 1;
     min-width: 0;
+    /* min-height:0 lets the inner scroll regions (facts / report form) shrink
+       below their content height and scroll, instead of growing this box. */
+    min-height: 0;
     overflow: visible;
     padding: 37px 24px 24px 24px;
     background: #fffef8;
@@ -971,7 +995,10 @@ body::before {
     box-shadow:
         0 3px 6px rgba(45, 42, 30, 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    justify-content: center;
+    /* "safe" keeps the options centered when they fit, but falls back to
+       top-aligned (scrollable) when there are too many to fit — plain `center`
+       clips them at both ends behind the scrollbar. */
+    justify-content: safe center;
     font-family: 'Inter', sans-serif;
 }
 
@@ -981,6 +1008,40 @@ body::before {
     opacity: 1;
     transform: translateX(0);
     pointer-events: auto;
+}
+
+/* Slim, subtle scrollbars for the investigation scroll regions so a bit of
+   overflow shows a thin bar instead of the heavy OS one. */
+.options-panel,
+.current-facts,
+.reporting-content {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(45, 42, 30, 0.3) transparent;
+}
+
+.options-panel::-webkit-scrollbar,
+.current-facts::-webkit-scrollbar,
+.reporting-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.options-panel::-webkit-scrollbar-track,
+.current-facts::-webkit-scrollbar-track,
+.reporting-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.options-panel::-webkit-scrollbar-thumb,
+.current-facts::-webkit-scrollbar-thumb,
+.reporting-content::-webkit-scrollbar-thumb {
+    background: rgba(45, 42, 30, 0.28);
+    border-radius: 4px;
+}
+
+.options-panel::-webkit-scrollbar-thumb:hover,
+.current-facts::-webkit-scrollbar-thumb:hover,
+.reporting-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(45, 42, 30, 0.45);
 }
 
 .investigation-container.reporting-mode {
@@ -1390,7 +1451,12 @@ body::before {
 .root-context-image {
     display: block;
     width: auto;
-    height: 300px;
+    max-width: 100%;
+    /* Cap by height so the image stays a banner rather than filling the notes
+       box (which would push the text past the fold and force a scrollbar). The
+       vh term shrinks it further on short windows where space is tightest. */
+    height: auto;
+    max-height: min(220px, 28vh);
     object-fit: contain;
     border-radius: 12px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
@@ -2314,6 +2380,12 @@ body::before {
     padding: 10px;
     text-align: center;
     width: 100%;
+    /* Center the placeholder within the chest's height (the parent stretches
+       this to fill, so it sat top-aligned otherwise). */
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .evidence-chip {
@@ -2358,6 +2430,19 @@ body::before {
 .evidence-chip.dragging {
     opacity: 0.5;
     cursor: grabbing;
+}
+
+/* Tap-to-place: a "picked up" card, waiting to be dropped into a slot. The cue
+   stays inside the card's box (recolored border + inset ring + tint) because the
+   evidence chest clips overflow for pagination — an outward badge would be cut
+   off. The next step is signposted on the form's slots (.tap-ready) instead. */
+.evidence-chip.tap-selected {
+    border-color: #ff6b6b;
+    border-top-color: #ff6b6b;
+    background: #fff5f5;
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 107, 107, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .evidence-chip-title {
@@ -2512,6 +2597,14 @@ body::before {
     font-size: 1rem;
     color: #2d2a1e;
     font-weight: 500;
+}
+
+.report-step>p.report-tap-hint {
+    margin-top: -6px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    font-style: italic;
+    color: #8b7d5f;
 }
 
 .report-violations {
@@ -2950,6 +3043,34 @@ body::before {
     border-width: 3px;
 }
 
+/* The slot a tap is making evidence go into (or that's waiting for a card). */
+.report-evidence-drop-zone.tap-target {
+    border-color: #ff6b6b;
+    border-style: solid;
+    background: #fff5f5;
+    box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.25);
+}
+
+.report-evidence-drop-zone.tap-target .drop-zone-placeholder {
+    color: #ee5a52;
+    font-weight: 600;
+    font-style: normal;
+}
+
+/* An empty slot while a card is picked up: invites the next tap. */
+.report-evidence-drop-zone.tap-ready {
+    border-color: #6b9b8a;
+    border-style: solid;
+    background: #e8f5e9;
+    box-shadow: 0 0 0 2px rgba(107, 155, 138, 0.25);
+}
+
+.report-evidence-drop-zone.tap-ready .drop-zone-placeholder {
+    color: #4f7a6c;
+    font-weight: 600;
+    font-style: normal;
+}
+
 .drop-zone-placeholder {
     width: 100%;
     text-align: center;
@@ -3003,6 +3124,7 @@ body::before {
 .report-evidence-drop-zone[data-field-index] {
     min-height: 80px;
     align-content: flex-start;
+    cursor: pointer;
 }
 
 .dropped-evidence-item {
@@ -3267,29 +3389,80 @@ body::before {
         padding: 15px;
     }
 
+    .screen {
+        padding: 12px;
+    }
+
     .main-layout-container {
         flex-direction: column;
-        padding: 20px 15px;
-        gap: 20px;
+        padding: 16px 12px;
+        /* Clears the section title tabs (INVESTIGATION NOTES / EVIDENCE
+           COLLECTED), which sit 12px above their boxes, plus the report button's
+           drop shadow, so nothing collides with the box above. */
+        gap: 24px;
+        /* Match the tighter .screen padding (12px top+bottom = 24px). */
+        height: calc(100vh - 24px);
+        height: calc(100dvh - 24px);
     }
 
     .investigation-container {
         width: 100%;
         gap: 15px;
-        height: calc(100vh - 100px);
-        padding: 15px;
+        /* No fixed height here — the flex column above bounds it. The old
+           height: calc(100vh - 100px) forced this box to nearly a full viewport
+           on its own, pushing the evidence chest off-screen. padding-top keeps
+           room for the "INVESTIGATION NOTES" tab. */
+        padding: 28px 16px 16px;
     }
 
-    .evidence-chest-bar {
-        width: 100%;
-        height: calc(100vh - 100px);
-        position: relative;
-        top: 0;
-        padding: 15px;
+    /* Stack facts above options on narrow screens instead of squeezing them
+       into two skinny columns; each gets its own internal scroll. */
+    .investigation-wrapper {
+        flex-direction: column;
+    }
+
+    /* Stack the report form's evidence fields vertically rather than cramming
+       them into one unreadable row. */
+    .report-structured-fields {
+        grid-auto-flow: row;
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+    }
+
+    .report-field-container {
+        display: flex;
+        flex-direction: column;
+        grid-row: auto;
+        grid-template-rows: none;
     }
 
     .evidence-items-container {
         max-height: none;
+    }
+
+    /* Keep the evidence chest compact on phones so it can't crowd the main
+       content out of the viewport; it sizes to its single row of cards and
+       caps at a fraction of the screen. */
+    .evidence-panel-bottom {
+        min-height: 0;
+        max-height: 42dvh;
+        padding: 24px 14px 14px;
+    }
+
+    .evidence-chip {
+        min-width: 150px;
+        max-width: 220px;
+    }
+
+    /* Keep the context image to a compact banner on phones so the notes text is
+       visible without scrolling past a viewport-filling image. */
+    .root-context-figure {
+        margin: 0 0 14px 0;
+    }
+
+    .root-context-image {
+        height: auto;
+        max-height: 18dvh;
     }
 
     .evidence-chest-actions .report-harm-btn {
@@ -3323,39 +3496,64 @@ body::before {
         gap: 12px;
     }
 
-    .report-harm-btn {
-        padding: 15px 16px;
-        font-size: 1rem;
-        min-width: 100px;
-    }
-
+    /* Compact header: stack Attempts over the Violations bar on the left, with
+       the Report Violation button beside them on the right. Keeps the header to
+       one short row so more height goes to the notes and evidence panels. */
     .header-area {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 12px;
     }
 
     .rpg-status-bar {
-        flex: 1 1 100%;
-        min-width: 0;
-    }
-
-    .rpg-status-bar .violation-progress-container {
-        min-width: 100px;
-        max-width: none;
-    }
-
-    .status-bar-right {
-        min-width: 100px;
         flex: 1 1 auto;
+        min-width: 0;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 14px;
     }
 
     .status-bar-left {
         flex: 0 0 auto;
-        flex-wrap: wrap;
         gap: 8px;
+    }
+
+    .status-bar-right {
+        flex: 0 0 auto;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .rpg-status-bar .violation-progress-container {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: none;
     }
 
     .status-item {
         flex-shrink: 0;
+    }
+
+    /* The button sits to the right of the stacked status and stretches to match
+       its height (align-items: stretch above). */
+    .report-harm-btn {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 112px;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+        box-shadow:
+            0 4px 0 #2d2a1e,
+            0 5px 10px rgba(45, 42, 30, 0.25),
+            inset 0 2px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    /* The absolutely-positioned warning glyph would overlap the centered label
+       on the narrower button — drop it; the red button and text are enough. */
+    .report-harm-btn::before {
+        display: none;
     }
 
     .evidence-chest {
@@ -3389,6 +3587,25 @@ body::before {
 
     .evidence-modal-body {
         padding: 20px;
+    }
+}
+
+/* Short viewports (landscape phones, short desktop windows): the evidence chest
+   shrinks to its row of cards and the header collapses, so the main content
+   never gets clipped out of the one-viewport layout. Keyed on height so it
+   applies regardless of width. */
+@media (max-height: 640px) {
+    .evidence-panel-bottom {
+        min-height: 0;
+        max-height: 46dvh;
+        padding-top: 22px;
+        padding-bottom: 12px;
+        gap: 8px;
+    }
+
+    .root-context-image {
+        height: auto;
+        max-height: 24dvh;
     }
 }
 
