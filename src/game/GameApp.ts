@@ -1,5 +1,8 @@
 import { LandingPage } from './screens/LandingPage'
 import { InvestigationScreen } from './screens/InvestigationScreen'
+import { AboutScreen } from './screens/AboutScreen'
+import { PrivacyScreen } from './screens/PrivacyScreen'
+import { FaqScreen } from './screens/FaqScreen'
 import { ScreenManager } from './core/ScreenManager'
 import { EventBus } from './core/EventBus'
 import { InvestigationDataLoader } from './services/InvestigationDataLoader'
@@ -21,6 +24,9 @@ export class GameApp {
         // Register screens
         this.screenManager.registerScreen('landing', new LandingPage(this.eventBus))
         this.screenManager.registerScreen('investigation', new InvestigationScreen(this.eventBus))
+        this.screenManager.registerScreen('about', new AboutScreen(this.eventBus))
+        this.screenManager.registerScreen('privacy', new PrivacyScreen(this.eventBus))
+        this.screenManager.registerScreen('faq', new FaqScreen(this.eventBus))
 
         // Set up event listeners
         this.setupEventListeners()
@@ -49,6 +55,19 @@ export class GameApp {
             console.log('Returning to cases...')
             this.navigateTo('/')
         })
+
+        // Handle in-app navigation to static pages (footer/nav links)
+        this.eventBus.on('game:navigate', (path: string) => {
+            this.navigateTo(path)
+        })
+    }
+
+    // Static info pages, keyed by route. Checked before the /:caseId branch so
+    // e.g. "/about" isn't mistaken for a case id.
+    private static readonly STATIC_ROUTES: Record<string, string> = {
+        '/about': 'about',
+        '/privacy': 'privacy',
+        '/faq': 'faq',
     }
 
     private preserveQueryParams(): string {
@@ -63,6 +82,13 @@ export class GameApp {
 
         if (trimmed === '/' || trimmed === '') {
             this.screenManager.showScreen('landing')
+            return
+        }
+
+        // Static info pages (about/privacy/faq) — before the case lookup.
+        const staticScreen = GameApp.STATIC_ROUTES[trimmed]
+        if (staticScreen) {
+            this.screenManager.showScreen(staticScreen)
             return
         }
 

@@ -1,5 +1,6 @@
 import { BaseScreen } from '../core/BaseScreen'
 import { EventBus } from '../core/EventBus'
+import { renderAppFooter } from './AppFooter'
 
 interface LevelInfo {
   id: string
@@ -80,14 +81,17 @@ export class LandingPage extends BaseScreen {
   render(): void {
     this.element.innerHTML = `
       <div class="landing-container">
-        <div class="landing-title-container" data-title="Privacy Detective">
-          <div class="levels-section" id="levels-section">
-            <div class="levels-list">
-              ${this.renderLevelCards()}
+        <div class="landing-main">
+          <div class="landing-title-container" data-title="Privacy Detective">
+            <div class="levels-section" id="levels-section">
+              <div class="levels-list">
+                ${this.renderLevelCards()}
+              </div>
             </div>
+            <div class="levels-scroll-cue" aria-hidden="true">&#9660; more</div>
           </div>
-          <div class="levels-scroll-cue" aria-hidden="true">&#9660; more</div>
         </div>
+        ${renderAppFooter()}
       </div>
     `
 
@@ -171,6 +175,15 @@ export class LandingPage extends BaseScreen {
           event.preventDefault()
           startLevel()
         }
+      })
+    })
+
+    // Footer links to the static info pages (and the credit, back to cases).
+    this.element.querySelectorAll<HTMLElement>('[data-path]').forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault()
+        const path = link.getAttribute('data-path')
+        if (path) this.eventBus.emit('game:navigate', path)
       })
     })
   }

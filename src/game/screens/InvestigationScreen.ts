@@ -8,6 +8,7 @@ import { InvestigationScreenRenderers } from './InvestigationScreenRenderers'
 import { parseIntoSentences } from '../utils/TextUtils'
 import { GlossaryUtils } from '../utils/GlossaryUtils'
 import { SessionUtils } from '../utils/SessionUtils'
+import { renderBreadcrumb } from './Breadcrumb'
 
 export class InvestigationScreen extends BaseScreen {
     private currentNodeId: string = 'start'
@@ -243,9 +244,10 @@ export class InvestigationScreen extends BaseScreen {
         const reportAttempts = reportingState.reportAttempts
         this.element.innerHTML = `
             <div class="main-layout-container">
+                ${renderBreadcrumb(headerTitle)}
                 <!-- Top Header Area -->
                 <div class="header-area">
-                    <div class="rpg-status-bar" data-case-name="${headerTitle}">
+                    <div class="rpg-status-bar">
                         <div class="status-bar-left">
                             <div class="status-item">
                                 <span class="status-label">Attempts:</span>
@@ -905,6 +907,15 @@ export class InvestigationScreen extends BaseScreen {
             })
         }
 
+
+        // Breadcrumb "Cases" link → back to the landing page.
+        this.element.querySelectorAll<HTMLElement>('.app-crumb[data-path]').forEach(crumb => {
+            crumb.addEventListener('click', (event) => {
+                event.preventDefault()
+                const path = crumb.getAttribute('data-path')
+                if (path) this.eventBus.emit('game:navigate', path)
+            })
+        })
 
         // Report harm button (always enabled)
         const reportButton = this.element.querySelector('#report-harm')

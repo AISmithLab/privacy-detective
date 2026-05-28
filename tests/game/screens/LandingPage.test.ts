@@ -81,4 +81,16 @@ describe('LandingPage — grid', () => {
 
         expect(received).toBe(card.getAttribute('data-level-id'))
     })
+
+    it('emits game:navigate from the footer links to the info pages', () => {
+        const bus = new EventBus()
+        const targets: string[] = []
+        bus.on('game:navigate', (path: string) => { targets.push(path) })
+
+        const page = new LandingPage(bus)
+        const links = page.getElement().querySelectorAll('.app-footer-link[data-path]')
+        links.forEach(link => (link as HTMLElement).click())
+
+        expect(targets).toEqual(['/about', '/privacy', '/faq'])
+    })
 })

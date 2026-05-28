@@ -70,8 +70,6 @@ body::before {
 .landing-container {
     display: flex;
     flex-direction: column;
-    /* Vertically center the (now short) box in the viewport. */
-    justify-content: center;
     align-items: center;
     /* width:100% gives the container a definite width (instead of shrinking to
        its content), so the bordered box sizes predictably. max-width + auto
@@ -79,17 +77,77 @@ body::before {
     width: 100%;
     max-width: 1400px;
     margin: 0 auto;
-    /* An explicit, bounded height is what actually caps the page: the ancestors
-       are all min-height:100vh with no ceiling, so flex:1 would just grow with
-       the content. 40px = the .screen wrapper's 20px top+bottom padding, so
-       container + that padding = exactly one viewport and the page never
-       scrolls. The dvh variant overrides on browsers that support it, avoiding
-       the mobile address-bar overshoot. The cards scroll inside the box. */
+    /* An explicit, bounded height caps the page (the ancestors are all
+       min-height:100vh with no ceiling). 40px = the .screen wrapper's 20px
+       top+bottom padding, so container + that padding = one viewport and the
+       page never scrolls. The dvh variant avoids the mobile address-bar
+       overshoot. The footer sits at the bottom; the case box centers above it. */
     flex: none;
     height: calc(100vh - 40px);
     height: calc(100dvh - 40px);
     overflow: hidden;
-    padding: 60px 20px;
+    padding: 60px 20px 0;
+}
+
+/* Holds the case box and centers it in the space above the footer. */
+.landing-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ── Shared site footer bar (landing + info pages) ───────────────────────── */
+/* Centered and capped to 1200px, matching the dossier box on both the landing
+   (.landing-title-container) and the info pages (.info-panel), so its top line
+   runs exactly as wide as that box. */
+.app-footer {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 4px;
+    border-top: 2px solid #2d2a1e;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.app-footer-credit {
+    color: #8b7d5f;
+}
+
+.app-footer-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.app-footer-link {
+    color: #6b9b8a;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.app-footer-link:hover {
+    color: #2d2a1e;
+    text-decoration: underline;
+}
+
+.app-footer-link.current {
+    color: #2d2a1e;
+    font-weight: 700;
+    cursor: default;
+    text-decoration: none;
 }
 
 .landing-title-container {
@@ -311,8 +369,10 @@ body::before {
     /* Hide the native scrollbar; scrollability is signalled by the edge fade
        and the "more" cue instead. Scrolling still works via wheel/trackpad/
        touch/keyboard. */
-    scrollbar-width: none;            /* Firefox */
-    -ms-overflow-style: none;         /* legacy Edge */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* legacy Edge */
     /* Edge fade sizes, set by JS (0 = no fade). One mask covers both ends so any
        combination of top/bottom fade works; at 0px each end is fully opaque. */
     --fade-top: 0px;
@@ -322,7 +382,8 @@ body::before {
 }
 
 .levels-section::-webkit-scrollbar {
-    display: none;                    /* Chrome/Safari/WebKit */
+    display: none;
+    /* Chrome/Safari/WebKit */
 }
 
 /* JS toggles these on the box as the user scrolls. */
@@ -358,8 +419,15 @@ body::before {
 }
 
 @keyframes scroll-cue-bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(3px); }
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(3px);
+    }
 }
 
 /* Responsive grid: columns are sized by the viewport, not the card count, so
@@ -465,6 +533,178 @@ body::before {
     color: #a89d87;
 }
 
+/* ── Static info pages (About / Privacy / FAQ) ───────────────────────────── */
+/* Long-form prose, so unlike the case grid these scroll the page naturally
+   rather than capping to the viewport. Same dossier styling as the landing. */
+.info-page {
+    /* grow to fill the viewport on short pages, but never shrink below content
+       (basis auto) — otherwise a long page would be capped at one viewport and
+       its panel would overflow under the footer. */
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    /* Account for the .screen wrapper's 20px top+bottom padding so short pages
+       fill exactly one viewport (no spurious 40px scrollbar); long pages grow
+       past it and the page scrolls naturally. The footer handles bottom space. */
+    min-height: calc(100vh - 40px);
+    padding: 60px 20px 0;
+}
+
+/* Holds the prose panel and grows to push the footer to the bottom on short
+   pages; on long pages it's content height (no shrink, so the panel can't
+   collapse and overlap the footer) and the page scrolls past it. */
+.info-main {
+    flex: 1 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.info-panel {
+    background: #fffef8;
+    border: 3px solid #2d2a1e;
+    border-radius: 0;
+    padding: 48px 56px 56px;
+    box-shadow:
+        0 2px 4px rgba(45, 42, 30, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Shared breadcrumb ('Cases › <here>') used on the info pages and the level
+   screen. Full width by default (level screen, where it spans the layout);
+   the info pages cap it to the panel column below. On the info pages it also
+   replaces the panel's old title tab. */
+.app-breadcrumb {
+    width: 100%;
+    margin-bottom: 4px;
+    line-height: 0.5;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+/* On info pages, align with the centered 1200px panel column. */
+.info-main .app-breadcrumb {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.app-crumb {
+    color: #6b9b8a;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+/* Only the clickable crumbs react to hover (color shift, no underline). */
+.app-crumb:not(.current):hover {
+    color: #2d2a1e;
+}
+
+/* The current crumb shares the link's look (teal, normal weight); it's just
+   not interactive. */
+.app-crumb.current {
+    cursor: default;
+}
+
+.app-crumb-sep {
+    margin: 0 8px;
+    color: #c4b8a0;
+}
+
+/* Prose */
+.info-content {
+    color: #2d2a1e;
+    line-height: 1.65;
+}
+
+.info-content h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 32px 0 10px;
+}
+
+.info-content h2:first-child {
+    margin-top: 0;
+}
+
+.info-content h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 26px 0 6px;
+}
+
+.info-content p {
+    margin: 0 0 14px;
+    font-size: 0.95rem;
+}
+
+.info-content ul {
+    margin: 0 0 14px;
+    padding-left: 22px;
+}
+
+.info-content li {
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+}
+
+.info-content a {
+    color: #6b9b8a;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.info-content a:hover {
+    color: #4f7a6b;
+}
+
+/* TL;DR callout — teal left tab, echoing the investigation options. */
+.info-callout {
+    background: #f5f0d8;
+    border: 2px solid #2d2a1e;
+    border-left: 6px solid #6b9b8a;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Markdown "---" divider, e.g. before the privacy "last updated" line. */
+.info-content hr {
+    border: none;
+    border-top: 2px solid #eae3cf;
+    margin: 28px 0 16px;
+}
+
+/* Italic notes (e.g. the privacy "last updated" line) read as quiet meta text. */
+.info-content em {
+    color: #8b7d5f;
+    font-size: 0.9em;
+}
+
+@media (max-width: 768px) {
+    .info-page {
+        padding: 60px 16px 0;
+    }
+
+    .info-panel {
+        padding: 40px 24px 36px;
+    }
+}
+
 
 /* Responsive Design for Level Selection */
 @media (max-width: 768px) {
@@ -526,7 +766,6 @@ body::before {
     border: 3px solid #2d2a1e;
     border-radius: 0;
     padding: 16px 20px;
-    padding-top: 24px;
     box-shadow:
         0 2px 4px rgba(45, 42, 30, 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
@@ -539,22 +778,6 @@ body::before {
     overflow: visible;
     flex-wrap: wrap;
     gap: 25px;
-}
-
-.rpg-status-bar::before {
-    content: attr(data-case-name);
-    position: absolute;
-    top: -12px;
-    left: 12px;
-    background: #fffef8;
-    padding: 2px 8px;
-    font-size: 14px;
-    font-weight: 700;
-    color: #6b9b8a;
-    letter-spacing: 1.5px;
-    font-family: 'Courier Prime', monospace;
-    border: 2px solid #2d2a1e;
-    border-bottom: none;
 }
 
 .status-bar-left {
