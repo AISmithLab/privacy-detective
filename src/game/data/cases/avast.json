@@ -25,10 +25,30 @@
             ]
         },
         "1.1": {
+            "description": "Avast advertised its products as protecting users in two ways: their online privacy and their devices.",
+            "options": [
+                {
+                    "id": "q-privacy",
+                    "text": "See what Avast said about protecting users' online privacy",
+                    "leadsTo": "1.1.1"
+                },
+                {
+                    "id": "q-device",
+                    "text": "See what Avast said about protecting users' devices",
+                    "leadsTo": "1.1.2"
+                }
+            ]
+        },
+        "1.1.1": {
             "description": "Avast advertised its products as privacy tools. The download page for the Avast Secure Browser highlighted an \"Anti-Tracking\" feature, stating it \"[p]rotects your privacy by preventing websites, advertising companies, and other web services from tracking your online activity.\" Avast's browser extensions made a similar promise, claiming to block annoying tracking cookies that collect data on users' browsing activities.",
             "imageSrc": "assets/avast-anti-tracking.png",
             "imageAttribution": "Avast Secure Browser download page (FTC complaint)",
             "evidence": "MARKETING_ANTI_TRACKING_CLAIMS",
+            "options": []
+        },
+        "1.1.2": {
+            "description": "Avast's desktop download page told users its software would \"stop anyone and everyone from getting to your computer\" and help them \"reclaim your browser.\"",
+            "evidence": "MARKETING_DEVICE_PROTECTION_CLAIMS",
             "options": []
         },
         "1.2": {
@@ -47,7 +67,7 @@
             ]
         },
         "1.2.1": {
-            "description": "Avast sold the browsing data its software collected to more than 100 third-party customers — including advertising companies and data brokers — through its subsidiary Jumpshot, an analytics company.",
+            "description": "Avast sold the browsing data its software collected to third-party customers — including advertising companies and data brokers — through its subsidiary Jumpshot, an analytics company.",
             "evidence": "BROWSING_DATA_COLLECTED_AND_SOLD",
             "options": [
                 {
@@ -68,12 +88,12 @@
             "options": []
         },
         "1.2.1.2": {
-            "description": "Jumpshot never deleted any of the browsing data it received, eventually accumulating more than eight petabytes of it.",
+            "description": "Jumpshot never deleted any of the browsing data it received, keeping all of it indefinitely.",
             "evidence": "DATA_RETAINED_INDEFINITELY",
             "options": []
         },
         "1.2.2": {
-            "description": "Avast's software recorded every web page a user visited and every search they typed. A sample of just 100 entries from the data included a page on breast cancer symptoms, a presidential candidacy announcement, and a financial-aid application. Browsing like this can reveal a person's health concerns, religious beliefs, political leanings, and finances.",
+            "description": "Avast's software recorded every web page a user visited and every search they typed. A sample of the data included a page on breast cancer symptoms, a presidential candidacy announcement, and a financial-aid application. Browsing like this can reveal a person's health concerns, religious beliefs, political leanings, and finances.",
             "evidence": "BROWSING_DATA_SENSITIVE",
             "options": []
         },
@@ -91,6 +111,11 @@
             "category": "PRODUCT MARKETING",
             "key": "PM-1"
         },
+        "MARKETING_DEVICE_PROTECTION_CLAIMS": {
+            "title": "Avast marketed its software as keeping intruders out of users' computers and browsers.",
+            "category": "PRODUCT MARKETING",
+            "key": "PM-2"
+        },
         "CLAIM_ANONYMIZED_AGGREGATE": {
             "title": "Avast told users that any browsing data it shared with third parties was anonymized and aggregated.",
             "category": "PRIVACY DISCLOSURES",
@@ -107,7 +132,7 @@
             "key": "BD-2"
         },
         "DATA_RETAINED_INDEFINITELY": {
-            "title": "Jumpshot never deleted the browsing data it received, eventually accumulating more than eight petabytes.",
+            "title": "Jumpshot never deleted the browsing data it received, keeping all of it indefinitely.",
             "category": "BROWSING DATA",
             "key": "BD-3"
         },

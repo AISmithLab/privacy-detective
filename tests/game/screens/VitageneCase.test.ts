@@ -105,6 +105,28 @@ describe('Vitagene case — reporting grader over real data', () => {
         const attached = Object.values(caseData.nodes).some((n: any) => n.evidence === 'CONSUMER_BREACH_REACTIONS')
         expect(attached).toBe(true)
     })
+
+    // C9a: enough complaint-sourced distractors that the probative pieces don't
+    // stand out. The eight graded pieces (4 claims + 4 practices) must be diluted
+    // by a meaningful share of unused distractors, so the case can't be solved by
+    // reporting nearly everything. Guards against regression below that floor.
+    it('carries a meaningful share of unused distractors (C9a)', () => {
+        const graded = new Set<string>()
+        for (const set of sets) {
+            graded.add(set.claim)
+            graded.add(set.actual_practice)
+        }
+        const allEvidence = Object.keys(caseData.evidence)
+        const distractors = allEvidence.filter(k => !graded.has(k))
+        // every distractor must still attach to a node (no dangling definitions)
+        for (const d of distractors) {
+            const attached = Object.values(caseData.nodes).some((n: any) => n.evidence === d)
+            expect(attached, `distractor ${d} should attach to a node`).toBe(true)
+        }
+        expect(distractors.length).toBeGreaterThanOrEqual(4)
+        // distractors should not be a negligible slice of the evidence
+        expect(distractors.length / allEvidence.length).toBeGreaterThanOrEqual(0.25)
+    })
 })
 
 /**

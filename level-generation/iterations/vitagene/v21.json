@@ -1,0 +1,271 @@
+{
+    "id": "vitagene",
+    "title": "Vitagene",
+    "description": "Investigation of how the DNA testing service Vitagene (1Health.io) made prominent privacy and security promises that did not match its actual practices.",
+    "startNode": "1",
+    "nodes": {
+        "1": {
+            "description": "You are investigating Vitagene, a direct-to-consumer DNA testing service run by 1Health.io. Vitagene sells DNA Health Test Kits: a consumer mails in a saliva sample, fills out an online health questionnaire about their health history and lifestyle, and a lab maps part of their genetic code. Vitagene turns this into Health Reports about the consumer's health risks and ancestry, and also sells DNA-based nutrition plans and supplements.",
+            "options": [
+                {
+                    "id": "q-promises",
+                    "text": "Read the privacy and security promises on Vitagene's website",
+                    "leadsTo": "1.1"
+                },
+                {
+                    "id": "q-storage",
+                    "text": "Look into how Vitagene stored and secured consumers' data",
+                    "leadsTo": "1.2"
+                },
+                {
+                    "id": "q-reports",
+                    "text": "Examine the Health Reports Vitagene produced",
+                    "leadsTo": "1.3"
+                },
+                {
+                    "id": "q-samples",
+                    "text": "See what Vitagene did with consumers' saliva samples",
+                    "leadsTo": "1.4"
+                }
+            ]
+        },
+        "1.1": {
+            "description": "Vitagene's website prominently featured its commitment to privacy and security. Its home page promised, beside a large padlock over a strand of DNA, \"Your DNA and health details are personal and private. We make your privacy our priority.\" Across its privacy page, \"How It Works\" page, and Frequently Asked Questions, it made several more specific promises about how it protects consumers' data.",
+            "imageSrc": "assets/vitagene-privacy-homepage.png",
+            "imageAttribution": "Vitagene \"DNA Testing Privacy\" homepage (FTC complaint, ¶10)",
+            "options": [
+                {
+                    "id": "q-security-promise",
+                    "text": "Read its promise about keeping data secure",
+                    "leadsTo": "1.1.1"
+                },
+                {
+                    "id": "q-identity-promise",
+                    "text": "See what it said about identifying information",
+                    "leadsTo": "1.1.2"
+                },
+                {
+                    "id": "q-deletion-promise",
+                    "text": "Check its promise about deleting your data",
+                    "leadsTo": "1.1.3"
+                },
+                {
+                    "id": "q-destruction-promise",
+                    "text": "Look at its promise about your saliva sample",
+                    "leadsTo": "1.1.4"
+                }
+            ]
+        },
+        "1.1.1": {
+            "description": "On its privacy page, under the heading \"Rock-solid Security,\" Vitagene made a specific security promise to consumers: \"We use the latest technology and exceed industry-standard security practices to protect your privacy.\"",
+            "imageSrc": "assets/vitagene-rock-solid-security.png",
+            "imageAttribution": "Vitagene \"Rock-solid Security\" claim (FTC complaint, ¶12)",
+            "evidence": "CLAIM_EXCEEDS_INDUSTRY_SECURITY",
+            "options": []
+        },
+        "1.1.2": {
+            "description": "Among \"three of the ways we protect your privacy,\" Vitagene listed: \"Your results and DNA sample are stored without your name or any other common identifying information.\" It repeated this claim in its Frequently Asked Questions page.",
+            "imageSrc": "assets/vitagene-stored-without-name.png",
+            "imageAttribution": "Vitagene \"stored without your name\" claim (FTC complaint, ¶15)",
+            "evidence": "CLAIM_STORED_WITHOUT_IDENTITY",
+            "options": []
+        },
+        "1.1.3": {
+            "description": "Under the sub-heading \"You're in control of your data,\" Vitagene told consumers: \"You can delete your data at any time. This will remove your information from all of our servers.\"",
+            "imageSrc": "assets/vitagene-delete-your-data.png",
+            "imageAttribution": "Vitagene \"You're in control of your data\" claim (FTC complaint, ¶17)",
+            "evidence": "CLAIM_DELETE_FROM_ALL_SERVERS",
+            "options": []
+        },
+        "1.1.4": {
+            "description": "As another of its privacy protections, Vitagene told consumers: \"Vitagene destroys your physical DNA saliva sample after it has been analyzed.\" It repeated this claim in its Frequently Asked Questions page.",
+            "imageSrc": "assets/vitagene-destroy-saliva-sample.png",
+            "imageAttribution": "Vitagene \"destroys your physical DNA saliva sample\" claim (FTC complaint, ¶18)",
+            "evidence": "CLAIM_DESTROY_SALIVA_SAMPLE",
+            "options": []
+        },
+        "1.2": {
+            "description": "Vitagene stored consumers' Health Reports and raw genetic data using Amazon's cloud storage service. Look at how that storage was set up, what kinds of data it held, whether Vitagene could account for all of it, and what consumers were later told.",
+            "options": [
+                {
+                    "id": "q-storage-config",
+                    "text": "Check how the cloud storage was configured",
+                    "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-storage-contents",
+                    "text": "See what kinds of data Vitagene kept there",
+                    "leadsTo": "1.2.2"
+                },
+                {
+                    "id": "q-deletion-handling",
+                    "text": "See whether Vitagene could locate all of a consumer's data",
+                    "leadsTo": "1.2.3"
+                },
+                {
+                    "id": "q-consumer-reactions",
+                    "text": "See what consumers were told and how they responded",
+                    "leadsTo": "1.2.4"
+                }
+            ]
+        },
+        "1.2.1": {
+            "description": "Vitagene stored consumers' Health Reports and raw genetic data in Amazon cloud storage \"buckets\" that were configured for public access, with no access controls, no encryption, and no monitoring of who read them. This left consumers' health and genetic information exposed on the open internet. Vitagene received warnings that the buckets were publicly readable, but did not restrict access.",
+            "evidence": "ACTUAL_PUBLIC_BUCKET_EXPOSURE",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "Vitagene kept several kinds of files in its Amazon cloud storage. These included consumers' Health Reports, their raw genetic data, and data on the specific genetic variants found in each consumer's DNA.",
+            "evidence": "STORED_GENETIC_DATA_TYPES",
+            "options": []
+        },
+        "1.2.3": {
+            "description": "Vitagene did not keep an inventory of where it stored consumers' information. When a consumer asked to delete their data, it could not search all of the cloud storage holding that data, so in at least some cases it could not remove all of a consumer's information.",
+            "evidence": "ACTUAL_NO_INVENTORY_INCOMPLETE_DELETION",
+            "options": []
+        },
+        "1.2.4": {
+            "description": "Vitagene notified consumers that their health and genetic information had been left publicly accessible online, and many complained. One wrote, \"I am horrified that my dna is out there for anyone to use.\" Another said this was \"worse than credit card and financial info because it's related to my health.\"",
+            "evidence": "CONSUMER_BREACH_REACTIONS",
+            "options": []
+        },
+        "1.3": {
+            "description": "Vitagene generated Health Reports for consumers from their DNA results and questionnaire answers. Look at what data it built these reports from and what the finished reports contained.",
+            "options": [
+                {
+                    "id": "q-report-sources",
+                    "text": "See what data Vitagene used to build its Health Reports",
+                    "leadsTo": "1.3.1"
+                },
+                {
+                    "id": "q-report-listed",
+                    "text": "Look at what information a Health Report listed first",
+                    "leadsTo": "1.3.2"
+                },
+                {
+                    "id": "q-report-predictions",
+                    "text": "Check what health predictions the reports made",
+                    "leadsTo": "1.3.3"
+                }
+            ]
+        },
+        "1.3.1": {
+            "description": "Besides analyzing its own test kits, Vitagene also created Health Reports for consumers who sent in raw DNA data they had obtained from other DNA-testing companies, along with their answers to a lifestyle questionnaire.",
+            "evidence": "REPORTS_FROM_OTHER_DNA",
+            "options": []
+        },
+        "1.3.2": {
+            "description": "Vitagene stored its Health Reports with identifying information attached. One type of Health Report begins by listing the consumer's name, date of birth, and referring doctor or dietician, before showing their genetic results.",
+            "evidence": "ACTUAL_REPORTS_LIST_IDENTITY",
+            "options": []
+        },
+        "1.3.3": {
+            "description": "Based on a consumer's genetic data and questionnaire answers, a Health Report estimated their level of risk for developing conditions such as high LDL cholesterol, high triglycerides, obesity, or blood clots.",
+            "evidence": "REPORT_HEALTH_RISK_CONTENT",
+            "options": []
+        },
+        "1.4": {
+            "description": "Vitagene had no measures in place to make sure saliva samples were destroyed after analysis. In particular, its contract with the outside genotyping laboratory did not require the lab to destroy the samples.",
+            "evidence": "ACTUAL_NO_DESTRUCTION_MEASURES",
+            "options": []
+        }
+    },
+    "evidence": {
+        "CLAIM_EXCEEDS_INDUSTRY_SECURITY": {
+            "title": "Vitagene told consumers it used the latest technology and exceeded industry-standard security practices.",
+            "category": "PRIVACY PROMISES",
+            "key": "PP-1"
+        },
+        "CLAIM_STORED_WITHOUT_IDENTITY": {
+            "title": "Vitagene promised results and DNA samples were stored without a name or other identifying information.",
+            "category": "PRIVACY PROMISES",
+            "key": "PP-2"
+        },
+        "CLAIM_DELETE_FROM_ALL_SERVERS": {
+            "title": "Vitagene promised you can delete your data anytime, removing it from all of its servers.",
+            "category": "PRIVACY PROMISES",
+            "key": "PP-3"
+        },
+        "CLAIM_DESTROY_SALIVA_SAMPLE": {
+            "title": "Vitagene promised it destroys your physical DNA saliva sample after it has been analyzed.",
+            "category": "PRIVACY PROMISES",
+            "key": "PP-4"
+        },
+        "ACTUAL_PUBLIC_BUCKET_EXPOSURE": {
+            "title": "Vitagene stored health and genetic data in cloud buckets configured for public access on the open internet.",
+            "category": "ACTUAL PRACTICES",
+            "key": "AP-1"
+        },
+        "ACTUAL_REPORTS_LIST_IDENTITY": {
+            "title": "Vitagene's Health Reports were stored listing the consumer's name, date of birth, and referring doctor.",
+            "category": "ACTUAL PRACTICES",
+            "key": "AP-2"
+        },
+        "ACTUAL_NO_INVENTORY_INCOMPLETE_DELETION": {
+            "title": "With no data inventory, Vitagene could not find all stored data to honor deletion requests.",
+            "category": "ACTUAL PRACTICES",
+            "key": "AP-3"
+        },
+        "ACTUAL_NO_DESTRUCTION_MEASURES": {
+            "title": "Vitagene's contract with its genotyping lab did not require destroying saliva samples after analysis.",
+            "category": "ACTUAL PRACTICES",
+            "key": "AP-4"
+        },
+        "STORED_GENETIC_DATA_TYPES": {
+            "title": "Vitagene's cloud storage held consumers' Health Reports, raw genetic data, and their specific genetic variants.",
+            "category": "ACTUAL PRACTICES",
+            "key": "AP-5"
+        },
+        "REPORTS_FROM_OTHER_DNA": {
+            "title": "Vitagene also built Health Reports from raw DNA that consumers had obtained from other testing companies.",
+            "category": "ACTUAL PRACTICES",
+            "key": "AP-6"
+        },
+        "REPORT_HEALTH_RISK_CONTENT": {
+            "title": "Vitagene's Health Reports estimated each consumer's risk for conditions like high cholesterol, obesity, or blood clots.",
+            "category": "ACTUAL PRACTICES",
+            "key": "AP-7"
+        },
+        "CONSUMER_BREACH_REACTIONS": {
+            "title": "Horrified consumers said their exposed DNA data was \"out there for anyone to use.\"",
+            "category": "CONSUMER IMPACT",
+            "key": "CI-1"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "claim": "CLAIM_EXCEEDS_INDUSTRY_SECURITY",
+                    "actual_practice": "ACTUAL_PUBLIC_BUCKET_EXPOSURE",
+                    "topic": "Vitagene's data security",
+                    "correctReportFeedback": "Vitagene claimed it used the latest technology and exceeded industry-standard security practices. In fact, it stored consumers' health and genetic data in publicly accessible cloud buckets with no access controls, leaving it exposed on the open internet. Promising security it plainly did not deliver is a misrepresentation under FTC Act §5(a)."
+                },
+                {
+                    "claim": "CLAIM_STORED_WITHOUT_IDENTITY",
+                    "actual_practice": "ACTUAL_REPORTS_LIST_IDENTITY",
+                    "topic": "the storage of DNA results",
+                    "correctReportFeedback": "Vitagene promised that results and DNA samples were stored without a name or any other identifying information. In fact, its Health Reports were stored listing the consumer's name, date of birth, and referring doctor. Claiming the stored data carried no identifying information, when it carried exactly that, is a misrepresentation under FTC Act §5(a)."
+                },
+                {
+                    "claim": "CLAIM_DELETE_FROM_ALL_SERVERS",
+                    "actual_practice": "ACTUAL_NO_INVENTORY_INCOMPLETE_DELETION",
+                    "topic": "the deletion of consumer data",
+                    "correctReportFeedback": "Vitagene promised consumers could delete their data at any time and have it removed from all of its servers. In fact, because it kept no inventory of where data was stored, it could not find and delete all of a consumer's information on request. Promising a deletion it could not carry out is a misrepresentation under FTC Act §5(a)."
+                },
+                {
+                    "claim": "CLAIM_DESTROY_SALIVA_SAMPLE",
+                    "actual_practice": "ACTUAL_NO_DESTRUCTION_MEASURES",
+                    "topic": "saliva sample destruction",
+                    "correctReportFeedback": "Vitagene promised it destroys consumers' physical saliva samples after analysis. In fact, it had no measures to ensure destruction, and its contract with the outside genotyping lab did not require it. Promising a sample destruction it had never arranged is a misrepresentation under FTC Act §5(a)."
+                }
+            ]
+        }
+    ],
+    "glossary": {
+        "FTC Act Section 5": "A federal law, enforced by the FTC, that bans unfair or deceptive business practices. Section 5(a) is the ban on deception — including making a claim to consumers that turns out to be false or misleading.",
+        "Genotyping": "Reading specific points in a person's DNA to identify their genetic variants — the lab work behind a DNA test.",
+        "Cloud storage bucket": "A container in a cloud service (such as Amazon S3) where files are kept. Its access settings decide who can read those files — including, if misconfigured, anyone on the internet."
+    }
+}

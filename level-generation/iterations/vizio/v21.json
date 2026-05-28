@@ -1,0 +1,157 @@
+{
+    "id": "vizio",
+    "title": "VIZIO",
+    "description": "Investigation of how VIZIO's smart TVs handled what people watched. The level traces how VIZIO described its 'Smart Interactivity' feature, what the televisions collected and sent out, and what the feature delivered to owners.",
+    "startNode": "1",
+    "nodes": {
+        "1": {
+            "description": "VIZIO designs and sells internet-connected \"smart\" televisions in the United States, and has sold over 11 million of them. The TVs run VIZIO's own software and include built-in features such as \"Smart Interactivity.\"",
+            "options": [
+                {
+                    "id": "q-feature",
+                    "text": "Look at how VIZIO describes the Smart Interactivity feature",
+                    "leadsTo": "1.1"
+                },
+                {
+                    "id": "q-data",
+                    "text": "Look at what information VIZIO's TVs collect",
+                    "leadsTo": "1.2"
+                },
+                {
+                    "id": "q-owners",
+                    "text": "See what owners experienced with Smart Interactivity",
+                    "leadsTo": "1.3"
+                }
+            ]
+        },
+        "1.1": {
+            "type": "policy",
+            "intro": "VIZIO televisions include a setting called \"Smart Interactivity.\" The on-screen settings menu described it to owners as follows, and the TV manual gave a similar description:",
+            "quote": "Enables program offers and suggestions.",
+            "quoteTitle": "\"Smart Interactivity\" setting",
+            "evidence": "SMART_INTERACTIVITY_DESCRIPTION",
+            "options": []
+        },
+        "1.2": {
+            "description": "VIZIO's televisions collect information about what each household watches, and VIZIO provides that data to other companies. Several aspects of this can be examined.",
+            "options": [
+                {
+                    "id": "q-capture",
+                    "text": "See what the televisions capture and where it goes",
+                    "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-conditions",
+                    "text": "Look at the conditions VIZIO set with the companies that receive the data",
+                    "leadsTo": "1.2.2"
+                },
+                {
+                    "id": "q-legal",
+                    "text": "Check what legal protections apply to this kind of information",
+                    "leadsTo": "1.2.3"
+                }
+            ]
+        },
+        "1.2.1": {
+            "description": "VIZIO's televisions run content-recognition software, called ACR, that captures what is on the screen second by second and sends it to VIZIO. VIZIO sells this viewing data to third parties on a per-television basis, and a data aggregator can attach demographic details such as age, sex, and income using the television's IP address.",
+            "evidence": "VIEWING_DATA_COLLECTED_AND_SOLD",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "VIZIO's contracts with the third parties that received the viewing data did not allow those companies to re-identify individual consumers or households by name.",
+            "evidence": "THIRD_PARTY_REID_PROHIBITION",
+            "options": []
+        },
+        "1.2.3": {
+            "description": "Television viewing history is subject to privacy protections under a federal law, the Cable Privacy Act (47 U.S.C. § 551).",
+            "evidence": "VIEWING_HISTORY_LEGAL_PROTECTION",
+            "options": []
+        },
+        "1.3": {
+            "description": "Owners bought these VIZIO televisions and used Smart Interactivity at home.",
+            "options": [
+                {
+                    "id": "q-offers",
+                    "text": "Check what Smart Interactivity delivered to owners",
+                    "leadsTo": "1.3.1"
+                },
+                {
+                    "id": "q-reaction",
+                    "text": "See how some owners responded",
+                    "leadsTo": "1.3.2"
+                }
+            ]
+        },
+        "1.3.1": {
+            "description": "For most VIZIO televisions, the Smart Interactivity feature never displayed any program offers, suggestions, or program-related information to owners.",
+            "evidence": "NO_PROGRAM_OFFERS_PROVIDED",
+            "options": []
+        },
+        "1.3.2": {
+            "description": "Many owners did not realize their VIZIO TVs were recording what they watched until a news report drew attention to it, and some contacted VIZIO to complain.",
+            "evidence": "OWNERS_LEARNED_FROM_NEWS",
+            "options": []
+        }
+    },
+    "evidence": {
+        "SMART_INTERACTIVITY_DESCRIPTION": {
+            "title": "VIZIO described Smart Interactivity as a feature that \"enables program offers and suggestions.\"",
+            "category": "FEATURE DESCRIPTION",
+            "key": "FD-1"
+        },
+        "VIEWING_DATA_COLLECTED_AND_SOLD": {
+            "title": "VIZIO's TVs captured second-by-second viewing data, which VIZIO sold to third parties, with household demographics added by IP.",
+            "category": "DATA PRACTICE",
+            "key": "DP-1"
+        },
+        "THIRD_PARTY_REID_PROHIBITION": {
+            "title": "VIZIO's contracts barred the companies that received the viewing data from re-identifying households by name.",
+            "category": "DATA PRACTICE",
+            "key": "DP-2"
+        },
+        "VIEWING_HISTORY_LEGAL_PROTECTION": {
+            "title": "Television viewing history is covered by privacy protections under a federal law, the Cable Privacy Act.",
+            "category": "LEGAL PROTECTION",
+            "key": "LP-1"
+        },
+        "NO_PROGRAM_OFFERS_PROVIDED": {
+            "title": "On most VIZIO TVs, Smart Interactivity showed owners no program offers or suggestions at all.",
+            "category": "FEATURE BEHAVIOR",
+            "key": "FB-1"
+        },
+        "OWNERS_LEARNED_FROM_NEWS": {
+            "title": "Many owners first learned their VIZIO TVs were tracking viewing from a news report, and complained.",
+            "category": "CONSUMER RESPONSE",
+            "key": "CR-1"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_FAILURE_TO_DISCLOSE_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "deficient_disclosure": "SMART_INTERACTIVITY_DESCRIPTION",
+                    "undisclosed_practice": "VIEWING_DATA_COLLECTED_AND_SOLD",
+                    "topic": "the Smart Interactivity feature",
+                    "correctReportFeedback": "VIZIO described \"Smart Interactivity\" to owners only as a feature that enables program offers and suggestions, and never disclosed that the feature actually captured each television's second-by-second viewing data and sold it to third parties, with a household's demographics added through its IP address. Omitting that material data practice while describing the feature is a deceptive failure to disclose under Section 5(a) of the FTC Act."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "claim": "SMART_INTERACTIVITY_DESCRIPTION",
+                    "actual_practice": "NO_PROGRAM_OFFERS_PROVIDED",
+                    "topic": "the Smart Interactivity feature",
+                    "correctReportFeedback": "VIZIO told owners that \"Smart Interactivity\" would provide program offers and suggestions, but for most televisions the feature showed owners no such offers or suggestions at all. Claiming a feature delivers something it never delivers is a misrepresentation under Section 5(a) of the FTC Act."
+                }
+            ]
+        }
+    ],
+    "glossary": {
+        "ACR": "Automated Content Recognition — software that figures out what is playing on a screen, here by matching pixels of the picture against a database of known TV shows, movies, and commercials.",
+        "Data aggregator": "A company that collects and combines information about people from many sources, here to attach demographic details to a household using its IP address.",
+        "Cable Privacy Act": "A U.S. federal law (47 U.S.C. § 551) that limits how certain services may collect and disclose information about what their subscribers watch."
+    }
+}

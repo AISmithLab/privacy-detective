@@ -5,9 +5,7 @@
     "startNode": "1",
     "nodes": {
         "1": {
-            "description": "You are investigating Everalbum, the company behind Ever — a photo storage and organization app. People use Ever to back up their photos and videos to the cloud and free up space on their devices, and the app automatically sorts those photos into albums. About 12 million people have installed it.",
-            "imageSrc": "assets/ever.png",
-            "imageAttribution": "Ever app logo",
+            "description": "You are investigating Everalbum, the company behind Ever — a photo storage and organization app. People use Ever to back up their photos and videos to the cloud and free up space on their devices, and the app automatically sorts those photos into albums.",
             "options": [
                 {
                     "id": "q-face-recognition",
@@ -43,6 +41,11 @@
                     "id": "q-training",
                     "text": "Look into what Everalbum did with the faces in users' photos",
                     "leadsTo": "1.1.3"
+                },
+                {
+                    "id": "q-sharing",
+                    "text": "Find out whether Everalbum gave users' photos to other companies",
+                    "leadsTo": "1.1.4"
                 }
             ]
         },
@@ -52,15 +55,20 @@
             "options": []
         },
         "1.1.2": {
-            "description": "Everalbum later added a pop-up asking users whether they wanted Ever to use face recognition, along with a setting to turn the feature on or off. About a quarter of the users who answered chose to turn it off.",
+            "description": "Everalbum later added a pop-up asking users whether they wanted Ever to use face recognition, along with a setting to turn the feature on or off.",
             "imageSrc": "assets/ever-face-recognition-popup.png",
             "imageAttribution": "Ever face recognition pop-up (FTC complaint, ¶6)",
             "evidence": "OPT_OUT_POPUP",
             "options": []
         },
         "1.1.3": {
-            "description": "Separately from the Friends feature, Everalbum pulled millions of facial images out of Ever users' photos and combined them with public datasets to train brand-new face-recognition software, which it then used in the Ever app and sold to businesses through its Paravision brand.",
+            "description": "Separately from the Friends feature, Everalbum pulled millions of facial images out of Ever users' photos. It combined them with public datasets to train new face-recognition software.",
             "evidence": "PHOTOS_USED_FOR_TRAINING",
+            "options": []
+        },
+        "1.1.4": {
+            "description": "Everalbum has a brand called Paravision that offers face-recognition technology to businesses for purposes such as security and access control. Everalbum did not give Paravision's business customers any of Ever users' photos, videos, or personal information.",
+            "evidence": "PARAVISION_NOT_SHARED",
             "options": []
         },
         "1.2": {
@@ -87,14 +95,15 @@
             "options": []
         },
         "1.2.2": {
-            "description": "When a user starts to deactivate their Ever account, the app warns them they will permanently lose their photos. Everalbum's support replies and privacy policy say the same: deactivating “will permanently delete all photos and videos stored on your account.”",
+            "description": "When a user starts to deactivate their Ever account, the app warns them they will permanently lose their photos. When users asked support about closing an account, Everalbum replied that deactivating “will permanently delete all photos and videos stored on your account.”",
             "imageSrc": "assets/ever-deactivation-message.png",
             "imageAttribution": "Ever account-deactivation message (FTC complaint, ¶18)",
+            "imageSentence": 1,
             "evidence": "DELETION_PROMISE",
             "options": []
         },
         "1.3": {
-            "description": "Around 36,000 people have closed their Ever accounts. After a user deactivated, Everalbum kept all of their photos and videos on its servers indefinitely.",
+            "description": "After a user deactivated their Ever account, Everalbum kept all of their photos and videos on its servers indefinitely.",
             "evidence": "PHOTOS_RETAINED",
             "options": []
         }
@@ -114,6 +123,11 @@
             "title": "Everalbum used faces from users' photos to train new face-recognition software, separate from the Friends feature.",
             "category": "FACE RECOGNITION",
             "key": "FR-3"
+        },
+        "PARAVISION_NOT_SHARED": {
+            "title": "Everalbum's Paravision brand offers face-recognition technology to businesses but gave them no Ever users' photos or data.",
+            "category": "FACE RECOGNITION",
+            "key": "FR-4"
         },
         "HELP_ARTICLE_OPT_IN": {
             "title": "Ever's Help article said face recognition uses your photos only when you turn the feature on.",
