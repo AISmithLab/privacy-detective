@@ -111,38 +111,38 @@
     "evidence": {
         "FACE_REC_DEFAULT_ON": {
             "title": "Ever's Friends feature ran face recognition on users' photos by default, with no off switch.",
-            "category": "FACE RECOGNITION",
-            "key": "FR-1"
+            "category": "PHOTO USE",
+            "key": "PU-1"
         },
         "OPT_OUT_POPUP": {
             "title": "Everalbum later added a pop-up and a setting letting users choose whether to use face recognition.",
-            "category": "FACE RECOGNITION",
-            "key": "FR-2"
+            "category": "PHOTO USE",
+            "key": "PU-2"
         },
         "PHOTOS_USED_FOR_TRAINING": {
             "title": "Everalbum used faces from users' photos to train new face-recognition software, separate from the Friends feature.",
-            "category": "FACE RECOGNITION",
-            "key": "FR-3"
+            "category": "PHOTO USE",
+            "key": "PU-3"
         },
         "PARAVISION_NOT_SHARED": {
             "title": "Everalbum's Paravision brand offers face-recognition technology to businesses but gave them no Ever users' photos or data.",
-            "category": "FACE RECOGNITION",
-            "key": "FR-4"
+            "category": "PHOTO SHARING",
+            "key": "PS-1"
         },
         "HELP_ARTICLE_OPT_IN": {
             "title": "Ever's Help article said face recognition uses your photos only when you turn the feature on.",
-            "category": "EVER'S STATEMENTS",
-            "key": "ES-1"
+            "category": "PHOTO USE",
+            "key": "PU-4"
         },
         "DELETION_PROMISE": {
             "title": "Everalbum told users that deactivating their account would permanently delete their photos and videos.",
-            "category": "EVER'S STATEMENTS",
-            "key": "ES-2"
+            "category": "PHOTO RETENTION",
+            "key": "PR-1"
         },
         "PHOTOS_RETAINED": {
             "title": "After users deactivated their accounts, Everalbum kept their photos and videos stored indefinitely.",
-            "category": "ACCOUNT DEACTIVATION",
-            "key": "AD-1"
+            "category": "PHOTO RETENTION",
+            "key": "PR-2"
         }
     },
     "violations": [
