@@ -67,12 +67,32 @@
                     "id": "q-access",
                     "text": "Check who has access to these data",
                     "leadsTo": "1.2.1"
+                },
+                {
+                    "id": "q-wake-word",
+                    "text": "Check what makes Alexa start recording",
+                    "leadsTo": "1.2.2"
+                },
+                {
+                    "id": "q-voice-training",
+                    "text": "Check how children's voice recordings are used to develop Alexa",
+                    "leadsTo": "1.2.3"
                 }
             ]
         },
         "1.2.1": {
             "description": "The users' voice recordings were accessible to 30,000 of its employees, with approximately 15,000 of whom lacked business need for the access.",
             "evidence": "EMPLOYEE_ACCESS_30K_NO_BUSINESS_NEED",
+            "options": []
+        },
+        "1.2.2": {
+            "description": "Alexa begins recording what it hears only after it detects a wake word, such as \"Alexa\", \"Echo\", or \"Computer\".",
+            "evidence": "WAKE_WORD_TRIGGERS_RECORDING",
+            "options": []
+        },
+        "1.2.3": {
+            "description": "Children's speech patterns and accents differ from those of adults, making their voice recordings useful for training Alexa to better understand children.",
+            "evidence": "CHILDREN_VOICE_TRAINING_VALUE",
             "options": []
         },
         "1.3": {
@@ -144,6 +164,16 @@
             "title": "Amazon records voice commands in both audio and text file formats.",
             "category": "DATA COLLECTION",
             "key": "DC-1"
+        },
+        "WAKE_WORD_TRIGGERS_RECORDING": {
+            "title": "Alexa starts recording only after it detects a wake word like \"Alexa\" or \"Echo\".",
+            "category": "DATA COLLECTION",
+            "key": "DC-2"
+        },
+        "CHILDREN_VOICE_TRAINING_VALUE": {
+            "title": "Children's distinct speech patterns make their voice recordings valuable for training Alexa.",
+            "category": "DATA USE",
+            "key": "DU-1"
         },
         "EMPLOYEE_ACCESS_30K_NO_BUSINESS_NEED": {
             "title": "30,000 Amazon employees had access to voice recordings, with 15,000 lacking business need.",
