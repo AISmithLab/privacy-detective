@@ -118,6 +118,32 @@ describe('Case JSON files validation', () => {
                     }
                 }
             });
+
+            it('should fill every defined field in each acceptable set so the violation is reportable', () => {
+                // The grader (InvestigationScreenReporting.buildAcceptableViolationSet)
+                // only accepts a set when it fills EVERY field the violation type
+                // defines (evidenceArray.length === fields.length). A set missing a
+                // field is silently dropped, making the violation unreportable. The
+                // subset check above does not catch this, so assert completeness here.
+                for (const violation of caseData.violations) {
+                    const expectedFields = violationFieldMap[violation.violationId];
+                    if (!expectedFields) continue; // unknown id is covered by the test above
+
+                    violation.acceptableFieldEvidenceSets.forEach((fieldSet: any, index: number) => {
+                        const fieldSetKeys = Object.keys(fieldSet).filter(
+                            k => k !== 'topic' && k !== 'correctReportFeedback' && k !== 'feedback'
+                        );
+
+                        for (const field of expectedFields) {
+                            expect(
+                                fieldSetKeys,
+                                `Violation '${violation.violationId}' set #${index} is missing required field '${field}'. ` +
+                                `The grader only accepts a set that fills every defined field, so this violation would be unreportable.`
+                            ).toContain(field);
+                        }
+                    });
+                }
+            });
         });
     });
 });

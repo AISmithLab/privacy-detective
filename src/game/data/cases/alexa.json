@@ -204,9 +204,10 @@
             "acceptableFieldEvidenceSets": [
                 {
                     "child_user_base": "CHILDREN_SERVICES_UNDER_13",
+                    "data_collection_from_children": "VOICE_RECORDING_AUDIO_TEXT_FORMAT",
                     "retention_duration": "DEFAULT_INDEFINITE_RETENTION",
                     "topic": "children's data retention",
-                    "correctReportFeedback": "Amazon offered child-directed services for children under 13, such as Echo Dot Kids and FreeTime, but set users' voice recordings to be kept indefinitely by default. Keeping children's data longer than reasonably necessary violated COPPA's data retention rule."
+                    "correctReportFeedback": "Amazon offered child-directed services for children under 13, such as Echo Dot Kids and FreeTime, and recorded children's voice commands as both an audio file and a written transcript. By default, it kept these voice recordings indefinitely. Keeping children's personal information longer than reasonably necessary violated COPPA's data retention rule (§312.10)."
                 }
             ]
         },
@@ -226,9 +227,10 @@
             "acceptableFieldEvidenceSets": [
                 {
                     "child_user_base": "CHILDREN_SERVICES_UNDER_13",
+                    "data_practice": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
                     "parental_notice_omission": "FAILURE_TO_PROVIDE_PARENTAL_NOTICE",
                     "topic": "parent's understanding about their children's data",
-                    "correctReportFeedback": "Amazon offered child-directed services for children under 13 but failed to clearly tell parents that Alexa kept transcripts of children's voice recordings even after deletion. This failure of parental notice about children's data violates COPPA's parental notice requirements."
+                    "correctReportFeedback": "Amazon offered child-directed services for children under 13. Even after deleting children's voice recordings, it kept the written transcripts for product improvement, but did not tell parents it retained this children's data. Failing to give parents clear, complete notice about how it handled children's personal information violated COPPA's parental notice requirements (§312.4)."
                 }
             ]
         }

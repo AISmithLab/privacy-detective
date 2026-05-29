@@ -1,0 +1,241 @@
+{
+    "id": "alexa",
+    "title": "Alexa",
+    "description": "Investigation of privacy practices in Amazon's Alexa virtual assistant, integrated into Echo devices and the Alexa mobile app.",
+    "startNode": "start",
+    "nodes": {
+        "start": {
+            "description": "You are investigating Alexa, Amazon's virtual assistant built into Echo devices and the Alexa App. It lets users control smart home devices, play music, set reminders, get information, and access other online services through voice commands.",
+            "imageSrc": "assets/alexa.png",
+            "options": [
+                {
+                    "id": "q-children",
+                    "text": "Check if these product are designed for children",
+                    "leadsTo": "1"
+                },
+                {
+                    "id": "q-permissions",
+                    "text": "Check if the Alexa App requests device permissions",
+                    "leadsTo": "2"
+                }
+            ]
+        },
+        "1": {
+            "description": "Echo Dot Kids smart speaker, \"FreeTime on Alexa\", and \"FreeTime Unlimited on Alexa\" are services aimed at children under 13 years old.",
+            "evidence": "CHILDREN_SERVICES_UNDER_13",
+            "options": [
+                {
+                    "id": "q-children-use",
+                    "text": "Check how children use Alexa",
+                    "leadsTo": "1.1"
+                },
+                {
+                    "id": "q-voice-commands",
+                    "text": "Check how Alexa handle the users' voice commands",
+                    "leadsTo": "1.2"
+                },
+                {
+                    "id": "q-retention",
+                    "text": "Check how long are the users' voice recordings retained",
+                    "leadsTo": "1.3"
+                }
+            ]
+        },
+        "1.1": {
+            "description": "To use the product, parents create profiles for their children. Children's profile are linked to their parent's.",
+            "options": [
+                {
+                    "id": "q-privacy-disclosure",
+                    "text": "Check if Amazon provides privacy disclosures to the users and their parents",
+                    "leadsTo": "1.1.1"
+                }
+            ]
+        },
+        "1.1.1": {
+            "type": "policy",
+            "intro": "Amazon provides a \"Children's Privacy Disclosure\" to the parents.",
+            "quote": "Users can view, hear, and delete their voice recordings [...] at any time.",
+            "quoteTitle": "Children's Privacy Disclosure",
+            "evidence": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
+            "options": []
+        },
+        "1.2": {
+            "description": "Amazon records what it hears in two formats: an audio file and a text file. Then, it responds to the request by, for example, playing music, setting alarms.",
+            "evidence": "VOICE_RECORDING_AUDIO_TEXT_FORMAT",
+            "options": [
+                {
+                    "id": "q-access",
+                    "text": "Check who has access to these data",
+                    "leadsTo": "1.2.1"
+                }
+            ]
+        },
+        "1.2.1": {
+            "description": "The users' voice recordings were accessible to 30,000 of its employees, with approximately 15,000 of whom lacked business need for the access.",
+            "evidence": "EMPLOYEE_ACCESS_30K_NO_BUSINESS_NEED",
+            "options": []
+        },
+        "1.3": {
+            "description": "By default, Amazon kept all voice recordings indefinitely, including children's.",
+            "evidence": "DEFAULT_INDEFINITE_RETENTION",
+            "options": [
+                {
+                    "id": "q-voice-data-deletion",
+                    "text": "Check what happens when users request to delete their or their children's voice recordings",
+                    "leadsTo": "1.3.1"
+                }
+            ]
+        },
+        "1.3.1": {
+            "description": "Alexa deleted users' recordings but kept their transcripts for product improvement, including children's.",
+            "evidence": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
+            "options": [
+                {
+                    "id": "q-parental-control",
+                    "text": "Check if the parents are aware of their inability to delete their children's voice recordings",
+                    "leadsTo": "1.3.1.1"
+                }
+            ]
+        },
+        "1.3.1.1": {
+            "description": "Amazon did not provide parents with notice about its failure to delete children's voice recordings.",
+            "evidence": "FAILURE_TO_PROVIDE_PARENTAL_NOTICE",
+            "options": []
+        },
+        "2": {
+            "description": "The Alexa App prompted users to give geolocation access so that it could respond more accurately to user requests.",
+            "evidence": "GEOLOCATION_PROMPT_ACCURACY",
+            "options": [
+                {
+                    "id": "q-user-control",
+                    "text": "Check if the users can control Amazon's collection and storage of their geolocation information",
+                    "leadsTo": "2.1"
+                },
+                {
+                    "id": "q-geolocation-delete",
+                    "text": "Check what happens when users requested to delete their geolocation data",
+                    "leadsTo": "2.2"
+                }
+            ]
+        },
+        "2.1": {
+            "description": "Amazon tells users that they can delete their geolocation information at any time using its \"Manage Your Content and Devices\" feature.",
+            "evidence": "CLAIM_CAN_DELETE_GEOLOCATION",
+            "options": []
+        },
+        "2.2": {
+            "description": "Amazon retained Alexa App users' geolocation information in secondary data storage locations.",
+            "evidence": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",
+            "options": []
+        }
+    },
+    "evidence": {
+        "CHILDREN_SERVICES_UNDER_13": {
+            "title": "Echo Dot Kids and FreeTime services are aimed at children under 13 years old.",
+            "category": "TARGET USER",
+            "key": "TU-1"
+        },
+        "CHILDREN_PRIVACY_DISCLOSURE_DELETE": {
+            "title": "Amazon's Children's Privacy Disclosure states users can delete voice recordings at any time.",
+            "category": "PRIVACY POLICY",
+            "key": "PP-1"
+        },
+        "VOICE_RECORDING_AUDIO_TEXT_FORMAT": {
+            "title": "Amazon records voice commands in both audio and text file formats.",
+            "category": "DATA COLLECTION",
+            "key": "DC-1"
+        },
+        "EMPLOYEE_ACCESS_30K_NO_BUSINESS_NEED": {
+            "title": "30,000 Amazon employees had access to voice recordings, with 15,000 lacking business need.",
+            "category": "DATA ACCESS",
+            "key": "DA-1"
+        },
+        "DEFAULT_INDEFINITE_RETENTION": {
+            "title": "By default, Amazon kept all voice recordings indefinitely, including children's.",
+            "category": "DATA RETENTION",
+            "key": "DR-1"
+        },
+        "RETAINED_TRANSCRIPTS_AFTER_DELETE": {
+            "title": "Alexa deleted users' recordings but kept their transcripts for product improvement, including children's.",
+            "category": "DATA RETENTION",
+            "key": "DR-2"
+        },
+        "FAILURE_TO_PROVIDE_PARENTAL_NOTICE": {
+            "title": "Amazon did not provide parents with notice about its failure to delete children's voice recordings.",
+            "category": "NOTIFICATION",
+            "key": "N-1"
+        },
+        "GEOLOCATION_PROMPT_ACCURACY": {
+            "title": "The Alexa App requested geolocation access to respond more accurately to user requests.",
+            "category": "APP PERMISSIONS",
+            "key": "AP-1"
+        },
+        "CLAIM_CAN_DELETE_GEOLOCATION": {
+            "title": "Amazon told users they can delete geolocation data via \"Manage Your Content and Devices\".",
+            "category": "PRIVACY POLICY",
+            "key": "PP-2"
+        },
+        "RETAINED_GEOLOCATION_SECONDARY_STORAGE": {
+            "title": "Amazon retained users' geolocation data in secondary data storage locations after deletion requests.",
+            "category": "DATA RETENTION",
+            "key": "DR-3"
+        }
+    },
+    "violations": [
+        {
+            "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "claim": "CHILDREN_PRIVACY_DISCLOSURE_DELETE",
+                    "actual_practice": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
+                    "topic": "voice recording deletion",
+                    "correctReportFeedback": "Amazon promised users could delete voice recordings at any time. However, Amazon kept written transcripts after deletion. This misrepresentation of practices is a deceptive practice prohibited under FTC Act §5(a)."
+                },
+                {
+                    "claim": "CLAIM_CAN_DELETE_GEOLOCATION",
+                    "actual_practice": "RETAINED_GEOLOCATION_SECONDARY_STORAGE",
+                    "topic": "geolocation data deletion",
+                    "correctReportFeedback": "Amazon told users they could delete geolocation data via \"Manage Your Content and Devices.\" However, Amazon kept this data in secondary storage after deletion. This failure to disclose practices is a deceptive practice prohibited under FTC Act §5(a)."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_EXCESSIVE_RETENTION_CHILDREN_DATA",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "CHILDREN_SERVICES_UNDER_13",
+                    "data_collection_from_children": "VOICE_RECORDING_AUDIO_TEXT_FORMAT",
+                    "retention_duration": "DEFAULT_INDEFINITE_RETENTION",
+                    "topic": "children's data retention",
+                    "correctReportFeedback": "Amazon offered child-directed services for children under 13, such as Echo Dot Kids and FreeTime, and recorded children's voice commands as both an audio file and a written transcript. By default, it kept these voice recordings indefinitely. Keeping children's personal information longer than reasonably necessary violated COPPA's data retention rule (§312.10)."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_FAILURE_OF_PARENTAL_CONTROL_OVER_CHILDREN_DATA",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "CHILDREN_SERVICES_UNDER_13",
+                    "parental_control_failure": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
+                    "topic": "parents' right to delete children's data",
+                    "correctReportFeedback": "Amazon offered child-directed services for children under 13 but did not provide parents an effective way to delete their children's voice recordings. Failing to give parents meaningful control over their children's data violates COPPA's parental data rights."
+                }
+            ]
+        },
+        {
+            "violationId": "VIOLATION_FAILURE_OF_PARENTAL_NOTICE_ABOUT_CHILDREN_DATA",
+            "acceptableFieldEvidenceSets": [
+                {
+                    "child_user_base": "CHILDREN_SERVICES_UNDER_13",
+                    "data_practice": "RETAINED_TRANSCRIPTS_AFTER_DELETE",
+                    "parental_notice_omission": "FAILURE_TO_PROVIDE_PARENTAL_NOTICE",
+                    "topic": "parent's understanding about their children's data",
+                    "correctReportFeedback": "Amazon offered child-directed services for children under 13. Even after deleting children's voice recordings, it kept the written transcripts for product improvement, but did not tell parents it retained this children's data. Failing to give parents clear, complete notice about how it handled children's personal information violated COPPA's parental notice requirements (§312.4)."
+                }
+            ]
+        }
+    ],
+    "glossary": {
+        "Secondary Data Storage": "Secondary data storage is storing data in backup locations to prevent data loss if the main storage fails."
+    }
+}
