@@ -298,10 +298,12 @@ Conventions:
   - Evidence `key` field: short category prefix + number (`C-2`, `CF-1`),
     numbered in document order.
   - Evidence `category` field: a short, ALL-CAPS topical label with no leading
-    article; its initials form the `key` prefix above. Group by topic or
-    data-lifecycle stage, not by a piece's violation role (which leaks the
-    claim↔practice pairing the player must infer; C5a/C16b). One category may hold
-    an answer and distractors together.
+    article; its initials form the `key` prefix above. **Prefer data-lifecycle
+    stage** over any other topic, naming the stages to fit the case. Never group by
+    violation role: a count's claim and practice must share a category, never split
+    into "promised" vs. "actual" (leaks the claim↔practice pairing; C5a/C16b).
+    Single-piece stages are fine; omit empty ones; a category may hold an answer
+    and distractors together.
   - Violation IDs: `VIOLATION_<UPPER_SNAKE>`.
 - **C22 — No spoilers in option labels.** Option `text` describes what the player
   is *about to investigate*, not the conclusion ("See how Prime members can
