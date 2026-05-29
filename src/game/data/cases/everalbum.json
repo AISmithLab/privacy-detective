@@ -50,12 +50,12 @@
             ]
         },
         "1.1.1": {
-            "description": "Everalbum turned the Friends feature's face recognition on by default for every Ever user, automatically scanning the faces in the photos they uploaded. The app gave users no setting to turn the feature off.",
+            "description": "Everalbum turned the Friends feature's face recognition on by default, automatically scanning the faces in the photos that users uploaded. For users located outside Texas, Illinois, Washington, and the European Union, the app provided no way to turn the feature off.",
             "evidence": "FACE_REC_DEFAULT_ON",
             "options": []
         },
         "1.1.2": {
-            "description": "Everalbum later added a pop-up asking users whether they wanted Ever to use face recognition, along with a setting to turn the feature on or off.",
+            "description": "More than a year after Ever introduced the Friends feature, Everalbum added a pop-up asking whether to use face recognition, with a setting to turn the feature on or off. It offered this only to Ever users located in Texas, Illinois, Washington, and the European Union.",
             "imageSrc": "assets/ever-face-recognition-popup.png",
             "imageAttribution": "Ever face recognition pop-up (FTC complaint, ¶6)",
             "evidence": "OPT_OUT_POPUP",
@@ -110,12 +110,12 @@
     },
     "evidence": {
         "FACE_REC_DEFAULT_ON": {
-            "title": "Ever's Friends feature ran face recognition on users' photos by default, with no off switch.",
+            "title": "Outside Texas, Illinois, Washington, and the EU, Ever ran face recognition by default with no way to turn it off.",
             "category": "PHOTO USE",
             "key": "PU-1"
         },
         "OPT_OUT_POPUP": {
-            "title": "Everalbum later added a pop-up and a setting letting users choose whether to use face recognition.",
+            "title": "Everalbum gave a face-recognition pop-up and on/off setting only to users in Texas, Illinois, Washington, and the EU.",
             "category": "PHOTO USE",
             "key": "PU-2"
         },
@@ -153,7 +153,7 @@
                     "claim": "HELP_ARTICLE_OPT_IN",
                     "actual_practice": "FACE_REC_DEFAULT_ON",
                     "topic": "how users control Ever's face recognition",
-                    "correctReportFeedback": "Ever's Help article told users that the app uses face recognition on their photos only when they turn the feature on. In fact, the Friends feature ran face recognition on users' photos by default, and the app gave them no way to turn it off. Claiming users controlled a feature that ran automatically is a misrepresentation under FTC Act §5(a)."
+                    "correctReportFeedback": "Ever's Help article told users that the app uses face recognition on their photos only when they turn the feature on. In fact, for users located outside Texas, Illinois, Washington, and the European Union, face recognition was on by default and they had no way to turn it off, so they never turned it on. Telling those users they controlled a feature that ran automatically is a misrepresentation under FTC Act §5(a)."
                 },
                 {
                     "claim": "DELETION_PROMISE",
