@@ -3,6 +3,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { InvestigationScreenReporting } from '@/game/screens/InvestigationScreenReporting'
 import { ViolationType, InvestigationDataLoader } from '@/game/services/InvestigationDataLoader'
+import { parseIntoSentences } from '@/game/utils/TextUtils'
 
 /**
  * Behavioral + structural guard for the shipped VIZIO case.
@@ -104,7 +105,15 @@ describe('VIZIO case — reporting grader over real data', () => {
     })
 
     it('rejects each distractor in the second slot of each count', () => {
-        const distractors = ['THIRD_PARTY_REID_PROHIBITION', 'VIEWING_HISTORY_LEGAL_PROTECTION', 'OWNERS_LEARNED_FROM_NEWS']
+        const distractors = [
+            'THIRD_PARTY_REID_PROHIBITION',
+            'VIEWING_HISTORY_LEGAL_PROTECTION',
+            'OWNERS_LEARNED_FROM_NEWS',
+            // C23a pop-up notices (Exhibits A/B): on-screen-notice distractors tied to the
+            // excluded Count I notice/consent theory — must not satisfy either deception count.
+            'INITIAL_POPUP_NOTICE',
+            'LATER_POPUP_NOTICE',
+        ]
         for (const d of distractors) {
             expect(submit(FAILURE_TO_DISCLOSE, discloseSet.deficient_disclosure, d).success, `${d} must not satisfy failure-to-disclose`).toBe(false)
             expect(submit(MISREPRESENTATION, misrepSet.claim, d).success, `${d} must not satisfy misrepresentation`).toBe(false)
@@ -136,7 +145,7 @@ describe('VIZIO case — C9a distractors and C5a structure', () => {
             const attached = Object.values(nodes).some((n: any) => n.evidence === d)
             expect(attached, `distractor ${d} should attach to a node`).toBe(true)
         }
-        // ~3 answer pieces (FD-1, DP-1, FB-1); distractors should be roughly comparable.
+        // ~3 answer pieces (PO-1, VD-1, PO-2); distractors should be roughly comparable.
         expect(distractors.length).toBeGreaterThanOrEqual(3)
         expect(distractors.length / allEvidence.length).toBeGreaterThanOrEqual(0.4)
     })
@@ -167,6 +176,79 @@ describe('VIZIO case — C9a distractors and C5a structure', () => {
             for (const [a, b] of pairs) {
                 expect(exposed.has(a) && exposed.has(b), `split ${splitId} co-locates a count's two halves (${a} + ${b})`).toBe(false)
             }
+        }
+    })
+})
+
+describe('VIZIO case — on-screen notice screenshots (C23a)', () => {
+    const nodes: Record<string, any> = caseData.nodes
+    const publicAssets = path.join(__dirname, '../../../public/assets')
+
+    // The two Exhibit A/B pop-up screenshots, attached to their distractor nodes.
+    const noticeNodes = [
+        { id: '1.4.1', evidence: 'INITIAL_POPUP_NOTICE', imageSrc: 'assets/vizio-privacy-policy-popup.png' },
+        { id: '1.4.2', evidence: 'LATER_POPUP_NOTICE', imageSrc: 'assets/vizio-viewing-data-notice.png' },
+    ]
+
+    for (const n of noticeNodes) {
+        describe(`node ${n.id}`, () => {
+            const node = nodes[n.id]
+
+            it('exists, carries its notice evidence, and is a description node (imageSrc renders)', () => {
+                expect(node, `node ${n.id} should exist`).toBeTruthy()
+                expect(node.evidence).toBe(n.evidence)
+                // imageSrc renders only on regular description nodes, never on type:"policy".
+                expect(node.type).toBeUndefined()
+                expect(node.imageSrc).toBe(n.imageSrc)
+            })
+
+            it('points at a screenshot file that exists in public/assets (C23)', () => {
+                const file = path.join(publicAssets, path.basename(n.imageSrc))
+                expect(fs.existsSync(file), `${n.imageSrc} must exist in public/assets`).toBe(true)
+            })
+
+            it('gates the image to its verbatim-quote sentence (imageSentence aligns with the real splitter)', () => {
+                // A description node's imageSrc repeats on every sentence page unless
+                // imageSentence pins it. Engine splits with splitByNewlines=true.
+                const sentences = parseIntoSentences(node.description, true)
+                expect(node.imageSentence).toBe(sentences.length)
+                // The pinned sentence is the one holding the on-screen quote.
+                expect(sentences[node.imageSentence - 1]).toContain('"')
+            })
+        })
+    }
+
+    it('keeps both pop-up notices as distractors, not graded evidence', () => {
+        const graded = new Set<string>()
+        for (const v of caseData.violations) {
+            for (const set of v.acceptableFieldEvidenceSets) {
+                for (const [k, val] of Object.entries(set)) {
+                    if (k !== 'topic' && k !== 'correctReportFeedback') graded.add(val as string)
+                }
+            }
+        }
+        expect(graded.has('INITIAL_POPUP_NOTICE')).toBe(false)
+        expect(graded.has('LATER_POPUP_NOTICE')).toBe(false)
+    })
+})
+
+describe('VIZIO case — evidence categories on a topical axis (C21)', () => {
+    const ev: Record<string, any> = caseData.evidence
+    const catOf = (id: string) => ev[id].category
+
+    it('co-locates the misrepresentation count\'s claim and actual_practice in one category (no promised/actual leak)', () => {
+        // C21: a count's claim and practice must share a category, never split into
+        // "promised" vs "actual" — that role-split leaks the claim↔practice pairing.
+        const misrep = caseData.violations.find((v: any) => v.violationId === MISREPRESENTATION)
+        for (const set of misrep.acceptableFieldEvidenceSets) {
+            expect(catOf(set.claim), 'claim and actual_practice must share a category').toBe(catOf(set.actual_practice))
+        }
+    })
+
+    it('uses topical categories, not the old promised/actual role labels', () => {
+        const roleLabels = ['FEATURE DESCRIPTION', 'FEATURE BEHAVIOR']
+        for (const e of Object.values(ev) as any[]) {
+            expect(roleLabels, `category "${e.category}" is a violation-role label`).not.toContain(e.category)
         }
     })
 })
