@@ -453,6 +453,17 @@ export class InvestigationScreenEvidence {
                     }
                 }
 
+                // Re-sync the active state on every chip from the source of
+                // truth, so the inline row and the collapsed dropdown menu (which
+                // both render the same data-category chips) stay consistent no
+                // matter which one was clicked.
+                const finalAllSelected = sortedCategories.length > 0 && sortedCategories.every(cat => this.selectedCategories.has(cat))
+                this.element.querySelectorAll('.evidence-filter-chip').forEach(c => {
+                    const cat = c.getAttribute('data-category')
+                    const isActive = cat === '__ALL__' ? finalAllSelected : (!!cat && this.selectedCategories.has(cat))
+                    c.classList.toggle('active', isActive)
+                })
+
                 // Reset to first page when changing filters
                 this.currentPage = 0
 

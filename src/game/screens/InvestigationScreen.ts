@@ -28,6 +28,10 @@ export class InvestigationScreen extends BaseScreen {
     private reportingManager: InvestigationScreenReporting
     private renderers: InvestigationScreenRenderers
 
+    // Collapses the category-filter chips into a dropdown when they overflow one row.
+    private filterLayoutObserver: ResizeObserver | null = null
+    private lastFilterLayoutWidth: number = -1
+
     constructor(eventBus: EventBus, caseId: string = 'easyhealthcare') {
         super(eventBus)
         this.dataLoader = InvestigationDataLoader.getInstance()
@@ -329,6 +333,12 @@ export class InvestigationScreen extends BaseScreen {
                         <div class="evidence-filter-chips">
                             ${this.evidenceManager.renderEvidenceTabs()}
                         </div>
+                        <details class="evidence-filter-dropdown">
+                            <summary class="evidence-filter-dropdown-summary">Categories</summary>
+                            <div class="evidence-filter-dropdown-menu">
+                                ${this.evidenceManager.renderEvidenceTabs()}
+                            </div>
+                        </details>
                         <div class="evidence-pagination-container" id="evidence-pagination-container">
                             ${this.evidenceManager.renderPagination()}
                         </div>
@@ -461,6 +471,61 @@ export class InvestigationScreen extends BaseScreen {
         } else {
             setTimeout(callback, 0)
         }
+    }
+
+    // Re-evaluate the filter layout whenever the header's width changes, so the
+    // chips collapse/expand as the panel is resized. Gated on width: collapsing
+    // changes the header's height, not its width, so this can't loop.
+    private setupFilterLayoutObserver(): void {
+        const header = this.element.querySelector('.evidence-chest-header') as HTMLElement | null
+        if (!header || typeof ResizeObserver === 'undefined') return
+        if (this.filterLayoutObserver) this.filterLayoutObserver.disconnect()
+        this.filterLayoutObserver = new ResizeObserver(entries => {
+            const width = Math.round(entries[0].contentRect.width)
+            if (width === this.lastFilterLayoutWidth) return
+            this.lastFilterLayoutWidth = width
+            this.updateFilterLayout()
+        })
+        this.filterLayoutObserver.observe(header)
+    }
+
+    // Collapse the inline category chips into the dropdown whenever they would
+    // overflow one row beside the pager (at any screen width). Measures the chips'
+    // natural single-line width in a throwaway shrink-to-fit, out-of-flow state —
+    // correct even while collapsed — and compares it to the header's leftover
+    // space after the pager.
+    private updateFilterLayout(): void {
+        const header = this.element.querySelector('.evidence-chest-header') as HTMLElement | null
+        const chips = this.element.querySelector('.evidence-filter-chips') as HTMLElement | null
+        const dropdown = this.element.querySelector('.evidence-filter-dropdown') as HTMLElement | null
+        if (!header || !chips || !dropdown) return
+
+        // No evidence collected yet → no filter controls to show.
+        if (chips.children.length === 0) {
+            header.classList.remove('filters-collapsed')
+            dropdown.style.display = 'none'
+            return
+        }
+        dropdown.style.display = ''
+
+        // Skip until the panel is actually laid out, so we don't false-collapse
+        // against a zero width while the screen is hidden.
+        if (header.clientWidth === 0) return
+
+        // Measure without painting: force a shrink-to-fit, out-of-flow layout
+        // (inline styles override the .filters-collapsed `display:none`), read the
+        // natural width, then restore.
+        const savedStyle = chips.style.cssText
+        chips.style.cssText = 'display:flex;flex-wrap:nowrap;position:absolute;visibility:hidden;left:-9999px;top:0;'
+        const naturalWidth = chips.scrollWidth
+        chips.style.cssText = savedStyle
+
+        const pagination = this.element.querySelector('#evidence-pagination-container') as HTMLElement | null
+        const HEADER_GAP = 12
+        const pagWidth = pagination ? pagination.offsetWidth : 0
+        const available = header.clientWidth - pagWidth - HEADER_GAP
+
+        header.classList.toggle('filters-collapsed', naturalWidth > available)
     }
 
     private isDebugMode(): boolean {
@@ -986,6 +1051,10 @@ export class InvestigationScreen extends BaseScreen {
         // Set up resize observer for responsive pagination
         this.evidenceManager.ensureResizeObserver()
 
+        // Collapse the category chips into a dropdown when they overflow one row.
+        this.setupFilterLayoutObserver()
+        this.requestAnimationFrame(() => this.updateFilterLayout())
+
         // Listen for itemsPerPage changes and update display
         this.element.addEventListener('itemsPerPageChanged', () => {
             const evidenceContainer = this.element.querySelector('#evidence-items-container')
@@ -1233,7 +1302,12 @@ export class InvestigationScreen extends BaseScreen {
             () => {
                 const filterChipsContainer = this.element.querySelector('.evidence-filter-chips')
                 if (filterChipsContainer) {
-                    filterChipsContainer.innerHTML = this.evidenceManager.renderEvidenceTabs()
+                    const tabsHtml = this.evidenceManager.renderEvidenceTabs()
+                    filterChipsContainer.innerHTML = tabsHtml
+                    // Mirror into the collapsed dropdown so both representations
+                    // share the same chips and toggle wiring.
+                    const dropdownMenu = this.element.querySelector('.evidence-filter-dropdown-menu')
+                    if (dropdownMenu) dropdownMenu.innerHTML = tabsHtml
                     this.evidenceManager.attachTabListeners(
                         () => {
                             const evidenceContainer = this.element.querySelector('#evidence-items-container')
@@ -1253,6 +1327,8 @@ export class InvestigationScreen extends BaseScreen {
                             }
                         }
                     )
+                    // The chip set changed — re-check whether it still fits one row.
+                    this.updateFilterLayout()
                 }
             },
             () => {
