@@ -22,4 +22,4 @@ No. There's no sign-up and no login, and we never ask for personal information. 
 
 ### Can I use this for teaching or research?
 
-We'd love that. Send us a note through our [contact form](https://forms.gle/jvygLZCeRyt1Lkq17) to talk about classroom or research use.
+We'd love that. Privacy Detective is intended for classroom and research use.
