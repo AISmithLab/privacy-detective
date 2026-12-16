@@ -25,7 +25,7 @@ npm test
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds, and deploys the site to GitHub Pages at https://privacy-detective.aismithlab.com. The build copies `index.html` to `404.html` so that direct links such as `/faq` load the app.
 
-The site is fully static and logs nothing. The earlier version that logged submissions to a Postgres database is kept on the `with-logging` branch.
+The site is fully static and doesn't log gameplay. Google Analytics (`src/game/services/Analytics.ts`) loads only on the live site, and only after a visitor accepts the cookie banner. The earlier version that logged submissions to a Postgres database is kept on the `with-logging` branch.
 
 ## Development
 

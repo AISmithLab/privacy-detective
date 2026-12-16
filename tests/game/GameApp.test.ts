@@ -72,3 +72,26 @@ describe('GameApp routing — level screen breadcrumb', () => {
         expect(currentScreenName(app)).toBe('landing')
     })
 })
+
+describe('GameApp — cookie banner', () => {
+    const banner = () => document.querySelector<HTMLElement>('.cookie-banner')
+    const link = () => document.querySelector('.app-footer-cookies')?.textContent
+
+    it('asks on the first screen and carries the answer to screens shown later', () => {
+        localStorage.clear()
+        const app = bootAt('/')
+        expect(banner()?.hidden).toBe(false)
+
+        app.getEventBus().emit('game:navigate', '/faq')
+        expect(banner()?.hidden).toBe(false)
+
+        document.querySelector<HTMLElement>('[data-cookie-choice="off"]')!.click()
+        app.getEventBus().emit('game:navigate', '/')
+        expect(banner()?.hidden).toBe(true)
+        expect(link()).toBe('Cookies: off')
+
+        bootAt('/privacy') // a later visit
+        expect(banner()?.hidden).toBe(true)
+        expect(link()).toBe('Cookies: off')
+    })
+})

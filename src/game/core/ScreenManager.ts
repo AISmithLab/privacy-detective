@@ -33,6 +33,7 @@ export class ScreenManager {
         this.container.innerHTML = ''
         this.container.appendChild(screen.getElement())
         screen.show()
+        this.eventBus.emit('screen:shown', name)
 
         console.log(`Showing screen: ${name}`)
     }

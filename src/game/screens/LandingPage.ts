@@ -149,6 +149,7 @@ export class LandingPage extends BaseScreen {
 
     section.addEventListener('scroll', this.refreshScrollAffordance, { passive: true })
     window.addEventListener('resize', this.refreshScrollAffordance)
+    this.eventBus.on('cookies:layout', this.refreshScrollAffordance)
     this.refreshScrollAffordance()
   }
 

@@ -1,3 +1,5 @@
+import { renderCookieBanner } from './CookieBanner'
+
 interface FooterLink {
   path: string
   label: string
@@ -15,7 +17,8 @@ const FOOTER_LINKS: FooterLink[] = [
  * footer-free). The credit is plain branding text; navigation lives in the
  * links, which use `data-path` so each screen's existing `[data-path]` click
  * handler routes them via `game:navigate`. Pass the current route to mark its
- * link (rendered as a non-clickable span).
+ * link (rendered as a non-clickable span). The cookie banner sits directly above
+ * the bar, and CookieBanner drives both it and the "Cookies" button.
  */
 export function renderAppFooter(currentPath?: string): string {
   const links = FOOTER_LINKS.map(link => {
@@ -26,9 +29,10 @@ export function renderAppFooter(currentPath?: string): string {
   }).join('')
 
   return `
+    ${renderCookieBanner()}
     <footer class="app-footer">
       <span class="app-footer-credit">&copy; Privacy Detective</span>
-      <nav class="app-footer-links">${links}</nav>
+      <nav class="app-footer-links">${links}<button type="button" class="app-footer-cookies">Cookies</button></nav>
     </footer>
   `
 }

@@ -82,12 +82,15 @@ describe('Info pages — navigation', () => {
 })
 
 describe('Info pages — content guards', () => {
-    it('Privacy page says nothing is collected and discloses third-party services', () => {
+    it('Privacy page describes the opt-in analytics and third-party services', () => {
         const text = new PrivacyScreen(new EventBus()).getElement().textContent ?? ''
         expect(text).toContain('What we collect')
-        // Promises the page must keep to stay honest: the site is static and logs nothing.
+        // Promises the page must keep to stay honest about Analytics.ts.
+        expect(text).toContain('We ask before using analytics cookies')
+        expect(text).toContain('Google Analytics')
+        expect(text).toContain('pd_ga')
         expect(text.toLowerCase()).toContain('no account')
-        expect(text.toLowerCase()).toContain('no gameplay logging')
+        expect(text).toContain('No logging of the answers you submit')
         // Players of the old logging version can still see how their data is handled.
         expect(text).toContain('Data from earlier versions')
         expect(text).toContain('GitHub Pages')

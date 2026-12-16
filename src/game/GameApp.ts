@@ -3,6 +3,7 @@ import { InvestigationScreen } from './screens/InvestigationScreen'
 import { AboutScreen } from './screens/AboutScreen'
 import { PrivacyScreen } from './screens/PrivacyScreen'
 import { FaqScreen } from './screens/FaqScreen'
+import { CookieBanner } from './screens/CookieBanner'
 import { ScreenManager } from './core/ScreenManager'
 import { EventBus } from './core/EventBus'
 import { InvestigationDataLoader } from './services/InvestigationDataLoader'
@@ -33,6 +34,9 @@ export class GameApp {
 
         // Mount to DOM
         this.container.appendChild(this.screenManager.getContainer())
+
+        // Drives the cookie banner and footer link on every screen
+        new CookieBanner(this.screenManager.getContainer(), this.eventBus)
 
         // Initial routing
         this.handleRoute()
