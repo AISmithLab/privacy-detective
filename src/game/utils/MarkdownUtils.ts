@@ -3,6 +3,7 @@
  * FAQ). It supports just the subset those pages use, so the content can live in
  * plain `.md` files that are easy to edit:
  *
+ *   # Title               -> <h1>
  *   ## Heading            -> <h2>
  *   ### Subheading        -> <h3>
  *   paragraph text        -> <p>   (blank line separates paragraphs)
@@ -89,6 +90,13 @@ export function renderMarkdown(markdown: string): string {
     if (trimmed.startsWith('## ')) {
       flushParagraph()
       html.push(`<h2>${renderInline(trimmed.slice(3))}</h2>`)
+      i++
+      continue
+    }
+
+    if (trimmed.startsWith('# ')) {
+      flushParagraph()
+      html.push(`<h1>${renderInline(trimmed.slice(2))}</h1>`)
       i++
       continue
     }

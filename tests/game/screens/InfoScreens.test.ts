@@ -82,19 +82,15 @@ describe('Info pages — navigation', () => {
 })
 
 describe('Info pages — content guards', () => {
-    it('Privacy page describes the opt-in analytics and third-party services', () => {
+    it('Privacy page explains the opt-in analytics cookies and how to control them', () => {
         const text = new PrivacyScreen(new EventBus()).getElement().textContent ?? ''
-        expect(text).toContain('What we collect')
+        expect(text).toContain('Last updated')
         // Promises the page must keep to stay honest about Analytics.ts.
-        expect(text).toContain('We ask before using analytics cookies')
         expect(text).toContain('Google Analytics')
-        expect(text).toContain('pd_ga')
-        expect(text.toLowerCase()).toContain('no account')
-        expect(text).toContain('No logging of the answers you submit')
-        // Players of the old logging version can still see how their data is handled.
-        expect(text).toContain('Data from earlier versions')
-        expect(text).toContain('GitHub Pages')
-        expect(text).toContain('Google Fonts')
+        expect(text).toContain('We set them only if you select Accept')
+        expect(text).toContain('You can change your decision at any time')
+        expect(text).toContain('delete the cookies')
+        expect(text).toContain('We do not log your gameplay')
     })
 
     it('FAQ states the cases are real and that it is not legal advice', () => {

@@ -1,5 +1,14 @@
-/* Playful Bureaucracy Theme Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap');
+/* Playful Bureaucracy Theme Fonts. Bundled with the site (not loaded from Google
+   Fonts), so opening a page sends no visitor data to a font provider. */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import '@fontsource/jetbrains-mono/latin-600.css';
+@import '@fontsource/courier-prime/latin-400.css';
+@import '@fontsource/courier-prime/latin-700.css';
 
 /* Reset and Base Styles */
 * {
@@ -795,6 +804,88 @@ body::before {
 .info-content em {
     color: #8b7d5f;
     font-size: 0.9em;
+}
+
+/* Formal policy layout (Privacy): ruled sections, with each heading in a side
+   column on wide screens. The Markdown is flat, so "the section body" is every
+   element after a heading. */
+.info-policy h1 {
+    margin: 0 0 8px;
+    font-size: 2.125rem;
+    line-height: 1.15;
+    color: #2c3e50;
+}
+
+.info-policy > p {
+    font-size: 1rem;
+    margin-bottom: 12px;
+}
+
+.info-policy em {
+    font-style: normal;
+    font-size: 0.95em;
+    color: #6a5f46;
+}
+
+.info-policy a {
+    color: #2f6153;
+}
+
+/* Set the "last updated" line apart from the opening paragraph. */
+.info-policy > h1 + p {
+    margin-bottom: 24px;
+}
+
+.info-policy h2 {
+    margin: 26px 0 0;
+    padding: 26px 0 10px;
+    border-top: 2px solid #d9cfb4;
+    font-size: 1.25rem;
+    line-height: 1.3;
+}
+
+.info-policy > :last-child {
+    margin-bottom: 0;
+}
+
+@media (min-width: 1025px) {
+    .info-policy {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    /* 1020px = the 260px heading column + 760px of text, so the opening
+       paragraph ends on the same right edge as the sections below. */
+    .info-policy > * {
+        grid-column: 1 / -1;
+        max-width: 1020px;
+    }
+
+    .info-policy > h2 {
+        grid-column: 1;
+        margin-top: 14px;
+        padding-right: 40px;
+    }
+
+    .info-policy > h2 ~ p {
+        grid-column: 2;
+        max-width: 760px;
+    }
+
+    /* The first paragraph sits beside its heading and continues the rule. */
+    .info-policy > h2 + p {
+        max-width: none;
+        margin-top: 14px;
+        padding-top: 26px;
+        padding-right: max(0px, calc(100% - 760px));
+        border-top: 2px solid #d9cfb4;
+    }
+}
+
+@media (max-width: 480px) {
+    .info-policy h1 {
+        font-size: 1.75rem;
+    }
 }
 
 @media (max-width: 768px) {

@@ -3,6 +3,7 @@ import { renderMarkdown } from '@/game/utils/MarkdownUtils'
 
 describe('renderMarkdown', () => {
     it('renders headings', () => {
+        expect(renderMarkdown('# Page')).toBe('<h1>Page</h1>')
         expect(renderMarkdown('## Title')).toBe('<h2>Title</h2>')
         expect(renderMarkdown('### Sub')).toBe('<h3>Sub</h3>')
     })

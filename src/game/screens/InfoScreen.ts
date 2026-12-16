@@ -25,6 +25,7 @@ export abstract class InfoScreen extends BaseScreen {
     private readonly pageTitle: string,
     private readonly route: string,
     private readonly markdown: string,
+    private readonly contentClass: string = '',
   ) {
     super(eventBus)
     this.render()
@@ -36,7 +37,7 @@ export abstract class InfoScreen extends BaseScreen {
         <div class="info-main">
           ${renderBreadcrumb(this.pageTitle)}
           <div class="info-panel">
-            <div class="info-content">
+            <div class="info-content ${this.contentClass}">
               ${renderMarkdown(this.markdown)}
             </div>
           </div>

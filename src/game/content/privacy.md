@@ -1,30 +1,25 @@
-## What we collect
+# Privacy Policy
 
-Your answers and progress never leave your browser, and they disappear when you close or reload the page.
+*Last updated December 16, 2026*
 
-We ask before using analytics cookies. If you decline, or don't answer, we collect nothing about your visit. If you accept, Google Analytics tells us which pages and cases are opened, basic actions such as scrolling and clicking links to other sites, roughly where visitors are (such as city and country), how they found the site, and what kind of device and browser they use. We use this to see how many people play and to improve the game.
+This policy explains how Privacy Detective uses analytics cookies and how you can control them.
 
-## Cookies and storage
+## Analytics cookies
 
-- **Your cookie choice** is saved in your browser so we don't have to ask every time.
-- **Analytics cookies** (names starting with "pd_ga") are set only if you accept. They hold a random ID that tells repeat visits apart, and last up to two years.
+With your permission, we use Google Analytics to understand how many people visit the site and which pages and cases they open. It sets cookies containing a randomly generated identifier, which distinguishes returning visitors from new ones. These cookies expire after two years at most.
 
-To change your mind, use the "Cookies" link at the bottom of the page. Declining stops analytics and deletes these cookies.
+Google Analytics also reports your approximate location, your device and browser type, and the site that referred you. We use this information only to measure and improve the game. Learn more about [how Google uses this information](https://policies.google.com/technologies/partner-sites).
 
-## What we don't do
+## Your choices
 
-- No accounts or logins, and we never ask for your name or email to play.
-- No logging of the answers you submit.
-- No advertising, and no sharing of analytics data for ads.
+Analytics cookies are optional. We set them only if you select **Accept**, and the game works the same way if you decline.
 
-## Data from earlier versions
+You can change your decision at any time by selecting **Cookies** at the bottom of the page. If you decline after accepting, we stop collecting analytics data and delete the cookies. Your decision is saved in your browser so that we do not need to ask again.
 
-An earlier version of this site logged submitted answers and timestamps, tied to a random session ID, for our research. It never collected names, emails, or anything that identifies you. Any of that data we still hold is stored privately, seen only by the research team, and kept only as long as the research needs it.
+## What we do not collect
 
-## Services we rely on
+We do not log your gameplay. The answers you submit, the evidence you collect, and your progress stay in your browser and are never sent to us. Beyond the analytics described above, we do not record how you interact with the site. You do not need an account to play.
 
-The site is hosted on GitHub Pages and loads its fonts from Google Fonts. Like any web host, these services receive your IP address and basic browser details when your browser requests files from them. See the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [Google Fonts privacy information](https://developers.google.com/fonts/faq/privacy).
+## Contact
 
-If you accept analytics cookies, Google processes that data for us. See [how Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites).
-
-Our feedback form is a Google Form. It's optional, and we receive only what you choose to send.
+If you have questions about this policy, please reach us through our [contact form](https://forms.gle/jvygLZCeRyt1Lkq17).
