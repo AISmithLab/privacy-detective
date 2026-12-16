@@ -19,10 +19,13 @@ npm run preview
 
 # Run tests
 npm test
-
-# Deploy to vercel (make sure to run `npm run build` first)
-vercel --prod
 ```
+
+## Deployment
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds, and deploys the site to GitHub Pages at https://privacy-detective.aismithlab.com. The build copies `index.html` to `404.html` so that direct links such as `/faq` load the app.
+
+The site is fully static and logs nothing. The earlier version that logged submissions to a Postgres database is kept on the `with-logging` branch.
 
 ## Development
 

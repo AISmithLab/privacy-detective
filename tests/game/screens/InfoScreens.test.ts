@@ -82,12 +82,16 @@ describe('Info pages — navigation', () => {
 })
 
 describe('Info pages — content guards', () => {
-    it('Privacy page states what is collected and the core no-tracking promises', () => {
+    it('Privacy page says nothing is collected and discloses third-party services', () => {
         const text = new PrivacyScreen(new EventBus()).getElement().textContent ?? ''
         expect(text).toContain('What we collect')
-        // Promises the page must keep to stay honest about the actual telemetry.
+        // Promises the page must keep to stay honest: the site is static and logs nothing.
         expect(text.toLowerCase()).toContain('no account')
-        expect(text.toLowerCase()).toContain('session id')
+        expect(text.toLowerCase()).toContain('no gameplay logging')
+        // Players of the old logging version can still see how their data is handled.
+        expect(text).toContain('Data from earlier versions')
+        expect(text).toContain('GitHub Pages')
+        expect(text).toContain('Google Fonts')
     })
 
     it('FAQ states the cases are real and that it is not legal advice', () => {

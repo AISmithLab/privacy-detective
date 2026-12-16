@@ -83,6 +83,33 @@ describe('InvestigationScreenReporting - Correctness Check', () => {
             expect((reporting as any).state.matchedFeedback).toBe('Correct! This is a violation.')
         })
 
+        it('should keep submissions in the browser (no network or storage)', () => {
+            mockGetViolations.mockReturnValue([{
+                id: 'V1',
+                title: 'Violation',
+                description: 'Test violation',
+                fields: [{ label: 'Claim', description: 'The promise' }],
+                acceptableFieldEvidenceSets: [{ claim: 'EVIDENCE_1', correctReportFeedback: 'Correct!' }],
+            }])
+            mockDataLoader.getFeedbackTemplates.mockReturnValue({})
+            mockDataLoader.getViolationDefinition.mockReturnValue({ id: 'V1', title: 'Violation' })
+            const fetchSpy = vi.fn()
+            vi.stubGlobal('fetch', fetchSpy)
+            const storageSpy = vi.spyOn(Storage.prototype, 'setItem')
+
+            try {
+                ; (reporting as any).state.selectedViolationId = 'V1'
+                ; (reporting as any).state.selectedEvidenceByField = new Map([[0, 'EVIDENCE_1']])
+
+                expect(reporting.submitReport().success).toBe(true)
+                expect(fetchSpy).not.toHaveBeenCalled()
+                expect(storageSpy).not.toHaveBeenCalled()
+            } finally {
+                storageSpy.mockRestore()
+                vi.unstubAllGlobals()
+            }
+        })
+
         it('should detect duplicate submission', () => {
             const violation: ViolationType = {
                 id: 'VIOLATION_UNFAIR_OR_DECEPTIVE',
