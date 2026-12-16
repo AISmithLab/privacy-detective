@@ -1,3 +1,4 @@
+import { Check, Copy, createElement } from 'lucide'
 import { BaseScreen } from '../core/BaseScreen'
 import { EventBus } from '../core/EventBus'
 import { renderMarkdown } from '../utils/MarkdownUtils'
@@ -56,6 +57,34 @@ export abstract class InfoScreen extends BaseScreen {
         const path = el.getAttribute('data-path')
         if (path) this.eventBus.emit('game:navigate', path)
       })
+    })
+
+    this.element.querySelectorAll<HTMLElement>('.info-code').forEach(block => this.attachCopy(block))
+  }
+
+  private attachCopy(block: HTMLElement): void {
+    const code = block.querySelector('code')!
+    const button = block.querySelector('.info-copy-button')!
+    const status = block.querySelector('.info-copy-status')!
+    let resetTimer: number | undefined
+
+    button.replaceChildren(createElement(Copy))
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '')
+        button.replaceChildren(createElement(Check))
+        status.textContent = 'Copied'
+      } catch {
+        // Clipboard blocked or unavailable: select the text for a manual copy.
+        window.getSelection()?.selectAllChildren(code)
+        button.replaceChildren(createElement(Copy))
+        status.textContent = 'Press Ctrl/⌘+C'
+      }
+      window.clearTimeout(resetTimer)
+      resetTimer = window.setTimeout(() => {
+        button.replaceChildren(createElement(Copy))
+        status.textContent = ''
+      }, 2000)
     })
   }
 }

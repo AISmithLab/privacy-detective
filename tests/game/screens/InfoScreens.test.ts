@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { EventBus } from '@/game/core/EventBus'
 import { AboutScreen } from '@/game/screens/AboutScreen'
 import { PrivacyScreen } from '@/game/screens/PrivacyScreen'
@@ -78,6 +78,59 @@ describe('Info pages — navigation', () => {
         inline.click()
 
         expect(target).toBe('/privacy')
+    })
+})
+
+describe('About page — citation', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals()
+        vi.useRealTimers()
+        document.body.innerHTML = ''
+    })
+
+    function setup(writeText: (text: string) => Promise<void>) {
+        vi.useFakeTimers()
+        vi.stubGlobal('navigator', { clipboard: { writeText } })
+        const el = new AboutScreen(new EventBus()).getElement()
+        document.body.appendChild(el)
+        return {
+            el,
+            button: el.querySelector('.info-copy-button') as HTMLButtonElement,
+            status: el.querySelector('.info-copy-status') as HTMLElement,
+        }
+    }
+
+    it('links to the paper', () => {
+        const el = new AboutScreen(new EventBus()).getElement()
+        expect(el.querySelector('a[href="https://arxiv.org/abs/2607.09022"]')).not.toBeNull()
+    })
+
+    it('copies the full BibTeX in one click and confirms briefly', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        const { button, status } = setup(writeText)
+        expect(button.querySelector('svg rect')).not.toBeNull()
+        button.click()
+        await vi.advanceTimersByTimeAsync(0)
+
+        const copied = writeText.mock.calls[0][0] as string
+        expect(copied).toMatch(/^@article\{chu2026privacy,\n {2}title=/)
+        expect(copied).toContain("Student Developers' Privacy Awareness")
+        expect(copied).toMatch(/year=\{2026\}\n\}$/)
+        expect(status.textContent).toBe('Copied')
+        expect(button.querySelector('svg rect')).toBeNull() // now the check icon
+
+        await vi.advanceTimersByTimeAsync(2000)
+        expect(status.textContent).toBe('')
+        expect(button.querySelector('svg rect')).not.toBeNull()
+    })
+
+    it('selects the BibTeX for a manual copy when the clipboard is blocked', async () => {
+        const { el, button, status } = setup(() => Promise.reject(new Error('denied')))
+        button.click()
+        await vi.advanceTimersByTimeAsync(0)
+
+        expect(status.textContent).toBe('Press Ctrl/⌘+C')
+        expect(window.getSelection()?.toString()).toBe(el.querySelector('code')?.textContent)
     })
 })
 

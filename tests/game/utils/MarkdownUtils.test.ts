@@ -21,6 +21,14 @@ describe('renderMarkdown', () => {
         expect(renderMarkdown('> heads up')).toBe('<div class="info-callout">heads up</div>')
     })
 
+    it('keeps fenced code verbatim, and escaped, with a labelled copy button', () => {
+        const el = document.createElement('div')
+        el.innerHTML = renderMarkdown('before\n```BibTeX\n@a{x,\n\n  t={*A* <b> & C}\n}\n```\nafter')
+        expect(el.querySelector('code')?.textContent).toBe('@a{x,\n\n  t={*A* <b> & C}\n}')
+        expect(el.querySelector('button.info-copy-button')?.getAttribute('aria-label')).toBe('Copy BibTeX')
+        expect([...el.querySelectorAll('p')].map(p => p.textContent)).toEqual(['before', 'after'])
+    })
+
     it('renders --- as a divider', () => {
         expect(renderMarkdown('---')).toBe('<hr>')
     })

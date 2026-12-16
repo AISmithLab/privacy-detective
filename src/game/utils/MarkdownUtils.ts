@@ -10,6 +10,8 @@
  *   - item                -> <ul><li>
  *   > callout text        -> <div class="info-callout">  (the TL;DR box)
  *   ---                   -> <hr>
+ *   ```Label ... ```      -> code block with a copy icon (InfoScreen adds the
+ *                            icon and handles the click)
  *   **bold**  *italic*    -> <strong> / <em>
  *   [label](url)          -> <a>; links starting with "/" become in-app links
  *                            (data-path) so they route client-side
@@ -70,6 +72,25 @@ export function renderMarkdown(markdown: string): string {
     if (trimmed === '') {
       flushParagraph()
       i++
+      continue
+    }
+
+    // Fenced code: kept verbatim, so it can be copied exactly as written.
+    if (trimmed.startsWith('```')) {
+      flushParagraph()
+      const label = trimmed.slice(3).trim()
+      const code: string[] = []
+      i++
+      while (i < lines.length && lines[i].trim() !== '```') {
+        code.push(lines[i])
+        i++
+      }
+      i++ // closing fence
+      html.push(
+        `<div class="info-code"><pre><code>${escapeHtml(code.join('\n'))}</code></pre>` +
+        `<div class="info-copy"><span class="info-copy-status" role="status"></span>` +
+        `<button type="button" class="info-copy-button" aria-label="Copy ${escapeHtml(label)}" title="Copy"></button></div></div>`
+      )
       continue
     }
 
