@@ -8,6 +8,8 @@ import { InvestigationScreenRenderers } from './InvestigationScreenRenderers'
 import { parseIntoSentences } from '../utils/TextUtils'
 import { GlossaryUtils } from '../utils/GlossaryUtils'
 import { renderBreadcrumb } from './Breadcrumb'
+import { LEVELS, renderCaseTile } from './LandingPage'
+import { CompletedCases } from '../services/CompletedCases'
 
 export class InvestigationScreen extends BaseScreen {
     private currentNodeId: string = 'start'
@@ -17,6 +19,7 @@ export class InvestigationScreen extends BaseScreen {
     private navigationHistory: string[] = []
     private nodeTitleById: Record<string, string> = {}
     private visitedNodeIds: Set<string> = new Set()
+    private caseVisit: number = 0 // Goes up each time a case is opened
     private isShowingSubmissionHistory: boolean = false
     private startAtLastSentence: boolean = false
     private glossary: Record<string, string> = {}
@@ -113,6 +116,9 @@ export class InvestigationScreen extends BaseScreen {
         this.currentNodeId = this.caseData?.startNode || 'start'
         this.navigationHistory = []
         this.nodeTitleById = {}
+        this.caseVisit++
+        // Node ids repeat across cases, and reopening a case should read as new
+        this.visitedNodeIds.clear()
         this.isShowingSubmissionHistory = false
         this.glossary = this.dataLoader.getGlossary(this.caseId)
         this.evidenceManager.clearEvidence()
@@ -569,6 +575,8 @@ export class InvestigationScreen extends BaseScreen {
         const processedText = this.processTextWithGlossary(decodedText)
 
         let index = 0
+        const visit = this.caseVisit
+        const nodeId = this.currentNodeId
         const timeoutRef: { id: ReturnType<typeof setTimeout> | null } = { id: null }
         const isDebug = this.isDebugMode()
 
@@ -601,7 +609,12 @@ export class InvestigationScreen extends BaseScreen {
                 element.innerHTML = processedPartialText.replace(/\n/g, '<br>')
                 index++
                 // Store timeout ID for potential cancellation in debug mode
-                timeoutRef.id = setTimeout(typeNext, speed)
+                timeoutRef.id = setTimeout(() => {
+                    // Stop once the player moves on, or this would finish on behalf
+                    // of the node now showing. A re-render of the same node (e.g.
+                    // opening the report form) must not lose its evidence, though.
+                    if (visit === this.caseVisit && nodeId === this.currentNodeId) typeNext()
+                }, speed)
             } else {
                 // Animation complete - mark as done
                 element.dataset.animating = 'false'
@@ -827,8 +840,11 @@ export class InvestigationScreen extends BaseScreen {
                     isWaitingForInput = true
                 } else {
                     // Last sentence - check if all violations are found
-                    const allFound = this.reportingManager.areAllViolationsFound()
-                    if (allFound) {
+                    // Only the report that solves the case leads to the final report;
+                    // the player can keep submitting afterwards.
+                    const justSolved = this.reportingManager.getState().lastReportResult
+                        && this.reportingManager.areAllViolationsFound()
+                    if (justSolved) {
                         // Show triangle indicator for final report
                         sentenceElement.classList.add('waiting-for-input')
                         element.style.cursor = 'pointer'
@@ -1466,7 +1482,7 @@ export class InvestigationScreen extends BaseScreen {
                 this.reportingManager.updateSubmitButtonState()
             },
             () => {
-                const result = this.reportingManager.submitReport()
+                const result = this.submitReport()
                 this.reportingManager.updateViolationCounter()
                 this.updateStatusBar() // Update status bar with latest violation count
                 if (result.success) {
@@ -1568,7 +1584,7 @@ export class InvestigationScreen extends BaseScreen {
                 this.reportingManager.updateSubmitButtonState()
             },
             () => {
-                const result = this.reportingManager.submitReport()
+                const result = this.submitReport()
                 this.reportingManager.updateViolationCounter()
                 this.updateStatusBar() // Update status bar with latest violation count
                 if (result.success) {
@@ -1659,9 +1675,15 @@ export class InvestigationScreen extends BaseScreen {
         }
     }
 
-    private showFinalReport(): void {
-        this.reportingManager.setDisableSubmit(true)
+    private submitReport(): { success: boolean } {
+        const result = this.reportingManager.submitReport()
+        if (this.reportingManager.areAllViolationsFound()) {
+            CompletedCases.add(this.caseId)
+        }
+        return result
+    }
 
+    private showFinalReport(): void {
         const reportingState = this.reportingManager.getState()
         const foundCount = reportingState.foundViolationInstances.size
         const attempts = reportingState.reportAttempts
@@ -1757,10 +1779,14 @@ export class InvestigationScreen extends BaseScreen {
 
         // Helper to show cancel button after animation completes
         const showCancelButton = () => {
+            this.renderNextCases(contentContainer)
             const cancelBtn = this.element.querySelector('#final-report-cancel-btn') as HTMLElement | null
             if (cancelBtn) {
                 setTimeout(() => {
                     cancelBtn.classList.add('visible')
+                    // The invitation usually lands below the fold of a long report
+                    contentContainer.querySelector('.next-cases')
+                        ?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
                 }, 1000)
 
                 cancelBtn.addEventListener('click', () => {
@@ -1934,6 +1960,33 @@ export class InvestigationScreen extends BaseScreen {
 
         // Start with summary
         displayNext()
+    }
+
+    /** Invites the player to another case once the final report has been read. */
+    private renderNextCases(container: HTMLElement): void {
+        const unsolved = LEVELS.filter(level => level.id !== this.caseId && !CompletedCases.has(level.id))
+        const suggestions = unsolved.slice(0, 3)
+        const message = suggestions.length > 0
+            ? 'Enjoying the game? Try another case.'
+            : 'You solved every case. Great detective work!'
+
+        const section = document.createElement('section')
+        section.className = 'next-cases'
+        section.innerHTML = `
+            <p class="next-cases-message">${message}</p>
+            ${suggestions.length > 0 ? `<div class="next-cases-grid">${suggestions.map(renderCaseTile).join('')}</div>` : ''}
+            <button type="button" class="next-cases-all">See all cases</button>
+        `
+        container.appendChild(section)
+
+        section.querySelectorAll('[data-level-id]').forEach(tile => {
+            tile.addEventListener('click', () => {
+                this.eventBus.emit('game:start-level', tile.getAttribute('data-level-id'))
+            })
+        })
+        section.querySelector('.next-cases-all')!.addEventListener('click', () => {
+            this.eventBus.emit('game:back-to-cases')
+        })
     }
 
     private exitFinalReport(): void {

@@ -31,7 +31,6 @@ export interface ReportingState {
     foundViolationInstances: Set<string>
     foundViolationData: Map<string, FoundViolationData>
     submissionHistory: SubmissionHistoryEntry[]
-    disableSubmit: boolean
     // Tap-to-place fallback for touch devices (drag-and-drop doesn't fire on
     // touchscreens): the picked-up evidence card, and/or a field awaiting one.
     // At most one is non-null at a time.
@@ -68,7 +67,6 @@ export class InvestigationScreenReporting {
         foundViolationInstances: new Set(),
         foundViolationData: new Map(),
         submissionHistory: [],
-        disableSubmit: false,
         tapSelectedEvidenceId: null,
         tapTargetFieldIndex: null
     }
@@ -90,10 +88,6 @@ export class InvestigationScreenReporting {
 
     getState(): ReportingState {
         return this.state
-    }
-
-    setDisableSubmit(disable: boolean): void {
-        this.state.disableSubmit = disable
     }
 
     reset(): void {
@@ -141,7 +135,7 @@ export class InvestigationScreenReporting {
                 </div>
                 <div class="reporting-actions">
                     <button id="report-back-btn" class="btn-secondary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}">Back</button>
-                    <button id="report-submit-btn" class="btn-primary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}" ${(this.state.reportingStep === 2 && !this.areAllFieldsFilled()) || this.state.disableSubmit ? 'disabled' : ''}>Submit</button>
+                    <button id="report-submit-btn" class="btn-primary" style="display:${this.state.reportingStep === 2 ? 'inline-block' : 'none'}" ${this.state.reportingStep === 2 && !this.areAllFieldsFilled() ? 'disabled' : ''}>Submit</button>
                 </div>
             </div>
         `
@@ -398,7 +392,7 @@ export class InvestigationScreenReporting {
     updateSubmitButtonState(): void {
         const submitBtn = this.element.querySelector('#report-submit-btn') as HTMLButtonElement | null
         if (submitBtn) {
-            submitBtn.disabled = !this.areAllFieldsFilled() || this.state.disableSubmit
+            submitBtn.disabled = !this.areAllFieldsFilled()
         }
     }
 
@@ -722,7 +716,10 @@ export class InvestigationScreenReporting {
         }
 
         this.state.isDuplicateSubmission = false
-        this.state.matchedFeedback = this.generateFeedbackForOutcome(outcome, violation)
+        // The usual hints point at a violation still to be found
+        this.state.matchedFeedback = this.areAllViolationsFound()
+            ? 'That report doesn\'t match a violation. You have already found every violation in this case.'
+            : this.generateFeedbackForOutcome(outcome, violation)
 
         // Record submission history for failed attempts
         this.state.submissionHistory.push({
