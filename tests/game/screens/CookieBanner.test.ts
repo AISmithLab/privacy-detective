@@ -52,12 +52,4 @@ describe('Cookie banner', () => {
         click('[data-cookie-choice="on"]')
         expect(labels()).toEqual(['Cookies: on', 'Cookies: on'])
     })
-
-    it('announces layout changes so the case list can re-measure', () => {
-        const bus = mount()
-        let count = 0
-        bus.on('cookies:layout', () => { count++ })
-        click('[data-cookie-choice="off"]')
-        expect(count).toBe(1)
-    })
 })

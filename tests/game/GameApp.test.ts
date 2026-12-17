@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { GameApp } from '@/game/GameApp'
 
 beforeAll(() => {
+    window.scrollTo = vi.fn() as typeof window.scrollTo // not implemented in jsdom
     // jsdom has no ResizeObserver; InvestigationScreen sets one up when GameApp
     // constructs it. A no-op stub is enough for these routing tests.
     if (!('ResizeObserver' in globalThis)) {
@@ -56,6 +57,13 @@ describe('GameApp routing — static info pages', () => {
         app.getEventBus().emit('game:navigate', '/privacy')
         expect(currentScreenName(app)).toBe('privacy')
         expect(window.location.pathname).toBe('/privacy')
+    })
+
+    it('opens a page at its top, wherever the last one was scrolled to', () => {
+        const app = bootAt('/')
+        vi.mocked(window.scrollTo).mockClear()
+        app.getEventBus().emit('game:navigate', '/privacy')
+        expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
     })
 })
 

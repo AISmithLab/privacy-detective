@@ -123,6 +123,8 @@ export class GameApp {
             window.history.pushState({}, '', fullPath)
         }
         this.handleRoute()
+        // Screens swap in place, so the new one would keep the old scroll position
+        window.scrollTo(0, 0)
     }
 
     // Development helpers

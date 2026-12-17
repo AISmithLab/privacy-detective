@@ -6,7 +6,6 @@ interface LevelInfo {
   id: string
   title: string
   description: string
-  available: boolean
 }
 
 export class LandingPage extends BaseScreen {
@@ -14,64 +13,56 @@ export class LandingPage extends BaseScreen {
     {
       id: 'easyhealthcare',
       title: 'Easy Healthcare',
-      description: 'A top-selling fertility app helping hundreds of thousands of families turn their baby dreams into reality.',
-      available: true
+      description: 'A top-selling fertility app helping hundreds of thousands of families turn their baby dreams into reality.'
     },
     {
       id: 'alexa',
       title: 'Alexa',
-      description: 'A family-friendly voice assistant that helps people manage their day and run their smart home hands-free.',
-      available: true
+      description: 'A family-friendly voice assistant that helps people manage their day and run their smart home hands-free.'
     },
     {
       id: 'amazon',
       title: 'Amazon',
-      description: 'A membership program that gives families fast, reliable shipping, endless entertainment, and exclusive deals.',
-      available: true
+      description: 'A membership program that gives families fast, reliable shipping, endless entertainment, and exclusive deals.'
     },
     {
       id: 'microsoft',
       title: 'Microsoft Xbox',
-      description: 'A global gaming service that lets players team up, chat, and play together online from their Xbox consoles.',
-      available: true
-    },
-    {
-      id: 'twitter',
-      title: 'Twitter',
-      description: 'A fast-moving social network where millions share short public messages and join the global conversation.',
-      available: true
+      description: 'A global gaming service that lets players team up, chat, and play together online from their Xbox consoles.'
     },
     {
       id: 'betterhelp',
       title: 'BetterHelp',
-      description: 'An online counseling service that pairs people with licensed therapists for convenient, private therapy.',
-      available: true
+      description: 'An online counseling service that pairs people with licensed therapists for convenient, private therapy.'
     },
     {
       id: 'avast',
       title: 'Avast',
-      description: 'A free antivirus and browser-security suite trusted by millions to keep their devices and activity safe.',
-      available: true
+      description: 'A free antivirus and browser-security suite trusted by millions to keep their devices and activity safe.'
     },
     {
       id: 'vitagene',
       title: 'Vitagene',
-      description: 'A direct-to-consumer DNA service that turns a simple saliva sample into personal health and ancestry insights.',
-      available: true
+      description: 'A direct-to-consumer DNA service that turns a simple saliva sample into personal health and ancestry insights.'
+    },
+    {
+      id: 'twitter',
+      title: 'Twitter',
+      description: 'A fast-moving social network where millions share short public messages and join the global conversation.'
     },
     {
       id: 'everalbum',
       title: 'Everalbum',
-      description: 'A photo app that backs up your pictures to the cloud, frees up phone space, and sorts them into albums.',
-      available: true
+      description: 'A photo app that backs up your pictures to the cloud, frees up phone space, and sorts them into albums.'
     },
     {
       id: 'vizio',
       title: 'VIZIO',
-      description: 'An affordable line of internet-connected smart TVs that bring streaming apps and live broadcast together on one big screen.',
-      available: true
+      description: 'An affordable line of internet-connected smart TVs that bring streaming apps and live broadcast together on one big screen.'
     },
   ]
+
+  private selected: LevelInfo = this.levels[0]
 
   constructor(eventBus: EventBus) {
     super(eventBus)
@@ -81,105 +72,85 @@ export class LandingPage extends BaseScreen {
   render(): void {
     this.element.innerHTML = `
       <div class="landing-container">
-        <div class="landing-main">
-          <div class="landing-title-container" data-title="Privacy Detective">
-            <div class="levels-section" id="levels-section">
-              <div class="levels-list">
-                ${this.renderLevelCards()}
-              </div>
+        <header class="landing-header">
+          <h1 class="landing-title">Privacy Detective</h1>
+          <p class="landing-intro">You're the investigator. Pick a company and find out what it did.</p>
+        </header>
+        <main class="landing-main">
+          <section class="game-panel case-select" data-tab="Choose a case" aria-label="Choose a case">
+            <div class="case-grid">
+              ${this.levels.map(level => this.renderTile(level)).join('')}
+              <button type="button" class="case-tile case-tile-random">
+                ${this.renderSprite('random')}
+                <span class="case-tile-name">Random case</span>
+              </button>
             </div>
-            <div class="levels-scroll-cue" aria-hidden="true">&#9660; more</div>
-          </div>
-        </div>
+          </section>
+          <section class="game-panel case-dialog" aria-label="Selected case">
+            <img class="pixel-sprite case-dialog-detective" src="/assets/sprites/detective.svg" alt="">
+            <p class="case-dialog-text" aria-live="polite"></p>
+            <button type="button" class="case-start">Start</button>
+          </section>
+        </main>
         ${renderAppFooter()}
       </div>
     `
 
     this.attachEventListeners()
-    this.setupScrollAffordance()
+    this.select(this.selected)
   }
 
-  private renderLevelCards(): string {
-    return this.levels.map(level => this.renderLevelCard(level)).join('')
-  }
-
-  private renderLevelCard(level: LevelInfo): string {
-    if (!level.available) {
-      return `
-      <div class="level-card locked" data-level-id="${level.id}">
-        <div class="level-card-content">
-          <h3 class="level-title">${level.title}</h3>
-          <p class="level-description">${level.description}</p>
-          <span class="level-locked-label">Locked</span>
-        </div>
-      </div>
-    `
-    }
-
-    // No button: the whole card is the click target, so it carries the button
-    // semantics (role/tabindex) and lights up on hover via CSS.
+  private renderTile(level: LevelInfo): string {
     return `
-      <div class="level-card available" data-level-id="${level.id}" role="button" tabindex="0" aria-label="Start investigation: ${level.title}">
-        <div class="level-card-content">
-          <h3 class="level-title">${level.title}</h3>
-          <p class="level-description">${level.description}</p>
-        </div>
-      </div>
+      <button type="button" class="level-card case-tile" data-level-id="${level.id}">
+        ${this.renderSprite(level.id)}
+        <span class="case-tile-name">${level.title}</span>
+      </button>
     `
   }
 
-  // Recomputes the scroll-state classes (set on render and on each scroll/
-   // resize). Reassigned in setupScrollAffordance once the elements exist.
-  private refreshScrollAffordance: () => void = () => {}
-
-  // Hidden scrollbar means the only "there's more below" signal is the bottom
-  // fade + cue, so the box gets can-scroll-up/can-scroll-down classes that CSS
-  // keys the fade and cue off of.
-  private setupScrollAffordance(): void {
-    const section = this.element.querySelector('.levels-section') as HTMLElement | null
-    const box = this.element.querySelector('.landing-title-container') as HTMLElement | null
-    if (!section || !box) return
-
-    this.refreshScrollAffordance = () => {
-      const maxScroll = section.scrollHeight - section.clientHeight
-      const scrollable = maxScroll > 1
-      box.classList.toggle('can-scroll-up', scrollable && section.scrollTop > 1)
-      box.classList.toggle('can-scroll-down', scrollable && section.scrollTop < maxScroll - 1)
-    }
-
-    section.addEventListener('scroll', this.refreshScrollAffordance, { passive: true })
-    window.addEventListener('resize', this.refreshScrollAffordance)
-    this.eventBus.on('cookies:layout', this.refreshScrollAffordance)
-    this.refreshScrollAffordance()
+  // Each case's sprite is public/assets/sprites/<case id>.svg
+  private renderSprite(name: string): string {
+    return `<img class="pixel-sprite case-tile-sprite" src="/assets/sprites/${name}.svg" alt="">`
   }
 
-  // scrollHeight/clientHeight are only meaningful once the element is in the DOM,
-  // which is guaranteed by the time the screen is shown.
-  protected onShow(): void {
-    this.refreshScrollAffordance()
+  private get dialog(): HTMLElement {
+    return this.element.querySelector('.case-dialog')!
+  }
+
+  /** Highlights a case's tile and describes it in the dialog. */
+  private select(level: LevelInfo): void {
+    this.selected = level
+    this.element.querySelectorAll('.level-card').forEach(tile => {
+      tile.setAttribute('aria-pressed', String(tile.getAttribute('data-level-id') === level.id))
+    })
+    this.dialog.setAttribute('data-tab', level.title)
+    this.dialog.querySelector('.case-dialog-text')!.textContent = level.description
+    this.dialog.querySelector('.case-start')!.setAttribute('aria-label', `Start case: ${level.title}`)
+  }
+
+  private pick(level: LevelInfo): void {
+    this.select(level)
+    // On small screens the dialog sits below the fold, so bring it into view.
+    this.dialog.scrollIntoView?.({ block: 'nearest' })
   }
 
   private attachEventListeners(): void {
-    const levelCards = this.element.querySelectorAll('.level-card.available')
-    levelCards.forEach(card => {
-      const levelId = card.getAttribute('data-level-id')
-      const startLevel = () => {
-        console.log(`Starting level: ${levelId}`)
-        this.eventBus.emit('game:start-level', levelId)
-      }
-
-      card.addEventListener('click', startLevel)
-      // Keyboard support, since the click target is a <div> with role="button".
-      card.addEventListener('keydown', event => {
-        const key = (event as KeyboardEvent).key
-        if (key === 'Enter' || key === ' ') {
-          event.preventDefault()
-          startLevel()
-        }
-      })
+    this.levels.forEach(level => {
+      this.element.querySelector(`[data-level-id="${level.id}"]`)!
+        .addEventListener('click', () => this.pick(level))
     })
 
-    // Footer links to the static info pages (and the credit, back to cases).
+    this.element.querySelector('.case-tile-random')!.addEventListener('click', () => {
+      const others = this.levels.filter(level => level !== this.selected)
+      this.pick(others[Math.floor(Math.random() * others.length)])
+    })
+
+    this.element.querySelector('.case-start')!.addEventListener('click', () => {
+      this.eventBus.emit('game:start-level', this.selected.id)
+    })
+
+    // Footer links to the static info pages.
     this.element.querySelectorAll<HTMLElement>('[data-path]').forEach(link => {
       link.addEventListener('click', event => {
         event.preventDefault()

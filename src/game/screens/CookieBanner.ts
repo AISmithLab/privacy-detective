@@ -17,20 +17,19 @@ export function renderCookieBanner(): string {
 /**
  * Drives the banner and footer "Cookies" link. Each screen has its own copy, and
  * only the current screen is attached to the container, so this updates again
- * whenever a screen is shown. Emits `cookies:layout` afterwards, since showing or
- * hiding the banner resizes the content above it.
+ * whenever a screen is shown.
  */
 export class CookieBanner {
   private open: boolean
 
   constructor(
     private readonly container: HTMLElement,
-    private readonly eventBus: EventBus,
+    eventBus: EventBus,
     private readonly analytics: Analytics = new Analytics(),
   ) {
     this.open = this.analytics.getChoice() === null
     this.container.addEventListener('click', event => this.handleClick(event))
-    this.eventBus.on('screen:shown', () => this.update())
+    eventBus.on('screen:shown', () => this.update())
     window.addEventListener('storage', event => {
       if (!this.analytics.syncFromStorage(event)) return
       this.open = this.analytics.getChoice() === null
@@ -68,6 +67,5 @@ export class CookieBanner {
     this.container.querySelectorAll<HTMLElement>('.app-footer-cookies').forEach(link => {
       link.textContent = choice ? `Cookies: ${choice}` : 'Cookies'
     })
-    this.eventBus.emit('cookies:layout')
   }
 }

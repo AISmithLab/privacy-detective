@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readdirSync, readFileSync } from 'fs'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import { EventBus } from '@/game/core/EventBus'
 import { LandingPage } from '@/game/screens/LandingPage'
@@ -63,23 +63,13 @@ describe('LandingPage — grid', () => {
         expect(new Set(rendered).size).toBe(rendered.length)
     })
 
-    it('renders a decorative scroll cue for the hidden-scrollbar overflow', () => {
-        const page = new LandingPage(new EventBus())
-        const cue = page.getElement().querySelector('.levels-scroll-cue')
-        expect(cue).not.toBeNull()
-        expect(cue?.getAttribute('aria-hidden')).toBe('true')
-    })
-
-    it('emits game:start-level with the case id when the whole card is clicked', () => {
-        const bus = new EventBus()
-        let received: string | undefined
-        bus.on('game:start-level', (id: string) => { received = id })
-
-        const page = new LandingPage(bus)
-        const card = page.getElement().querySelector('.level-card.available[data-level-id]') as HTMLElement
-        card.click()
-
-        expect(received).toBe(card.getAttribute('data-level-id'))
+    it('has a sprite on disk for every image it shows', () => {
+        const images = Array.from(new LandingPage(new EventBus()).getElement().querySelectorAll('img'))
+        const missing = images
+            .map(img => img.getAttribute('src') as string)
+            .filter(src => !existsSync(resolve(__dirname, '../../../public' + src)))
+        expect(images.length).toBe(caseIdsFromDisk().length + 2) // + random tile and detective
+        expect(missing).toEqual([])
     })
 
     it('emits game:navigate from the footer links to the info pages', () => {
@@ -92,5 +82,53 @@ describe('LandingPage — grid', () => {
         links.forEach(link => (link as HTMLElement).click())
 
         expect(targets).toEqual(['/about', '/privacy', '/faq'])
+    })
+})
+
+describe('LandingPage — choosing a case', () => {
+    function setup() {
+        const bus = new EventBus()
+        const started: string[] = []
+        bus.on('game:start-level', (id: string) => { started.push(id) })
+        const el = new LandingPage(bus).getElement()
+        const click = (selector: string) => (el.querySelector(selector) as HTMLElement).click()
+        const selectedIds = () => Array.from(el.querySelectorAll('.level-card[aria-pressed="true"]'))
+            .map(tile => tile.getAttribute('data-level-id'))
+        return { el, started, click, selectedIds }
+    }
+
+    it('opens with the first case selected', () => {
+        const { el, selectedIds } = setup()
+        expect(selectedIds()).toEqual([el.querySelector('.level-card')!.getAttribute('data-level-id')])
+        expect(el.querySelector('.case-dialog-text')!.textContent).not.toBe('')
+    })
+
+    it('describes a clicked case, and starts it only from the start button', () => {
+        const { el, started, click, selectedIds } = setup()
+        click('[data-level-id="avast"]')
+        expect(selectedIds()).toEqual(['avast'])
+        expect(el.querySelector('.case-dialog')!.getAttribute('data-tab')).toBe('Avast')
+        expect(el.querySelector('.case-dialog-text')!.textContent).toContain('antivirus')
+        expect(started).toEqual([])
+
+        click('.case-start')
+        expect(started).toEqual(['avast'])
+    })
+
+    it('always moves to a different case from the random tile', () => {
+        const { click, selectedIds } = setup()
+        for (let i = 0; i < 30; i++) {
+            const before = selectedIds()
+            click('.case-tile-random')
+            expect(selectedIds()).toHaveLength(1)
+            expect(selectedIds()).not.toEqual(before)
+        }
+    })
+
+    it('lists the cases in the chosen order', () => {
+        expect(renderedCardIds(new LandingPage(new EventBus()))).toEqual([
+            'easyhealthcare', 'alexa', 'amazon', 'microsoft', 'betterhelp',
+            'avast', 'vitagene', 'twitter', 'everalbum', 'vizio',
+        ])
     })
 })
