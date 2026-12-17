@@ -99,7 +99,7 @@ export class LandingPage extends BaseScreen {
           <p class="landing-intro">You're the investigator. Pick a company and find out what it did.</p>
         </header>
         <main class="landing-main">
-          <section class="game-panel case-select" data-tab="Choose a case" aria-label="Choose a case">
+          <section class="game-panel case-select" aria-label="Choose a case">
             <div class="case-grid">
               ${LEVELS.map(renderCaseTile).join('')}
               <button type="button" class="case-tile case-tile-random">

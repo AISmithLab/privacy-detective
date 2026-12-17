@@ -87,7 +87,7 @@ body {
     margin-top: 12px;
 }
 
-/* A panel whose label tab (data-tab) straddles its top border, as on the case
+/* A panel. With data-tab, a label tab straddles its top border, as on the case
    screens. */
 .game-panel {
     position: relative;
@@ -95,7 +95,7 @@ body {
     border: 3px solid #2d2a1e;
 }
 
-.game-panel::before {
+.game-panel[data-tab]::before {
     content: attr(data-tab);
     position: absolute;
     top: -15px;
@@ -121,7 +121,7 @@ body {
 }
 
 .case-select {
-    padding: 38px 24px 28px;
+    padding: 24px 24px 28px;
 }
 
 .case-grid {
@@ -264,7 +264,7 @@ body {
     }
 
     .case-select {
-        padding: 30px 12px 18px;
+        padding: 12px 12px 18px;
     }
 
     .case-grid {
@@ -316,23 +316,39 @@ body {
     }
 }
 
-/* ── Cookie banner (directly above the footer) ───────────────────────────── */
+/* ── Cookie banner (message bar fixed to the bottom of the window) ───────── */
 .cookie-banner {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 1200px;
-    margin: 16px auto 14px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px 24px;
-    padding: 10px 20px 14px;
-    background: #ffffff;
-    border: 3px solid #2d2a1e;
+    /* Full-width bar whose contents line up with the 1200px page column. */
+    padding: 12px max(20px, calc(50% - 600px));
+    background: #2d2a1e;
+    color: #ffffff;
 }
 
 .cookie-banner[hidden] {
     display: none;
+}
+
+/* While the bar is open, leave room to scroll the footer clear of it, and keep
+   anything scrolled into view (the Start panel on phones) from landing under it. */
+:root {
+    --cookie-banner-height: 72px;
+}
+
+.screen:has(.cookie-banner:not([hidden])) {
+    padding-bottom: calc(var(--cookie-banner-height) + 20px);
+}
+
+html:has(.screen.active .cookie-banner:not([hidden])) {
+    scroll-padding-bottom: var(--cookie-banner-height);
 }
 
 .cookie-banner-question {
@@ -354,39 +370,42 @@ body {
     padding: 8px 20px;
     background: #ffc107;
     color: #2d2a1e;
-    border: 3px solid #2d2a1e;
-    box-shadow: 0 4px 0 #2d2a1e;
+    border: 0;
     font-family: 'Courier Prime', monospace;
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cookie-banner-button:hover {
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 #2d2a1e;
+    background: #ffd54f;
 }
 
 .cookie-banner-button:active {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 #2d2a1e;
+    transform: translateY(2px);
 }
 
-.cookie-banner-button:focus-visible,
+.cookie-banner-button:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
+
 .app-footer-cookies:focus-visible {
     outline: 2px solid #6b9b8a;
     outline-offset: 3px;
 }
 
 @media (max-width: 480px) {
-    .cookie-banner {
-        flex-direction: column;
-        padding: 12px 16px 18px;
+    :root {
+        --cookie-banner-height: 112px;
     }
 
-    .cookie-banner-actions {
-        width: 100%;
+    .cookie-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 14px 16px 16px;
+        text-align: center;
     }
 }
 

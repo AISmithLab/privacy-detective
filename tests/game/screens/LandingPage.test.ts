@@ -58,6 +58,12 @@ describe('LandingPage — grid', () => {
         expect(page.getElement().querySelector('.levels-pagination')).toBeNull()
     })
 
+    it('shows the case grid in a plain panel with no label tab', () => {
+        const panel = new LandingPage(new EventBus()).getElement().querySelector('.case-select')!
+        expect(panel.hasAttribute('data-tab')).toBe(false)
+        expect(panel.getAttribute('aria-label')).toBe('Choose a case')
+    })
+
     it('renders each card with no duplicates', () => {
         const rendered = renderedCardIds(new LandingPage(new EventBus()))
         expect(new Set(rendered).size).toBe(rendered.length)
