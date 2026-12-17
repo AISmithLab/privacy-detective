@@ -130,7 +130,7 @@ export class InvestigationScreen extends BaseScreen {
         reportingState.foundViolationData = new Map()
         reportingState.foundViolations = new Set()
         reportingState.foundViolationInstances = new Set()
-        this.rpgDisplay.reset()
+        this.rpgDisplay.startCase()
 
         this.render()
     }

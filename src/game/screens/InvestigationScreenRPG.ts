@@ -1,5 +1,4 @@
 import { InvestigationNode } from '../services/InvestigationDataLoader'
-import { ContinueHint } from '../services/ContinueHint'
 import { parseIntoSentences as parseIntoSentencesUtil } from '../utils/TextUtils'
 
 export interface RPGDisplayState {
@@ -19,6 +18,9 @@ export class InvestigationScreenRPG {
         choicesContainer: null
     }
 
+    // Whether the player has clicked past a sentence in this case.
+    private hasContinued = false
+
     constructor(
         private element: HTMLElement,
         private getCurrentNode: () => InvestigationNode | null,
@@ -33,6 +35,11 @@ export class InvestigationScreenRPG {
         private processTextWithGlossary?: (text: string) => string,
         private attachGlossaryHandlers?: () => void
     ) { }
+
+    startCase(): void {
+        this.reset()
+        this.hasContinued = false
+    }
 
     reset(): void {
         this.state.factParts = []
@@ -288,7 +295,7 @@ export class InvestigationScreenRPG {
         }
     }
 
-    // Show the green triangle, spelled out in words until the player has used it once.
+    // Show the green triangle, spelled out in words until the player has used it once in this case.
     private showWaiting(element: HTMLElement): void {
         element.classList.add('waiting-for-input')
         // A re-render can finish the same sentence twice; never stack two cues.
@@ -296,7 +303,7 @@ export class InvestigationScreenRPG {
 
         const cue = document.createElement('span')
         cue.className = 'continue-cue' // triangle and words are drawn in CSS
-        if (!ContinueHint.isLearned()) cue.classList.add('with-words')
+        if (!this.hasContinued) cue.classList.add('with-words')
         element.appendChild(cue)
         // An image above the text can push the cue below the fold of the notes.
         cue.scrollIntoView?.({ block: 'nearest' })
@@ -305,7 +312,7 @@ export class InvestigationScreenRPG {
     advanceToNextPart(): void {
         if (!this.state.isWaitingForInput) return
 
-        ContinueHint.markLearned()
+        this.hasContinued = true
         this.element.querySelector('.continue-cue')?.remove()
 
         // Check if we're in policy mode

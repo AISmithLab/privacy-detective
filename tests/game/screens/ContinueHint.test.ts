@@ -1,16 +1,14 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+import { EventBus } from '@/game/core/EventBus'
+import { InvestigationScreen } from '@/game/screens/InvestigationScreen'
+import { InvestigationScreenRPG } from '@/game/screens/InvestigationScreenRPG'
+
+vi.stubGlobal('ResizeObserver', class { observe() { } unobserve() { } disconnect() { } })
 
 // The green triangle is spelled out ("Click to continue") only until the player
-// has moved past a sentence once; afterwards the triangle stands alone.
+// has moved past a sentence once in the current case; afterwards the triangle stands alone.
 describe('InvestigationScreenRPG - first-encounter continue hint', () => {
-    beforeEach(() => {
-        localStorage.clear()
-        vi.resetModules() // drop the in-memory flag, like a page reload
-    })
-    afterEach(() => vi.restoreAllMocks())
-
-    async function load(html: string) {
-        const { InvestigationScreenRPG } = await import('@/game/screens/InvestigationScreenRPG')
+    function load(html: string) {
         const el = document.createElement('div')
         el.innerHTML = html
         const same = (s: string) => s
@@ -22,16 +20,16 @@ describe('InvestigationScreenRPG - first-encounter continue hint', () => {
         return { el, rpg }
     }
 
-    async function startFacts() {
-        const { el, rpg } = await load('<p id="fact-description"></p>')
+    function startFacts() {
+        const { el, rpg } = load('<p id="fact-description"></p>')
         rpg.state.factParts = ['One.', 'Two.', 'Three.']
         rpg.state.factDisplayElement = el.querySelector('#fact-description')
         rpg.displayNextFactPart()
         return { el, rpg, fact: el.querySelector('#fact-description') as HTMLElement }
     }
 
-    it('shows the words on the first wait and only the triangle afterwards', async () => {
-        const { rpg, fact } = await startFacts()
+    it('shows the words on the first wait and only the triangle afterwards', () => {
+        const { rpg, fact } = startFacts()
         expect(fact.querySelector('.with-words')).not.toBeNull()
 
         rpg.advanceToNextPart()
@@ -40,11 +38,11 @@ describe('InvestigationScreenRPG - first-encounter continue hint', () => {
         expect(fact.querySelector('.with-words')).toBeNull()
     })
 
-    it('scrolls the cue into view, with or without the words', async () => {
+    it('scrolls the cue into view, with or without the words', () => {
         const scrolled: string[] = []
         Element.prototype.scrollIntoView = function () { scrolled.push(this.className) }
         try {
-            const { rpg } = await startFacts()
+            const { rpg } = startFacts()
             rpg.advanceToNextPart()
             expect(scrolled).toEqual(['continue-cue with-words', 'continue-cue'])
         } finally {
@@ -52,29 +50,39 @@ describe('InvestigationScreenRPG - first-encounter continue hint', () => {
         }
     })
 
-    it('never stacks two hints when the same sentence finishes twice', async () => {
-        const { el, rpg, fact } = await startFacts()
+    it('never stacks two hints when the same sentence finishes twice', () => {
+        const { el, rpg, fact } = startFacts()
         rpg.showWaiting(fact)
         expect(el.querySelectorAll('.continue-cue')).toHaveLength(1)
     })
 
-    it('stays learned after a reload', async () => {
-        (await startFacts()).rpg.advanceToNextPart()
-        vi.resetModules()
-        const { fact } = await startFacts()
+    it('stays learned when moving between nodes of the same case', () => {
+        const { rpg, fact } = startFacts()
+        rpg.advanceToNextPart()
+        rpg.reset()
+        rpg.showWaiting(fact)
         expect(fact.querySelector('.continue-cue')).not.toBeNull()
         expect(fact.querySelector('.with-words')).toBeNull()
     })
 
-    it('keeps showing until the player actually continues', async () => {
-        await startFacts()
-        vi.resetModules()
-        const { fact } = await startFacts()
-        expect(fact.querySelector('.with-words')).not.toBeNull()
+    it('shows the words again when another case is loaded', () => {
+        const screen = new InvestigationScreen(new EventBus()) as any
+        const rpg = screen.rpgDisplay
+        const wordsShown = () => {
+            const p = document.createElement('p')
+            rpg.showWaiting(p)
+            return p.querySelector('.with-words') !== null
+        }
+        rpg.state.isWaitingForInput = true
+        rpg.advanceToNextPart()
+        expect(wordsShown()).toBe(false)
+
+        screen.loadCase('vizio')
+        expect(wordsShown()).toBe(true)
     })
 
-    it('removes the words from a policy quote, whose text stays on screen', async () => {
-        const { el, rpg } = await load('<p class="policy-quote"></p><p class="policy-quote"></p><p class="policy-quote"></p>')
+    it('removes the words from a policy quote, whose text stays on screen', () => {
+        const { el, rpg } = load('<p class="policy-quote"></p><p class="policy-quote"></p><p class="policy-quote"></p>')
         const quotes = [...el.querySelectorAll('.policy-quote')]
         rpg.state.policyParts = quotes.map((element, i) => ({ element, part: `Q${i}`, containerIndex: String(i) }))
         rpg.state.currentPolicyPartIndex = 0
@@ -84,14 +92,5 @@ describe('InvestigationScreenRPG - first-encounter continue hint', () => {
         rpg.advanceToNextPart()
         expect(quotes[0].querySelector('.continue-cue')).toBeNull()
         expect(quotes[0].textContent).toBe('Q0')
-    })
-
-    it('still learns for the session when storage is blocked', async () => {
-        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
-        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
-        const { rpg, fact } = await startFacts()
-        expect(fact.querySelector('.with-words')).not.toBeNull()
-        rpg.advanceToNextPart()
-        expect(fact.querySelector('.with-words')).toBeNull()
     })
 })

@@ -2178,7 +2178,7 @@ html:has(.screen.active .cookie-banner:not([hidden])) {
     font-size: 0.8em;
 }
 
-/* First encounter only: "Click to continue" spelled out beside the triangle. */
+/* First encounter in each case only: "Click to continue" spelled out beside the triangle. */
 .continue-cue.with-words {
     margin-left: 12px;
     font-family: 'Courier Prime', monospace;
