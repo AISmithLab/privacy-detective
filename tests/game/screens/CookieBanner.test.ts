@@ -1,4 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { EventBus } from '@/game/core/EventBus'
 import { CookieBanner } from '@/game/screens/CookieBanner'
 import { LandingPage } from '@/game/screens/LandingPage'
@@ -22,11 +24,18 @@ function mount(): EventBus {
 beforeEach(() => localStorage.clear())
 
 describe('Cookie banner', () => {
-    it('asks on every page with a footer, directly above it', () => {
+    it('asks on every page with a footer', () => {
         mount()
         expect(hidden()).toEqual([false, false])
         expect(labels()).toEqual(['Cookies', 'Cookies'])
-        all('.cookie-banner').forEach(b => expect(b.nextElementSibling?.classList.contains('app-footer')).toBe(true))
+    })
+
+    it('is a bar over the bottom of the window, with room left to scroll past it', () => {
+        const css = readFileSync(resolve(process.cwd(), 'src/styles/main.css'), 'utf8')
+        const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split('}')[0]
+        expect(rule('.cookie-banner')).toMatch(/position: fixed;[\s\S]*bottom: 0;/)
+        expect(rule('.screen:has(.cookie-banner:not([hidden]))')).toContain('padding-bottom')
+        expect(rule('html:has(.screen.active .cookie-banner:not([hidden]))')).toContain('scroll-padding-bottom')
     })
 
     it.each([['off', 'Cookies: off'], ['on', 'Cookies: on']])('closes everywhere on "%s" and shows it in the footer', (choice, label) => {
@@ -39,6 +48,13 @@ describe('Cookie banner', () => {
         mount() // a later visit
         expect(hidden()).toEqual([true, true])
         expect(labels()).toEqual([label, label])
+    })
+
+    it('does not scroll the page to the footer when answered', () => {
+        mount()
+        const focus = vi.spyOn(all('.app-footer-cookies')[0], 'focus')
+        click('[data-cookie-choice="on"]')
+        expect(focus).toHaveBeenCalledWith({ preventScroll: true })
     })
 
     it('reopens from the footer with the same question, keeping the choice until answered', () => {

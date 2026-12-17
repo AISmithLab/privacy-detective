@@ -1,7 +1,7 @@
 import { EventBus } from '../core/EventBus'
 import { Analytics, CookieChoice } from '../services/Analytics'
 
-/** The consent box. Rendered just above the footer on every page that has one. */
+/** The consent bar, fixed to the bottom of the window on every page with a footer. */
 export function renderCookieBanner(): string {
   return `
     <section class="cookie-banner" aria-label="Cookie choice" tabindex="-1" hidden>
@@ -47,8 +47,9 @@ export class CookieBanner {
       this.analytics.setChoice(choice as CookieChoice)
       this.open = false
       this.update()
-      // The clicked button is now hidden; keep keyboard focus nearby.
-      screen?.querySelector<HTMLElement>('.app-footer-cookies')?.focus()
+      // The clicked button is now hidden, so move keyboard focus to the footer link,
+      // without scrolling down to it: the bar can be answered from anywhere on the page.
+      screen?.querySelector<HTMLElement>('.app-footer-cookies')?.focus({ preventScroll: true })
       return
     }
 

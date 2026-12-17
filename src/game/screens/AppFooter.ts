@@ -17,8 +17,9 @@ const FOOTER_LINKS: FooterLink[] = [
  * footer-free). The credit is plain branding text; navigation lives in the
  * links, which use `data-path` so each screen's existing `[data-path]` click
  * handler routes them via `game:navigate`. Pass the current route to mark its
- * link (rendered as a non-clickable span). The cookie banner sits directly above
- * the bar, and CookieBanner drives both it and the "Cookies" button.
+ * link (rendered as a non-clickable span). The cookie banner comes
+ * along with the footer but is fixed to the bottom of the window; CookieBanner
+ * drives both it and the "Cookies" button.
  */
 export function renderAppFooter(currentPath?: string): string {
   const links = FOOTER_LINKS.map(link => {
