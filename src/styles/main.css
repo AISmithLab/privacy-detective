@@ -2086,16 +2086,44 @@ body {
     position: relative;
 }
 
-#fact-description.waiting-for-input::after,
-.policy-quote.waiting-for-input::after,
-[data-policy-intro] p.waiting-for-input::after {
+.continue-cue {
+    margin-left: 8px;
+    white-space: nowrap;
+    scroll-margin-bottom: 12px;
+}
+
+.continue-cue::before {
     content: "▶";
     display: inline-block;
-    margin-left: 8px;
     color: #10b981;
     animation: pulseArrow 1.5s ease-in-out infinite;
     vertical-align: middle;
     font-size: 0.8em;
+}
+
+/* First encounter only: "Click to continue" spelled out beside the triangle. */
+.continue-cue.with-words {
+    margin-left: 12px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 700;
+    color: #2f6b5a;
+    border-bottom: 2px dotted #2f6b5a;
+}
+
+.continue-cue.with-words::before {
+    margin-right: 7px;
+}
+
+.continue-cue.with-words::after {
+    content: "Click to continue";
+}
+
+@media (pointer: coarse) {
+    .continue-cue.with-words::after {
+        content: "Tap to continue";
+    }
 }
 
 @keyframes pulseArrow {
@@ -2171,6 +2199,8 @@ body {
     margin-bottom: 10px;
     padding-bottom: 0;
     flex-shrink: 0;
+    /* Pager button height, reserved even when there is no pager */
+    min-height: 36px;
 }
 
 .evidence-count-badge-wrapper {
@@ -2444,21 +2474,16 @@ body {
     display: flex;
     flex-direction: row;
     gap: 10px;
-    flex: 1;
+    /* Fits the case's tallest card (set in JS), so filtering or paging never
+       resizes the chest. Still shrinks and scrolls under the panel's cap. */
+    flex: 1 1 auto;
+    height: var(--evidence-row-height, auto);
+    box-sizing: border-box;
     overflow-x: hidden;
     overflow-y: hidden;
     padding: 5px 0;
     min-height: 0;
     align-items: stretch;
-    transition: opacity 0.3s ease;
-}
-
-.evidence-items-container.fade-out {
-    opacity: 0;
-}
-
-.evidence-items-container.fade-in {
-    opacity: 1;
 }
 
 .evidence-pagination-container {
@@ -2535,6 +2560,13 @@ body {
     justify-content: center;
 }
 
+/* Nothing collected yet: the header row is blank but still takes up space, so
+   center against the whole panel rather than the card row beneath it. */
+.no-evidence-in-chest.chest-empty {
+    position: absolute;
+    inset: 0;
+}
+
 .evidence-chip {
     background: #ffffff;
     border: 2px solid #2d2a1e;
@@ -2542,7 +2574,9 @@ body {
     border-radius: 0;
     padding: 12px 14px;
     cursor: grab;
-    transition: all 0.2s ease;
+    /* Not `all`: opacity must switch instantly when a collected card lands,
+       or the chest blinks between the flying copy and the real card. */
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -3169,6 +3203,10 @@ body {
     position: relative;
 }
 
+/* Slots stretch to match the tallest in their row; keep the hint centered. */
+.report-evidence-drop-zone:has(.drop-zone-placeholder) {
+    align-content: center;
+}
 
 .report-evidence-drop-zone.occupied {
     border: none;
@@ -3270,7 +3308,6 @@ body {
 
 .report-evidence-drop-zone[data-field-index] {
     min-height: 80px;
-    align-content: flex-start;
     cursor: pointer;
 }
 

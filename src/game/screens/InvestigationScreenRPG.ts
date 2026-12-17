@@ -1,4 +1,5 @@
 import { InvestigationNode } from '../services/InvestigationDataLoader'
+import { ContinueHint } from '../services/ContinueHint'
 import { parseIntoSentences as parseIntoSentencesUtil } from '../utils/TextUtils'
 
 export interface RPGDisplayState {
@@ -272,7 +273,7 @@ export class InvestigationScreenRPG {
             } else {
                 // For intermediate sentences, wait for user input
                 this.state.isWaitingForInput = true
-                currentPart.element.classList.add('waiting-for-input')
+                this.showWaiting(currentPart.element)
             }
         }
 
@@ -287,8 +288,25 @@ export class InvestigationScreenRPG {
         }
     }
 
+    // Show the green triangle, spelled out in words until the player has used it once.
+    private showWaiting(element: HTMLElement): void {
+        element.classList.add('waiting-for-input')
+        // A re-render can finish the same sentence twice; never stack two cues.
+        this.element.querySelector('.continue-cue')?.remove()
+
+        const cue = document.createElement('span')
+        cue.className = 'continue-cue' // triangle and words are drawn in CSS
+        if (!ContinueHint.isLearned()) cue.classList.add('with-words')
+        element.appendChild(cue)
+        // An image above the text can push the cue below the fold of the notes.
+        cue.scrollIntoView?.({ block: 'nearest' })
+    }
+
     advanceToNextPart(): void {
         if (!this.state.isWaitingForInput) return
+
+        ContinueHint.markLearned()
+        this.element.querySelector('.continue-cue')?.remove()
 
         // Check if we're in policy mode
         const policyParts = (this.state as any).policyParts as Array<{ element: HTMLElement; part: string; containerIndex: string }> | undefined
@@ -435,7 +453,7 @@ export class InvestigationScreenRPG {
             } else {
                 // For intermediate sentences, wait for user input
                 this.state.isWaitingForInput = true
-                this.state.factDisplayElement?.classList.add('waiting-for-input')
+                if (this.state.factDisplayElement) this.showWaiting(this.state.factDisplayElement)
             }
         }
 

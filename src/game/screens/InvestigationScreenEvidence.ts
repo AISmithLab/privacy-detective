@@ -4,6 +4,8 @@ export class InvestigationScreenEvidence {
     private evidence: Evidence[] = []
     private currentPage: number = 0
     private itemsPerPage: number = 5
+    // Cards still flying into the chest; rendered hidden until they land.
+    private incomingEvidenceIds: Set<string> = new Set()
     private selectedCategories: Set<string> = new Set()
     private isDraggableEnabled: () => boolean = () => false
     private onChipTap: ((evidenceId: string) => void) | null = null
@@ -193,7 +195,7 @@ export class InvestigationScreenEvidence {
 
     renderEvidenceChestItems(): string {
         if (this.evidence.length === 0) {
-            return `<div class="no-evidence-in-chest">Investigate the case to collect evidence.</div>`
+            return `<div class="no-evidence-in-chest chest-empty">Investigate the case to collect evidence.</div>`
         }
 
         // Recalculate items per page in case container size changed
@@ -219,14 +221,17 @@ export class InvestigationScreenEvidence {
         const endIndex = startIndex + this.itemsPerPage
         const pageItems = filteredEvidence.slice(startIndex, endIndex)
 
-        const isDraggable = this.isDraggableEnabled()
-        const pickedId = this.pickedEvidenceGetter()
-        return pageItems.map((evidence) => {
-            const key = evidence.key || evidence.id
-            return `
-            <div class="evidence-chip ${evidence.id === pickedId ? 'tap-selected' : ''}" ${isDraggable ? 'draggable="true"' : ''} data-evidence-id="${evidence.id}">
+        return pageItems.map(evidence => this.renderChip(evidence)).join('')
+    }
+
+    private renderChip(evidence: Evidence): string {
+        const classes = ['evidence-chip']
+        if (evidence.id === this.pickedEvidenceGetter()) classes.push('tap-selected')
+        if (this.incomingEvidenceIds.has(evidence.id)) classes.push('evidence-chip-hiding')
+        return `
+            <div class="${classes.join(' ')}" ${this.isDraggableEnabled() ? 'draggable="true"' : ''} data-evidence-id="${evidence.id}">
                 <div class="evidence-chip-badge">
-                    <span class="evidence-chip-key">${key}</span>
+                    <span class="evidence-chip-key">${evidence.key || evidence.id}</span>
                     <span class="evidence-chip-category">${this.getCategory(evidence)}</span>
                 </div>
                 <div class="evidence-chip-header">
@@ -234,7 +239,25 @@ export class InvestigationScreenEvidence {
                 </div>
             </div>
         `
-        }).join('')
+    }
+
+    // Reserve room for the tallest card in the whole case, so the chest keeps one
+    // height whichever cards are showing. Measured with a throwaway hidden row.
+    // Stored on the screen element so it survives re-renders.
+    reserveRowHeight(allEvidence: Evidence[]): void {
+        const container = this.element.querySelector('#evidence-items-container')
+        if (!container) return
+
+        const row = document.createElement('div')
+        row.className = 'evidence-items-container'
+        row.style.cssText = 'position:absolute;visibility:hidden;left:0;right:0;height:auto;'
+        row.innerHTML = allEvidence.map(evidence => this.renderChip(evidence)).join('')
+        container.after(row)
+        const height = row.offsetHeight
+        row.remove()
+
+        // Zero means the screen isn't laid out yet; a later call will measure it.
+        if (height > 0) this.element.style.setProperty('--evidence-row-height', `${height}px`)
     }
 
     renderPagination(): string {
@@ -269,6 +292,14 @@ export class InvestigationScreenEvidence {
 
     setCurrentPage(page: number): void {
         this.currentPage = page
+    }
+
+    markIncoming(id: string): void {
+        this.incomingEvidenceIds.add(id)
+    }
+
+    markLanded(id: string): void {
+        this.incomingEvidenceIds.delete(id)
     }
 
     getFilteredEvidence(): Evidence[] {

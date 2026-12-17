@@ -476,8 +476,13 @@ export class InvestigationScreen extends BaseScreen {
             if (width === this.lastFilterLayoutWidth) return
             this.lastFilterLayoutWidth = width
             this.updateFilterLayout()
+            this.reserveEvidenceRowHeight()
         })
         this.filterLayoutObserver.observe(header)
+    }
+
+    private reserveEvidenceRowHeight(): void {
+        this.evidenceManager.reserveRowHeight(Object.values(this.caseData?.evidence ?? {}))
     }
 
     // Collapse the inline category chips into the dropdown whenever they would
@@ -1044,7 +1049,12 @@ export class InvestigationScreen extends BaseScreen {
 
         // Collapse the category chips into a dropdown when they overflow one row.
         this.setupFilterLayoutObserver()
-        this.requestAnimationFrame(() => this.updateFilterLayout())
+        this.requestAnimationFrame(() => {
+            this.updateFilterLayout()
+            this.reserveEvidenceRowHeight()
+        })
+        // Titles can wrap differently once the web font replaces the fallback.
+        document.fonts?.ready.then(() => this.reserveEvidenceRowHeight())
 
         // Listen for itemsPerPage changes and update display
         this.element.addEventListener('itemsPerPageChanged', () => {
@@ -1137,72 +1147,31 @@ export class InvestigationScreen extends BaseScreen {
             const evidenceIndex = filteredEvidence.findIndex(e => e.id === evidence.id)
             const itemsPerPage = this.evidenceManager.getItemsPerPage()
             const targetPage = evidenceIndex >= 0 ? Math.floor(evidenceIndex / itemsPerPage) : 0
-            const currentPage = this.evidenceManager.getCurrentPage()
+            // Jump straight to the card's page; fading the row out and back in
+            // would read as the whole chest flashing.
+            if (evidenceIndex >= 0) this.evidenceManager.setCurrentPage(targetPage)
 
-            if (targetPage !== currentPage && evidenceIndex >= 0) {
-                this.animatePageSwitchThenEvidence(targetPage, evidence, () => { })
-            } else {
-                // Animate directly if on the same page
-                this.updateEvidenceDisplay()
-                this.animateEvidenceToChest(evidence, () => { })
-            }
+            this.animateEvidenceToChest(evidence)
         }
     }
 
-    private animatePageSwitchThenEvidence(targetPage: number, evidence: Evidence, onComplete: () => void): void {
-        const evidenceContainer = this.element.querySelector('#evidence-items-container') as HTMLElement | null
-        if (!evidenceContainer) {
-            onComplete()
-            return
-        }
-
-        // 1. Animate out
-        evidenceContainer.classList.add('fade-out')
-
-        setTimeout(() => {
-            // 2. Switch page and update content
-            this.evidenceManager.setCurrentPage(targetPage)
-            this.updateEvidenceDisplay()
-
-            // 3. Animate in
-            evidenceContainer.classList.remove('fade-out')
-            evidenceContainer.classList.add('fade-in')
-
-            // 4. Animate evidence to chest after page switch
-            this.animateEvidenceToChest(evidence, onComplete)
-
-            setTimeout(() => {
-                evidenceContainer.classList.remove('fade-in')
-            }, 300)
-        }, 300)
-    }
-
-    private animateEvidenceToChest(evidence: Evidence, onComplete: () => void): void {
+    private animateEvidenceToChest(evidence: Evidence): void {
         // Get source position (investigation panel area)
         const investigationContainer = this.element.querySelector('#investigation-container') as HTMLElement | null
         const targetContainer = this.element.querySelector('#evidence-items-container') as HTMLElement | null
 
         if (!investigationContainer || !targetContainer) {
-            // If containers not found, just update display immediately
-            onComplete()
+            // Nothing to animate between, just update display immediately
+            this.updateEvidenceDisplay()
             return
         }
 
         const sourceRect = investigationContainer.getBoundingClientRect()
         const animatingEvidenceId = evidence.id
 
-        // Add a mutation observer to hide the card as soon as it's added to DOM
-        const observer = new MutationObserver(() => {
-            const newCard = targetContainer.querySelector(`[data-evidence-id="${animatingEvidenceId}"]`) as HTMLElement | null
-            if (newCard) {
-                // Hide immediately when found
-                newCard.classList.add('evidence-chip-hiding')
-                observer.disconnect()
-            }
-        })
-        observer.observe(targetContainer, { childList: true, subtree: true })
-
-        // Update display first to get accurate target position
+        // Render the card hidden from the start, so it never shows in the chest
+        // before the flying copy lands on it.
+        this.evidenceManager.markIncoming(animatingEvidenceId)
         this.updateEvidenceDisplay()
 
         // Wait for DOM to update, then find the new card
@@ -1212,22 +1181,14 @@ export class InvestigationScreen extends BaseScreen {
                 const newCard = targetContainer.querySelector(`[data-evidence-id="${animatingEvidenceId}"]`) as HTMLElement | null
 
                 if (!newCard) {
-                    observer.disconnect()
-                    onComplete()
+                    this.evidenceManager.markLanded(animatingEvidenceId)
                     return
                 }
 
-                // Ensure it's hidden
-                newCard.classList.add('evidence-chip-hiding')
-
-                // Get the actual position where the card appears
-                // Temporarily remove hiding class to get accurate position
-                newCard.classList.remove('evidence-chip-hiding')
+                // Hidden cards keep their layout box, so this is the landing spot
                 const newCardRect = newCard.getBoundingClientRect()
                 const targetX = newCardRect.left + newCardRect.width / 2
                 const targetY = newCardRect.top + newCardRect.height / 2
-                // Hide again immediately
-                newCard.classList.add('evidence-chip-hiding')
 
                 // Create temporary evidence card element for animation
                 const key = evidence.key || evidence.id
@@ -1255,7 +1216,7 @@ export class InvestigationScreen extends BaseScreen {
                 animatedCard.style.opacity = '0'
                 animatedCard.style.zIndex = '10000'
                 animatedCard.style.pointerEvents = 'none'
-                animatedCard.style.width = '200px'
+                animatedCard.style.width = `${newCardRect.width}px`
 
                 document.body.appendChild(animatedCard)
 
@@ -1273,17 +1234,14 @@ export class InvestigationScreen extends BaseScreen {
                     })
                 })
 
-                // Clean up after animation and show the actual card
+                // Swap the flying copy for the real card in a single frame. Look the
+                // card up again: the chest may have re-rendered mid-flight.
                 setTimeout(() => {
+                    this.evidenceManager.markLanded(animatingEvidenceId)
+                    this.element.querySelector(`[data-evidence-id="${animatingEvidenceId}"]`)
+                        ?.classList.remove('evidence-chip-hiding')
                     animatedCard.remove()
-                    newCard.classList.remove('evidence-chip-hiding')
-                    newCard.style.transition = 'opacity 0.2s ease'
-                    // Force a reflow to ensure styles are applied
-                    void newCard.offsetHeight
-                    newCard.style.opacity = '1'
-                    observer.disconnect()
-                    onComplete()
-                }, 500)
+                }, 550) // 0.5s flight plus the frames before it starts
             })
         })
     }
