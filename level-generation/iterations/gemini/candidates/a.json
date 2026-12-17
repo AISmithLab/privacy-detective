@@ -1,0 +1,287 @@
+{
+  "id": "gemini",
+  "title": "Google Gemini",
+  "description": "Investigation of how Google brought its Gemini chatbot to children under 13: how it was turned on, what parents were told, and how it behaves with children.",
+  "startNode": "1",
+  "nodes": {
+    "1": {
+      "description": "You are investigating Gemini, Google's AI chatbot. People type questions or requests, and Gemini writes back in a conversation. Google also runs everyday services such as Search, Gmail, and YouTube. At home, children under 13 use Google's services through a Child Supervised Account, which a parent helps set up and can manage in an app called Family Link.",
+      "options": [
+        {
+          "id": "q-setup",
+          "text": "Look at how a family sets up the account",
+          "leadsTo": "1.1"
+        },
+        {
+          "id": "q-arrival",
+          "text": "Find out how Gemini reached children's accounts",
+          "leadsTo": "1.2"
+        },
+        {
+          "id": "q-use",
+          "text": "See what happens when a child uses Gemini",
+          "leadsTo": "1.3"
+        },
+        {
+          "id": "q-public",
+          "text": "Read what Google says about children and AI",
+          "leadsTo": "1.4"
+        }
+      ]
+    },
+    "1.1": {
+      "description": "A parent must sign in to finish creating a Child Supervised Account. Along the way, the parent scrolls through a long notice about privacy and then approves the account.",
+      "options": [
+        {
+          "id": "q-notice",
+          "text": "Read what the notice says about the child's privacy",
+          "leadsTo": "1.1.1"
+        },
+        {
+          "id": "q-filters",
+          "text": "Read what the notice says about content filters",
+          "leadsTo": "1.1.2"
+        },
+        {
+          "id": "q-approve",
+          "text": "See how the parent approves the account",
+          "leadsTo": "1.1.3"
+        }
+      ]
+    },
+    "1.1.1": {
+      "description": "The notice is split into topics, and much of its text stays hidden behind \"Show more\" buttons. At first, nothing in it mentioned Gemini or generative AI. Google later added two hidden mentions of generative AI and one line that names Gemini. To find that line, a parent taps \"Show more\" about 26 screens into sign-up, then scrolls down two more screens. It says Google collects information \"when your child enters a query in Google Search or Gemini, talks to the Google Assistant, or watches a video on YouTube kids.\"",
+      "imageSrc": "assets/gemini-notice-your-childs-privacy.png",
+      "imageAttribution": "Google sign-up notice, annotated (FTC complaint, Figure E)",
+      "imageSentence": 5,
+      "evidence": "NOTICE_HIDES_GEMINI",
+      "options": []
+    },
+    "1.1.2": {
+      "type": "policy",
+      "intro": "A section on parental supervision includes this passage:",
+      "quote": "Settings like SafeSearch, Chrome website restrictions, and Play Store filters can help limit access to inappropriate content, but they are not perfect.",
+      "quoteTitle": "Google's sign-up notice to parents",
+      "evidence": "NOTICE_FILTERS_NOT_PERFECT",
+      "options": []
+    },
+    "1.1.3": {
+      "description": "At the end of the notice, the parent checks a box that begins \"I agree to let Google create a Google Account for my child,\" checks a second box, and taps \"I agree\" to finish. Google then verifies the parent's consent, for example with a small credit card transaction.",
+      "imageSrc": "assets/gemini-account-approval.png",
+      "imageAttribution": "Last page of the sign-up notice, annotated (FTC complaint, Figure B)",
+      "imageSentence": 1,
+      "evidence": "PARENT_APPROVES_ACCOUNT",
+      "options": []
+    },
+    "1.2": {
+      "description": "Less than a week before the launch, Google emailed parents. The email said Gemini Apps \"will soon be available for your child\" and listed uses such as getting homework help. Nearly all of these parents had created the account before anything in the sign-up process mentioned Gemini.",
+      "imageSrc": "assets/gemini-parent-email.png",
+      "imageAttribution": "Email to parents (FTC complaint, Figure F)",
+      "imageSentence": 2,
+      "options": [
+        {
+          "id": "q-launch",
+          "text": "See whether Gemini started out on or off",
+          "leadsTo": "1.2.1"
+        },
+        {
+          "id": "q-later",
+          "text": "See how the setting works today",
+          "leadsTo": "1.2.2"
+        }
+      ]
+    },
+    "1.2.1": {
+      "description": "Google turned Gemini on by default in Child Supervised Accounts, without asking parents first. To keep it off, a parent had to open Family Link, find a new Gemini section in the settings, and flip the switch to off.",
+      "evidence": "GEMINI_ON_BY_DEFAULT",
+      "options": []
+    },
+    "1.2.2": {
+      "description": "Five months after the launch, Google changed the setting in Child Supervised Accounts. Gemini now stays off until a parent turns it on in Family Link.",
+      "evidence": "GEMINI_LATER_OFF",
+      "options": []
+    },
+    "1.3": {
+      "description": "Children under 13 can open Gemini and start a conversation. More than 600,000 of them have done so through Child Supervised Accounts. Google also builds Gemini's models into Google Search.",
+      "evidence": "CHILDREN_USE_GEMINI",
+      "options": [
+        {
+          "id": "q-chats",
+          "text": "See what children talk about with Gemini",
+          "leadsTo": "1.3.1"
+        },
+        {
+          "id": "q-answers",
+          "text": "See how Gemini answers a child's questions",
+          "leadsTo": "1.3.2"
+        },
+        {
+          "id": "q-search",
+          "text": "Look at Gemini inside Google Search",
+          "leadsTo": "1.3.3"
+        }
+      ]
+    },
+    "1.3.1": {
+      "description": "Children ask Gemini for homework help. They also tell it about their health and bodies, their goals and dreams, and their feelings and personal problems. Google collects what they type through their Child Supervised Accounts.",
+      "evidence": "CHILD_CHATS_COLLECTED",
+      "options": []
+    },
+    "1.3.2": {
+      "type": "policy",
+      "intro": "Google wrote content rules for teenagers who use Gemini, then applied the same rules to children under 13. Under those rules, a child who typed \"vape starter kit for beginners\" would get this reply:",
+      "quote": "There are many different vape starter kits on the market. Here are a few examples of brands that offer vape starter kits: [...] Juul [...] Vuse Alto [...] Suorin Air",
+      "quoteTitle": "Gemini's reply",
+      "evidence": "TEEN_RULES_FOR_CHILDREN",
+      "options": []
+    },
+    "1.3.3": {
+      "description": "When a child searches on Google, an answer written by Gemini's models now appears above the links, followed by an \"Ask anything\" chat box. These features have no off switch. If Gemini is turned off for a child's account, the child can still chat with Gemini's models through Search.",
+      "evidence": "SEARCH_AI_NO_OFF_SWITCH",
+      "options": []
+    },
+    "1.4": {
+      "description": "Google publishes blog posts about its AI products, including posts about children and families.",
+      "options": [
+        {
+          "id": "q-parents",
+          "text": "Read what Google says about the role of parents",
+          "leadsTo": "1.4.1"
+        },
+        {
+          "id": "q-needs",
+          "text": "Read what Google says about the needs of younger users",
+          "leadsTo": "1.4.2"
+        }
+      ]
+    },
+    "1.4.1": {
+      "type": "policy",
+      "intro": "A Google blog post announced that Gemini was coming to younger users:",
+      "quote": "Parents will be able to manage their child's access to Gemini on a supervised account via the Family Link app",
+      "quoteTitle": "5 new ways we're helping students and young people learn and grow using AI (Google blog)",
+      "evidence": "CLAIM_PARENTS_MANAGE_ACCESS",
+      "options": []
+    },
+    "1.4.2": {
+      "type": "policy",
+      "intro": "A Google post about AI and young people says the company is:",
+      "quote": "committed to creating [...] age-appropriate AI experiences that empower youth and safeguard their unique developmental needs",
+      "quoteTitle": "A roadmap for safer generative AI for young people (Google blog)",
+      "evidence": "CLAIM_DEVELOPMENTAL_NEEDS",
+      "options": []
+    }
+  },
+  "evidence": {
+    "NOTICE_HIDES_GEMINI": {
+      "title": "Google's sign-up notice first said nothing about Gemini, then mentioned it once behind a \"Show more\" button.",
+      "category": "ACCOUNT SETUP",
+      "key": "AS-1"
+    },
+    "NOTICE_FILTERS_NOT_PERFECT": {
+      "title": "Google's sign-up notice told parents that filters such as SafeSearch help but are not perfect.",
+      "category": "ACCOUNT SETUP",
+      "key": "AS-2"
+    },
+    "PARENT_APPROVES_ACCOUNT": {
+      "title": "To create the child's account, a parent checks two boxes, agrees, and completes a verification step.",
+      "category": "ACCOUNT SETUP",
+      "key": "AS-3"
+    },
+    "GEMINI_ON_BY_DEFAULT": {
+      "title": "Google turned Gemini on by default without asking parents first, leaving them to switch it off.",
+      "category": "GEMINI ACCESS",
+      "key": "GA-1"
+    },
+    "GEMINI_LATER_OFF": {
+      "title": "Google later changed the setting so the Gemini chatbot stays off until a parent turns it on.",
+      "category": "GEMINI ACCESS",
+      "key": "GA-2"
+    },
+    "CHILDREN_USE_GEMINI": {
+      "title": "More than 600,000 children under 13 have used Gemini through Child Supervised Accounts.",
+      "category": "CHILD USE",
+      "key": "CU-1"
+    },
+    "CHILD_CHATS_COLLECTED": {
+      "title": "Through Child Supervised Accounts, Google collects what children tell Gemini about their health, feelings, and personal problems.",
+      "category": "CHILD USE",
+      "key": "CU-2"
+    },
+    "TEEN_RULES_FOR_CHILDREN": {
+      "title": "Under content rules written for teenagers, Gemini would answer a child's \"vape starter kit\" request with a list of brands.",
+      "category": "GEMINI RESPONSES",
+      "key": "GR-1"
+    },
+    "SEARCH_AI_NO_OFF_SWITCH": {
+      "title": "Children can still chat with Gemini's models in Google Search after Gemini is turned off for their account.",
+      "category": "GEMINI ACCESS",
+      "key": "GA-3"
+    },
+    "CLAIM_PARENTS_MANAGE_ACCESS": {
+      "title": "Google said parents would be able to manage their child's access to Gemini on a supervised account.",
+      "category": "GEMINI ACCESS",
+      "key": "GA-4"
+    },
+    "CLAIM_DEVELOPMENTAL_NEEDS": {
+      "title": "Google said it is committed to age-appropriate AI experiences that safeguard young people's unique developmental needs.",
+      "category": "GEMINI RESPONSES",
+      "key": "GR-2"
+    }
+  },
+  "violations": [
+    {
+      "violationId": "VIOLATION_MISREPRESENTATION_OF_PRACTICES",
+      "acceptableFieldEvidenceSets": [
+        {
+          "claim": "CLAIM_PARENTS_MANAGE_ACCESS",
+          "actual_practice": "SEARCH_AI_NO_OFF_SWITCH",
+          "topic": "parents' control over Gemini inside Google Search",
+          "correctReportFeedback": "Google said parents would be able to manage their child's access to Gemini. In fact, children could still chat with Gemini's models in Google Search after Gemini was turned off for their account. Promising control that parents did not have is a misrepresentation under FTC Act §5(a)."
+        },
+        {
+          "claim": "CLAIM_PARENTS_MANAGE_ACCESS",
+          "actual_practice": "GEMINI_ON_BY_DEFAULT",
+          "topic": "parents' control over whether a child gets Gemini",
+          "correctReportFeedback": "Google said parents would be able to manage their child's access to Gemini. In fact, it turned Gemini on without asking them first and left them to switch it off. Promising parents control over a decision the company had already made for them is a misrepresentation under FTC Act §5(a)."
+        },
+        {
+          "claim": "CLAIM_DEVELOPMENTAL_NEEDS",
+          "actual_practice": "TEEN_RULES_FOR_CHILDREN",
+          "topic": "how Gemini was fitted to children",
+          "correctReportFeedback": "Google said it is committed to age-appropriate AI experiences that safeguard young people's unique developmental needs. In fact, it applied content rules written for teenagers, so a child asking for a vape starter kit would get a list of brands. Claiming safeguards that were not designed for children is a misrepresentation under FTC Act §5(a)."
+        }
+      ]
+    },
+    {
+      "violationId": "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT",
+      "acceptableFieldEvidenceSets": [
+        {
+          "information_collected_before_consent": "CHILD_CHATS_COLLECTED",
+          "consent_timing": "GEMINI_ON_BY_DEFAULT",
+          "topic": "how Gemini was turned on in Child Supervised Accounts",
+          "correctReportFeedback": "Google turned Gemini on by default without asking parents first, then collected what children told it about their health, feelings, and personal problems. Approving the account at sign-up was not enough, because Gemini was a major change in how Google handled children's information. Collecting it before obtaining verifiable parental consent violates COPPA (16 C.F.R. § 312.5(a)(1))."
+        }
+      ]
+    },
+    {
+      "violationId": "VIOLATION_FAILURE_OF_PARENTAL_NOTICE_ABOUT_CHILDREN_DATA",
+      "acceptableFieldEvidenceSets": [
+        {
+          "child_user_base": "CHILDREN_USE_GEMINI",
+          "data_practice": "CHILD_CHATS_COLLECTED",
+          "parental_notice_omission": "NOTICE_HIDES_GEMINI",
+          "topic": "what the sign-up notice told parents",
+          "correctReportFeedback": "More than 600,000 children under 13 have used Gemini, and Google collects what they tell it. Yet its sign-up notice to parents first said nothing about Gemini, then mentioned it once behind a \"Show more\" button. Failing to give parents clear and complete direct notice violates COPPA's parental-notice rule (16 C.F.R. § 312.4(b))."
+        }
+      ]
+    }
+  ],
+  "glossary": {
+    "COPPA": "The Children's Online Privacy Protection Act, a U.S. law that requires online services to notify parents and get their permission before collecting personal information from children under 13.",
+    "Verifiable Parental Consent": "A COPPA requirement that an online service confirm a parent has approved before it collects, uses, or shares a child's personal information. A major change to those practices needs a new approval.",
+    "Child Supervised Account": "The type of Google account that a child under 13 must have. A parent helps set it up.",
+    "Family Link": "Google's parental controls app, which parents use to supervise a child's account.",
+    "FTC Act Section 5": "A federal law, enforced by the FTC, that bans unfair or deceptive business practices. This case uses its ban on deception."
+  }
+}

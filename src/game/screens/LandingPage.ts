@@ -11,6 +11,11 @@ interface LevelInfo {
 export class LandingPage extends BaseScreen {
   private readonly levels: LevelInfo[] = [
     {
+      id: 'gemini',
+      title: 'Google Gemini',
+      description: 'An AI chatbot that answers questions, helps with homework, and writes stories, songs, and poetry in conversation.'
+    },
+    {
       id: 'easyhealthcare',
       title: 'Easy Healthcare',
       description: 'A top-selling fertility app helping hundreds of thousands of families turn their baby dreams into reality.'

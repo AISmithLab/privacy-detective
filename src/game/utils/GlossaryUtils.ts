@@ -10,39 +10,34 @@ export class GlossaryUtils {
             return text
         }
 
-        let processedText = text
-
         // Sort terms by length (longest first) to avoid partial matches
         const terms = Object.keys(glossary).sort((a, b) => b.length - a.length)
 
-        for (const term of terms) {
-            const definition = glossary[term]
-            // Escape special regex characters in the term
+        // One capture group per term, so a match's group tells which term it is
+        const patterns = terms.map(term => {
             const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-            // Replace spaces with flexible whitespace pattern to handle any whitespace variations
-            const flexibleTerm = escapedTerm.replace(/\s+/g, '\\s+')
-            // Use word boundaries to match exact phrases (case-insensitive), with optional 's' for plurals
-            const regex = new RegExp(`\\b${flexibleTerm}s?\\b`, 'gi')
+            // Allow any whitespace between words
+            return `(${escapedTerm.replace(/\s+/g, '\\s+')})`
+        })
 
-            if (regex.test(text)) {
-                // Reset regex lastIndex after test
-                regex.lastIndex = 0
-                processedText = processedText.replace(regex, (match) => {
-                    return `<span class="glossary-term" data-definition="${this.escapeHtml(definition)}" data-term="${this.escapeHtml(term)}">${match}</span>`
-                })
-            }
-        }
+        // Match every term in a single pass: a pass per term would also match terms
+        // inside the definitions already written into the markup. Word boundaries
+        // match exact phrases (case-insensitive), with optional 's' for plurals.
+        const regex = new RegExp(`\\b(?:${patterns.join('|')})s?\\b`, 'gi')
 
-        return processedText
+        return text.replace(regex, (match, ...args) => {
+            const term = terms[args.findIndex(group => group !== undefined)]
+            return `<span class="glossary-term" data-definition="${this.escapeHtml(glossary[term])}" data-term="${this.escapeHtml(term)}">${match}</span>`
+        })
     }
 
     /**
-     * Escape HTML special characters to prevent XSS
+     * Escape HTML special characters, including quotes for use in attributes
      */
     private static escapeHtml(text: string): string {
         const div = document.createElement('div')
         div.textContent = text
-        return div.innerHTML
+        return div.innerHTML.replace(/"/g, '&quot;')
     }
 }
 

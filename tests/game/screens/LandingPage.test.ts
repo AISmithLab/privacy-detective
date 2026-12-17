@@ -127,7 +127,7 @@ describe('LandingPage — choosing a case', () => {
 
     it('lists the cases in the chosen order', () => {
         expect(renderedCardIds(new LandingPage(new EventBus()))).toEqual([
-            'easyhealthcare', 'alexa', 'amazon', 'microsoft', 'betterhelp',
+            'gemini', 'easyhealthcare', 'alexa', 'amazon', 'microsoft', 'betterhelp',
             'avast', 'vitagene', 'twitter', 'everalbum', 'vizio',
         ])
     })

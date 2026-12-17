@@ -149,10 +149,11 @@
             "violationId": "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT",
             "acceptableFieldEvidenceSets": [
                 {
+                    "child_user_base": "XBOX_CHILDREN_UNDER_13",
                     "information_collected_before_consent": "SIGNUP_DATA_FROM_CHILDREN",
                     "consent_timing": "PARENT_INVOLVED_AFTER_COLLECTION",
                     "topic": "the child's sign-up data",
-                    "correctReportFeedback": "Microsoft collected the child's email, name, birthdate, and phone number during sign-up, before it brought in a parent to approve. Collecting a child's personal information before obtaining verifiable parental consent violates COPPA's verifiable-parental-consent requirement (16 C.F.R. § 312.5(a)(1))."
+                    "correctReportFeedback": "Microsoft knew children under 13 were creating Xbox accounts. It collected the child's email, name, birthdate, and phone number during sign-up, before it brought in a parent to approve. Collecting a child's personal information before obtaining verifiable parental consent violates COPPA's verifiable-parental-consent requirement (16 C.F.R. § 312.5(a)(1))."
                 }
             ]
         },

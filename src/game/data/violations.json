@@ -97,6 +97,10 @@
             "description": "Collecting, using, or disclosing a child's personal information before obtaining verifiable parental consent (COPPA §312.5)",
             "fields": [
                 {
+                    "label": "Child User Base",
+                    "description": "Evidence that the product or service targets children under 13"
+                },
+                {
                     "label": "Information Collected Before Consent",
                     "description": "Personal information the service collected from a child before any parent was asked to give verifiable consent"
                 },
@@ -252,6 +256,9 @@
         "VIOLATION_FAILURE_TO_OBTAIN_VERIFIABLE_PARENTAL_CONSENT": {
             "near_match": {
                 "byField": {
+                    "child_user_base": {
+                        "message": "Rethink the Child User Base: what shows that children under 13 use or are targeted by the service."
+                    },
                     "information_collected_before_consent": {
                         "message": "Rethink the Information Collected Before Consent: what personal information the service gathered from a child before a parent was asked to consent."
                     },
